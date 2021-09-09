@@ -59,7 +59,7 @@ class KFPWOO_Post_Auth {
         $this->kount_ris_response_details   =   $costants_obj->kfpwoo_ris_response_details();
         /**configuration */
         $config_obj                 =   new KFPWOO_Config_();
-        $this->site_config          =   $config_obj->kfpwoo_config_();
+        $this->site_config          =   $config_obj->config_();
     }
 
     /**

@@ -46,7 +46,7 @@ class KFPWOO_Account_Creation {
     public function __construct(){
         //configuration urls
         $config                  =  new KFPWOO_Config_;
-        $this->kount_config      =  $config->kfpwoo_config_();
+        $this->kount_config      =  $config->config_();
         //constants class object (responsible for static text)
         $costants_obj            =  new KFPWOO_Constants_();
         $this->constants_text    =  $costants_obj->kfpwoo_constants_text();

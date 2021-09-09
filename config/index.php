@@ -35,7 +35,7 @@ Class KFPWOO_Config_ {
      *
      * @return void
      */
-    public function kfpwoo_config_(){
+    public function config_(){
         $config_data=[
             'BASE_URL'              =>  site_url(),
             'RIS_ENDPOINT'          =>  '/woo/orderAssessment',

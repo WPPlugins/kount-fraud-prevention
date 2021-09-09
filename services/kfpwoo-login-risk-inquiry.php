@@ -62,7 +62,7 @@ class KFPWOO_Login_Risk_Inquiry {
         $this->constants_text           =     $costants_obj->kfpwoo_constants_text();
         //configuration urls
         $config                         =     new KFPWOO_Config_();
-        $this->kount_config             =     $config->kfpwoo_config_();
+        $this->kount_config             =     $config->config_();
         //logs class object (responsible for logs)
         $this->event_logging            =     new KFPWOO_Event_logging();
         //API call (responsible for http request)

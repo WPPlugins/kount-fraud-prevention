@@ -44,7 +44,7 @@ class KFPWOO_Pre_Auth {
     public function __construct(){
         /**configuration */
         $config                     =   new KFPWOO_Config_;
-        $this->kount_config         =   $config->kfpwoo_config_();
+        $this->kount_config         =   $config->config_();
         /**Constants */
         $costants_obj               =   new KFPWOO_Constants_();
         $this->constants_text       =   $costants_obj->kfpwoo_constants_text();

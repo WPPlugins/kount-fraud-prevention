@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 5.8
-Stable tag: 1.0.3
+Stable tag: 1.0.5
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -26,32 +26,50 @@ Get up and running quickly. Easily install and configure the Kount extension in 
 * Install quickly for immediate protection
 
 == Installation ==
-1. Log into Wordpress with an existing account, then go to Plugin and click on Add New option under Plugin.
-2.	Search for Kount WooCommerce Extension and click on Install Now and the plugin will display in the existing list.
-3.	Once plugin is installed successfully, it will display in the menu list of Wordpress.
-4.	Enter the configuration information.
-    - Account Information
-        * Merchant ID: The Kount provided 6 digit ID.
-        * DDC URL: The URL to the Kount Data Collector SDK.
-        * Login URL: The URL to the Kount Control REST API.
-        * RIS URL: The URL to the Kount Command REST API.
-    -	Payment Settings
-        * Payment Workflow Mode: This can be either Pre Authorization or Post Authorization
-        * API Key: The API Key created in the API Key Management screen within the Agent Web Console (AWC)
-        * ENS Callback URL: URL configured in the Agent Web Console (AWC) for receiving Event Notification System messages. This is a read-only field and is used as the value for the ENS API URL configured in the Kount AWC.
-        * Website ID: The Website ID setup in the Agent Web Console (AWC)
-    -	Account Creation Settings
-        * Website ID: The Website ID setup in the Agent Web Console (AWC)
-    -	Account Login Settings
-        * Login API Key: The API Key created in the API Key Management screen within the Agent Web Console (AWC)
-    -	Event Logging
-        * Select Log level
-        * Log delete duration
-        * Download log file
-5.	Save the configuration information.
+Please view [this link](https://support.kount.com/hc/en-us/articles/4404938087828-How-to-Integrate-the-Kount-WooCommerce-Extension) for a detailed explanation on the entire installation process of this plugin.
+ 
+1.	Log into WordPress with an existing account. Go to __Plugins__, and click __Add New__.
+
+2.	Search for Kount Fraud Prevention, click __Install Now__, and the plugin displays in the plugins list.
+
+3.	With the plugin installed successfully, it displays in the menu list of WordPress as __Kount__. Click __Kount__ in the menu list to enter the configuration information:
+
+	-	Account Information
+		* Enable Plugin: When enabled, provide risk assessments from Kount
+		* Merchant ID: The Kount provided 6-digit ID
+
+	-	Payment Settings
+		* Payment Workflow Mode: This can be either Pre Authorization or Post Authorization
+		* API Key: The API Key created in the API Key Management screen within the Agent Web Console (AWC)
+		* ENS Callback URL: URL configured in the Agent Web Console (AWC) for receiving Event Notification System messages. This is a read-only field and is used as the value for the ENS API URL configured in the Kount AWC.
+		* Website ID: The Website ID setup in the Agent Web Console (AWC)
+		* Order Cancellation Message: The message sent when an order is cancelled
+
+	-	Account Creation Settings
+		* Account Creation: When enabled, provide a risk assessment for WooCommerce/WordPress Account Creation
+		* Trusted Device: When enabled, call the Trusted Device API after Account Creation
+		* Website ID: The Website ID setup in the Agent Web Console (AWC)
+
+	-	Account Login Settings
+		* Account Login: When enabled, provide a risk assessment for Account Login
+		* Login API Key: The API Key created in the API Key Management screen within the Agent Web Console (AWC)
+		* Trusted Device: when enabled, call the Trusted Device API after Account Login
+
+	-	Event Logging
+		* Select logs level: The minimum level to log
+		* Logs delete duration (in days): The period of time logs are retained
+		* Download log file: Select the file to download
+
+4.	Save the configuration information.
+
+== Changelog ==
+-	1.0.5
+	* removed BOM encoding from a file that caused plugin issues on certain hosts
+	* removed use of deprecated constructors in php
+-	1.0.3
+	* initial release
 
 == 3rd Party Integrations ==
-* Kount.com
- - This plugin is built as an integration into Kount's award winning Identity Trust Platform (https://kount.com/). It includes integrations into two Kount products, Kount Command (https://kount.com/products/kount-command/) and Kount Control (https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to the Kount team for more information about the platform at https://kount.com/about/contact/.  You will need to sign a contract with the Kount team before you will be able to use this plugin.
- - You can read the terms of use for Kount's platform here: https://kount.com/legal/terms-of-use/
-
+*	Kount.com
+	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to the Kount team for more information about the platform [here](https://kount.com/about/contact/).  You will need to sign a contract with the Kount team before you will be able to use this plugin.
+	- You can read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)

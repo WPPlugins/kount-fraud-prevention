@@ -47,7 +47,7 @@ class KFPWOO_Stepup_Challenge {
 
       //configuration urls
       $config                     =   new KFPWOO_Config_;
-      self::$kount_config         =   $config->kfpwoo_config_();
+      self::$kount_config         =   $config->config_();
       //logs class object (responsible for logs)
       self::$event_logging        =   new KFPWOO_Event_logging();
       //constants class object (responsible for static text)

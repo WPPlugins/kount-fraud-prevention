@@ -79,7 +79,7 @@ class KFPWOO_Admin {
 		$this->version 				= 	$version;
 		/**configuration */
         $config_obj					= 	new KFPWOO_Config_();
-		$this->site_config			=	$config_obj->kfpwoo_config_();
+		$this->site_config			=	$config_obj->config_();
 		$this->event_logging        =   new KFPWOO_Event_logging();
 		$constant_obj				= 	new KFPWOO_Constants_();
 		$this->site_constants		=	$constant_obj->kfpwoo_constants_text();

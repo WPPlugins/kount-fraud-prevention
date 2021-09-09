@@ -51,7 +51,7 @@ require_once dirname( __FILE__ ) . '/services/kfpwoo-logs.php';
 	$order_metakey		=	$costants_obj->kfpwoo_ris_response_details();
 	$constants_text		=	$costants_obj->kfpwoo_constants_text();
 	$config_obj			= 	new KFPWOO_Config_();
-	$site_config		=	$config_obj->kfpwoo_config_();
+	$site_config		=	$config_obj->config_();
 	$event_logging      =   new KFPWOO_Event_logging();
 	$options = get_option('kms');
 

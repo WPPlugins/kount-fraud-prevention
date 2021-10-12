@@ -65,6 +65,7 @@ class KFPWOO_ENS_Updates{
             }
             //if new kount order status is approve and order status was processing then order note will add
             if($new_value == 'A' && $order->has_status(array('processing', 'on-hold'))){
+                $order->update_status('processing');
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['APPROVED_TRANSACTION_ID'].$transaction_id;
                 $order_metadata = [
                     self::$ris_meta_constant['KOUNT_RIS_RESPONSE'] => $new_value,

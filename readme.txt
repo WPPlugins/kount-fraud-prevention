@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 5.8
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -27,7 +27,7 @@ Get up and running quickly. Easily install and configure the Kount extension in 
 
 == Installation ==
 Please view [this link](https://support.kount.com/hc/en-us/articles/4404938087828-How-to-Integrate-the-Kount-WooCommerce-Extension) for a detailed explanation on the entire installation process of this plugin.
- 
+
 1.	Log into WordPress with an existing account. Go to __Plugins__, and click __Add New__.
 
 2.	Search for Kount Fraud Prevention, click __Install Now__, and the plugin displays in the plugins list.
@@ -63,6 +63,8 @@ Please view [this link](https://support.kount.com/hc/en-us/articles/440493808782
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.6
+	* Changing an order from Review or Escalate to Approve in Kount will change the order's state to Processing if it is On Hold on WooCommerce
 -	1.0.5
 	* removed BOM encoding from a file that caused plugin issues on certain hosts
 	* removed use of deprecated constructors in php

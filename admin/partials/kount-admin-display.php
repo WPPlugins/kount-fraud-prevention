@@ -153,10 +153,9 @@ $protocol = $download_obj->kfpwoo_server_protocol();
 $section_array = $download_obj->kfpwoo_section_data();
 ?>
 
-
 <?php if( isset($_GET['settings-updated']) ) {
-	 settings_errors();
- } ?>
+	settings_errors();
+} ?>
 
 
 <!-- The Modal -->

@@ -207,8 +207,9 @@ class KFPWOO_Merchant_Settings {
        * @return void
        */
       public static function kfpwoo_store_uuid(){
-        /**site url with current timestamp */
-        $Input=site_url().time();
+        // Get the site url to use as the basis for a UUID.
+        $Input=site_url();
+
         // Convert the url from UTF8 to UTF16 (little endian)
         $Input=iconv('UTF-8','UTF-16LE',$Input);
 

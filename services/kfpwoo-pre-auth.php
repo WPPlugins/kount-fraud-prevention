@@ -274,7 +274,7 @@ class KFPWOO_Pre_Auth {
                 $this->constants_text['DISCOUNT_TOTAL']         =>  floatval($this->discount),
                 $this->constants_text['COUPON_CODES']           =>  $this->kfpwoo_get_coupon(),
                 $this->constants_text['COUPON_TOTAL']           =>  floatval($this->coupon_total),
-                $this->constants_text['STATUS']                 =>  'D',
+                $this->constants_text['STATUS']                 =>  'A',
 
             ],
             $this->constants_text['ORDER_PROPERTIES']           =>  $this->kfpwoo_get_order_properties()

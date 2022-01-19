@@ -54,15 +54,27 @@ class KFPWOO_Response_API{
             $AUTO = $request['AUTO']; //auto field
             self::$order = wc_get_order($order_id);
             //constants class object (responsible for static text)
-            $costants_obj               =  new KFPWOO_Constants_();
-            self::$constants_text       =  $costants_obj->kfpwoo_constants_text();
-            self::$order_status         =  $costants_obj->kfpwoo_order_status();
-            self::$kount_auto_status    =  $costants_obj->kfpwoo_auto_status();
-            self::$kount_ris_response_details   =   $costants_obj->kfpwoo_ris_response_details();
+            $constants_obj               =  new KFPWOO_Constants_();
+            self::$constants_text       =  $constants_obj->kfpwoo_constants_text();
+            self::$order_status         =  $constants_obj->kfpwoo_order_status();
+            self::$kount_auto_status    =  $constants_obj->kfpwoo_auto_status();
+            self::$kount_ris_response_details   =   $constants_obj->kfpwoo_ris_response_details();
             //logs class object (responsible for logs)
             self::$event_logging        =  new KFPWOO_Event_logging();
             //session id
             self::$current_session_id   =  $request['SESS'];
+
+            $ris_transaction_id = get_post_meta($order_id)['KOUNT_TRANSACTION_ID'][0];
+            if ($ris_transaction_id != null && $ris_transaction_id != "") {
+                self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id);
+                http_response_code(409);
+                $response = [
+                	self::$constants_text['RESPONSE_STATUS'] => false,
+                	self::$constants_text['RESPONSE_MESSAGE'] => "RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id,
+                ];
+                echo wp_json_encode($response);
+                exit;
+            }
 
             //event logs
             self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_RESPONSE_ORDER_ID'].":". $order_id);

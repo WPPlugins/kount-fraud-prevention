@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 5.8
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -63,6 +63,12 @@ Please view [this link](https://support.kount.com/hc/en-us/articles/440493808782
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.7
+	* Refined Logging
+	* Stopped ignoring errors on the configuration page, output error message
+	* Pre-Authorization flow now sends TRAN="A" instead of TRAN="D"
+	* Fixed Site ID so that it is not quite as ephemeral
+	* Mitigated effects of orders having multiple Kount transaction IDs associated with them
 -	1.0.6
 	* Changing an order from Review or Escalate to Approve in Kount will change the order's state to Processing if it is On Hold on WooCommerce
 -	1.0.5
@@ -75,3 +81,4 @@ Please view [this link](https://support.kount.com/hc/en-us/articles/440493808782
 *	Kount.com
 	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to the Kount team for more information about the platform [here](https://kount.com/about/contact/).  You will need to sign a contract with the Kount team before you will be able to use this plugin.
 	- You can read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)
+

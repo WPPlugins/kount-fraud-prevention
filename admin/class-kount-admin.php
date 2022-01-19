@@ -201,7 +201,7 @@ class KFPWOO_Admin {
 	 * @return void
 	 */
 	public function kfpwoo_ens_updates( WP_REST_Request $request ){
-		if($this->kfpwoo_validate_authorization_header()){
+ 		if($this->kfpwoo_validate_authorization_header()){
 			if(!empty($request->get_body())){
 				if(isset($request['name'])){
 					if($request['name'] == $this->site_constants['EDIT_ENS_UPDATE'] || $request['name'] == $this->site_constants['ADD_NOTES_ENS']){
@@ -209,6 +209,7 @@ class KFPWOO_Admin {
 						$order_id = $request['key']['orderNumber'];
 						$order = wc_get_order($order_id);
 						if($order == "" || $order == null){
+							$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS",'',$this->site_constants['INVALID_ORDER_ID_ERROR']." : Failed to get order ".$order_id);
 							http_response_code(404);
 							$response = [
 								$this->site_constants['RESPONSE_STATUS'] => false,
@@ -227,7 +228,8 @@ class KFPWOO_Admin {
 									return [];
 								}
 								else {
-									http_response_code(404);
+									$this->event_logging->kfpwoo_warning_logs($this->site_constants['ENS_LOGS'],'',$this->site_constants['INVALID_KOUNT_TRANSACTION_ID']." : ".$request_kount_trans_id." does not match RIS transaction: ".$kount_trans_id." for order: ".$order_id);
+									http_response_code(409);
 									$response = [
 										$this->site_constants['RESPONSE_STATUS'] => false,
 										$this->site_constants['RESPONSE_MESSAGE'] => $this->site_constants['INVALID_KOUNT_TRANSACTION_ID'],
@@ -237,6 +239,7 @@ class KFPWOO_Admin {
 								}
 							}
 							else{
+								$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS",'',$this->site_constants['TRANSACTION_ID_NOT_FOUND']." : Missing transaction ID for order ".$order_id);
 								http_response_code(400);
 								$response = [
 									$this->site_constants['RESPONSE_STATUS'] => false,
@@ -248,6 +251,7 @@ class KFPWOO_Admin {
 
 						}
 					}else{
+							$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS",'',$this->site_constants['ORDER_ID_ERROR'].": Missing order ID");
 							http_response_code(400);
 							$response = [
 								$this->site_constants['RESPONSE_STATUS'] => false,
@@ -259,6 +263,7 @@ class KFPWOO_Admin {
 					}
 				}
 				else{
+					$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS",'',$this->site_constants['INVALID_ENS_WORKFLOW_MODE']." : ".$request['name']);
 					http_response_code(404);
 					$response = [
 						$this->site_constants['RESPONSE_STATUS'] => false,
@@ -268,7 +273,7 @@ class KFPWOO_Admin {
 					exit;
 				}
 				}else {
-
+					$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS",'',$this->site_constants['ENS_WORKFLOW_MODE_REQUIRED']);
 					http_response_code(400);
 					$response = [
 						$this->site_constants['RESPONSE_STATUS'] => false,
@@ -279,6 +284,7 @@ class KFPWOO_Admin {
 				}
 			}
 			else {
+				$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS",'',$this->site_constants['DATA_NOT_FOUND']);
 				http_response_code(400);
 				$response = [
 					$this->site_constants['RESPONSE_STATUS'] => false,
@@ -289,6 +295,7 @@ class KFPWOO_Admin {
 			}
 		}
 		else {
+			$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS",'',$this->site_constants['AUTHORIZATION_FAILED']);
 			http_response_code(401);
 			$response = [
 				$this->site_constants['RESPONSE_STATUS'] => false,
@@ -470,8 +477,8 @@ class KFPWOO_Admin {
 	/**
 	 * kfpwoo_sanitize
 	 * Get admin configuration form values and save them into DB
-	 * @param  mixed $input
-	 * @return void
+	 * @param  mixed  $input
+	 * @return object OR void
 	 */
 	public function kfpwoo_sanitize($input) {
 		$sanitary_values = array();
@@ -606,11 +613,11 @@ class KFPWOO_Admin {
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'],'',$this->site_constants['LOG_API_URL']." : ".$api_url);
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'],'',$this->site_constants['LOG_METHOD']." : ".$api_method);
 			$response = wp_remote_request($api_url, $args);
-			$response_   = wp_remote_retrieve_body($response);
 			$httpcode = wp_remote_retrieve_response_code($response);
+			$response = wp_remote_retrieve_body($response);
 			if($httpcode == 200){
-				$response=json_decode($response_);
 				if($api_method == "POST"){
+					$response = json_decode($response);
 					$x_kount_header = $response->kountHeaderHash;
 					$sanitary_values['x_kount_hash'] = $x_kount_header;
 					$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'],'',$this->site_constants['SETTINGS_SAVED_SUCCESSFULLY'].", Httpcode : ".$httpcode);
@@ -619,18 +626,17 @@ class KFPWOO_Admin {
 					$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'],'',$this->site_constants['SETTING_UPDATED_SUCCESSFULLY'].", Httpcode : ".$httpcode);
 				}
 				return $sanitary_values;
-			}else if($httpcode == 400){
-				$this->event_logging->kfpwoo_error_logs($this->site_constants['INSTALL_LOGS'],'',$this->site_constants['VALIDATION_REQUEST_FAILED'].", Response : ".$response.", Httpcode : ".$httpcode);
-
-			}else if($httpcode == 500){
-				$this->event_logging->kfpwoo_error_logs($this->site_constants['INSTALL_LOGS'],'',$this->site_constants['INTERNAL_SERVER_ERROR'].", Response : ".$response.", Httpcode : ".$httpcode);
-
+			} else if($httpcode == 400 || $httpcode == 401) {
+				$this->kfpwoo_install_response($this->site_constants['VALIDATION_REQUEST_FAILED'], $response, $httpcode);
+			} else if($httpcode == 500) {
+				$this->kfpwoo_install_response($this->site_constants['INTERNAL_SERVER_ERROR'], $response, $httpcode);
+			} else {
+				$this->kfpwoo_install_response($this->site_constants['UNKNOWN_ERROR_OCCURED'], $response, $httpcode);
 			}
 		}
 		catch(Exception $e){
-			$this->event_logging->kfpwoo_error_logs($this->site_constants['INSTALL_LOGS'],'',__($e->getMessage(), 'kount-fraud-prevention'));
+			$this->kfpwoo_install_response(__($e->getMessage(), 'kount-fraud-prevention'), 'exception', '');
 		}
-
 	}
 
 	public function kfpwoo_merchant_id_callback() {
@@ -851,9 +857,23 @@ class KFPWOO_Admin {
 	}
 
 	public function kfpwoo_enqueue_ddc_scripts() {
-
 		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/kount-admin-ddc.js', array( 'jquery' ), $this->version, false );
+	}
 
+	/**
+	 * Prepare an error response, and log that response message
+	 *
+	 * @param $message  The constant message
+	 * @param $response The decoded response body
+	 * @param $httpcode The http response code
+	 * @return object $sanitary_values OR void
+	 *
+	 * @since 1.0.7
+	*/
+	public function kfpwoo_install_response($message, $response, $httpcode){
+		$error_response = __($message . ", Response: " . $response . ", Httpcode: " . $httpcode, 'kount-fraud-prevention');
+		$this->event_logging->kfpwoo_error_logs($this->site_constants['INSTALL_LOGS'],'',$error_response);
+		add_settings_error(KFPWOO_SETTINGS, esc_attr('request'), $error_response);
 	}
 
 }

@@ -59,6 +59,7 @@ class KFPWOO_ENS_Updates{
         self::$event_logging = new KFPWOO_Event_logging();
         //WORKFLOW_STATUS_EDIT
         if($ens_workflow_name === self::$kount_constants['EDIT_ENS_UPDATE']){
+            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '', "Stating ".self::$kount_constants['EDIT_ENS_UPDATE']."from".$old_value." to ".$new_value." for order ".$order_id);
             //if previous kount order status is Approve and Decline nothing will happen
             if($old_value == 'A' || $old_value == 'D'){
                 return true;

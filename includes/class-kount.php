@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Copyright (c) 2021 Kount, Inc.
 
@@ -46,7 +47,8 @@
  * @author     Kount Inc. <developer@kount.com>
  */
 
-class KFPWOO {
+class KFPWOO
+{
 
 	/**
 	 * The loader that's responsible for maintaining and registering all hooks that power
@@ -85,8 +87,9 @@ class KFPWOO {
 	 *
 	 * @since    1.0.0
 	 */
-	public function __construct() {
-		if ( defined( 'KFPWOO_VERSION' ) ) {
+	public function __construct()
+	{
+		if (defined('KFPWOO_VERSION')) {
 			$this->version = KFPWOO_VERSION;
 		} else {
 			$this->version = '1.0.0';
@@ -104,7 +107,6 @@ class KFPWOO {
 		$this->kfpwoo_set_locale();
 		$this->kfpwoo_define_admin_hooks();
 		$this->kfpwoo_define_public_hooks();
-
 	}
 
 	/**
@@ -123,44 +125,44 @@ class KFPWOO {
 	 * @since    1.0.0
 	 * @access   private
 	 */
-	private function kfpwoo_load_dependencies() {
+	private function kfpwoo_load_dependencies()
+	{
 
 		/**
 		 * The class responsible for orchestrating the actions and filters of the
 		 * core plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-kount-loader.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-kount-loader.php';
 
 		/**
 		 * The class responsible for defining internationalization functionality
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-kount-i18n.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-kount-i18n.php';
 
 		/**
 		 * The class responsible for handling all plugin text
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'constants/index.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'constants/index.php';
 
 		/**
 		 * It stores all configuration details
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'config/index.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'config/index.php';
 
 		/**
 		 * The class responsible for defining all actions that occur in the admin area.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'admin/class-kount-admin.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'admin/class-kount-admin.php';
 
 		/**
 		 * The class responsible for defining all actions that occur in the public-facing
 		 * side of the site.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'public/class-kount-public.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'public/class-kount-public.php';
 
 		$this->loader = new KFPWOO_Loader();
-
 	}
 
 	/**
@@ -168,13 +170,14 @@ class KFPWOO {
 	 * Load all settings from option table
 	 * @return void
 	 */
-	private function kfpwoo_load_kount_merchant_settings(){
+	private function kfpwoo_load_kount_merchant_settings()
+	{
 
 		/**
 		 * The class responsible for defining settings
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'includes/class-kount-settings.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-kount-settings.php';
 		KFPWOO_Merchant_Settings::kfpwoo_load();
 	}
 
@@ -183,13 +186,14 @@ class KFPWOO {
 	 * Load environment variables
 	 * @return void
 	 */
-	private function kfpwoo_load_variables(){
+	private function kfpwoo_load_variables()
+	{
 
 		/**
 		 * The class responsible for environment variables
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ).  "config/env_config.php";
+		require_once plugin_dir_path(dirname(__FILE__)) .  "config/env_config.php";
 	}
 
 	/**
@@ -197,14 +201,14 @@ class KFPWOO {
 	 * handling event logging
 	 * @return void
 	 */
-	private function kfpwoo_logs(){
+	private function kfpwoo_logs()
+	{
 		/**
 		 * The class responsible for logging
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/kfpwoo-logs.php';
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/kfpwoo-login-risk-inquiry.php';
-
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-logs.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-login-risk-inquiry.php';
 	}
 
 	/**
@@ -212,12 +216,13 @@ class KFPWOO {
 	 * handling delete older event log file
 	 * @return void
 	 */
-	private function kfpwoo_delete_logs(){
+	private function kfpwoo_delete_logs()
+	{
 		/**
 		 * The class responsible for deleting old log
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/kfpwoo-delete-kount-logs.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-delete-kount-logs.php';
 	}
 
 	/**
@@ -225,25 +230,27 @@ class KFPWOO {
 	 * Providing function for merchant developer for handling MFA status
 	 * @return void
 	 */
-	private function kfpwoo_MFA(){
+	private function kfpwoo_MFA()
+	{
 		/**
 		 * The class responsible for MFA
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/kfpwoo-stepup-challenge.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-stepup-challenge.php';
 	}
 
 	/**
 	 * kfpwoo_trusted_device
 	 * @return void
 	 */
-	private function kfpwoo_trusted_device(){
+	private function kfpwoo_trusted_device()
+	{
 
 		/**
 		 * The class responsible for getting and saveing trusted device data
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path( dirname( __FILE__ ) ) . 'services/kfpwoo-trusted-device.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-trusted-device.php';
 	}
 
 	/**
@@ -251,16 +258,17 @@ class KFPWOO {
 	 *
 	 * @return void
 	 */
-	private function kfpwoo_api_callback(){
+	private function kfpwoo_api_callback()
+	{
 
 		/**
 		 * Responsible for accepting the RIS response and process the order.
 		 */
-		require_once plugin_dir_path( dirname(__FILE__)).'services/kfpwoo-response-api.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-response-api.php';
 		/**
 		 * Responsible for accepting the ENS response and process the order.
 		 */
-		require_once plugin_dir_path( dirname(__FILE__)).'services/kfpwoo-ens-updates.php';
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-ens-updates.php';
 	}
 
 	/**
@@ -272,12 +280,12 @@ class KFPWOO {
 	 * @since    1.0.0
 	 * @access   private
 	 */
-	private function kfpwoo_set_locale() {
+	private function kfpwoo_set_locale()
+	{
 
 		$plugin_i18n = new KFPWOO_i18n();
 
-		$this->loader->add_action( 'plugins_loaded', $plugin_i18n, 'kfpwoo_load_plugin_textdomain' );
-
+		$this->loader->add_action('plugins_loaded', $plugin_i18n, 'kfpwoo_load_plugin_textdomain');
 	}
 
 	/**
@@ -287,14 +295,15 @@ class KFPWOO {
 	 * @since    1.0.0
 	 * @access   private
 	 */
-	private function kfpwoo_define_admin_hooks() {
+	private function kfpwoo_define_admin_hooks()
+	{
 
-		$plugin_admin = new KFPWOO_Admin( $this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version() );
+		$plugin_admin = new KFPWOO_Admin($this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version());
 
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'kfpwoo_enqueue_styles' );
-		$this->loader->add_action( 'admin_enqueue_scripts', $plugin_admin, 'kfpwoo_enqueue_scripts' );
-		$this->loader->add_action( 'login_init', $plugin_admin, 'kfpwoo_device_data_collector_sdk' );
-		$this->loader->add_action( 'login_init', $plugin_admin, 'kfpwoo_enqueue_ddc_scripts' );
+		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'kfpwoo_enqueue_styles');
+		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'kfpwoo_enqueue_scripts');
+		$this->loader->add_action('login_init', $plugin_admin, 'kfpwoo_device_data_collector_sdk');
+		$this->loader->add_action('login_init', $plugin_admin, 'kfpwoo_enqueue_ddc_scripts');
 	}
 
 	/**
@@ -304,11 +313,12 @@ class KFPWOO {
 	 * @since    1.0.0
 	 * @access   private
 	 */
-	private function kfpwoo_define_public_hooks() {
+	private function kfpwoo_define_public_hooks()
+	{
 
-		$plugin_public = new KFPWOO_Public( $this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version() );
+		$plugin_public = new KFPWOO_Public($this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version());
 
-		$this->loader->add_action( 'wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_styles' );
+		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_styles');
 
 		$payment_enable = KFPWOO_Merchant_Settings::$is_payment_enable;
 		$account_creation_enable = KFPWOO_Merchant_Settings::$is_account_creation_enable;
@@ -316,59 +326,59 @@ class KFPWOO {
 		$payment_method = KFPWOO_Merchant_Settings::$payment_method;
 		$is_plugin_enable = KFPWOO_Merchant_Settings::$is_plugin_enable;
 
-		if($is_plugin_enable) {
+		if ($is_plugin_enable) {
 			/*
 			* Add Hooks on user login
 			* woocommerce_login_form_end hook bind script after login form.
 			*/
-			if( $login_enable ){
-				$this->loader->add_action( 'woocommerce_login_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk' );
-				$this->loader->add_action( 'woocommerce_login_form_end', $plugin_public, 'kfpwoo_enqueue_scripts' );
-
-				}
+			if ($login_enable) {
+				$this->loader->add_action('woocommerce_login_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+				$this->loader->add_action('woocommerce_login_form_end', $plugin_public, 'kfpwoo_enqueue_scripts');
+			}
 			/*
 			* Add Hooks on user registration
 			* woocommerce_register_form_end hook bind script after login form.
 			*/
-			if( $account_creation_enable ){
-				$this->loader->add_action( 'woocommerce_register_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk' );
-				$this->loader->add_action( 'woocommerce_register_form_end', $plugin_public, 'kfpwoo_enqueue_scripts' );
+			if ($account_creation_enable) {
+				$this->loader->add_action('woocommerce_register_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+				$this->loader->add_action('woocommerce_register_form_end', $plugin_public, 'kfpwoo_enqueue_scripts');
 			}
 			/*
 			* Add Hooks on checkout order
 			* woocommerce_before_checkout_form hook bind script before checkout form.
 			*/
-			if( $payment_enable ){
-			$this->loader->add_action( 'woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk' );
-			$this->loader->add_action( 'woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_enqueue_scripts' );
+			if ($payment_enable) {
+				$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+				$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_enqueue_scripts');
 			}
 
-			/**Pre authorization */
-			if($payment_enable && $payment_method === 'pre') {
+			/** Pre authorization */
+			if ($payment_enable && $payment_method === 'pre') {
 				$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 10, 10);
 				add_filter('woocommerce_thankyou_order_received_text', array($plugin_public, 'kfpwoo_cancelled_order_message_pre_auth'), 12, 2);
 				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_mode_update', 11, 1);
 				$this->loader->add_action('woocommerce_order_status_failed', $plugin_public, 'kfpwoo_call_ris_mode_update', 11, 1);
 			}
 
-			/**Account creation */
-			if($account_creation_enable == true) {
+			/** Account creation */
+			if ($account_creation_enable == true) {
 				$this->loader->add_action('user_register', $plugin_public, 'kfpwoo_account_creation', 999, 3);
 			}
 
-			/***Post authorization */
-			if($payment_enable && $payment_method === 'post') {
+			/** Post authorization */
+			if ($payment_enable && $payment_method === 'post') {
 				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
 				$this->loader->add_action( 'woocommerce_order_status_failed', $plugin_public,'kfpwoo_payment_failed_post_auth', 10, 1);
 			}
+
 			/*
 			* Add Hooks on account login
 			*/
-			if($login_enable){
-				//Called when user authenticated
-				$this->loader->add_action('wp_login', $plugin_public, 'kfpwoo_login_user_auth',10,2);
-				//Called when user authentication failed
-				$this->loader->add_action( 'wp_login_failed',$plugin_public, 'kfpwoo_failed_login_attempt' );
+			if ($login_enable) {
+				// Called when user authenticated
+				$this->loader->add_action('wp_login', $plugin_public, 'kfpwoo_login_user_auth', 10, 2);
+				// Called when user authentication failed
+				$this->loader->add_action('wp_login_failed', $plugin_public, 'kfpwoo_failed_login_attempt');
 			}
 		}
 		session_write_close();
@@ -379,7 +389,8 @@ class KFPWOO {
 	 *
 	 * @since    1.0.0
 	 */
-	public function kfpwoo_run() {
+	public function kfpwoo_run()
+	{
 		$this->loader->kfpwoo_run();
 	}
 
@@ -390,7 +401,8 @@ class KFPWOO {
 	 * @since     1.0.0
 	 * @return    string    The name of the plugin.
 	 */
-	public function kfpwoo_get_plugin_name() {
+	public function kfpwoo_get_plugin_name()
+	{
 		return $this->plugin_name;
 	}
 
@@ -400,7 +412,8 @@ class KFPWOO {
 	 * @since     1.0.0
 	 * @return    KFPWOO_Loader    Orchestrates the hooks of the plugin.
 	 */
-	public function kfpwoo_get_loader() {
+	public function kfpwoo_get_loader()
+	{
 		return $this->loader;
 	}
 
@@ -410,7 +423,8 @@ class KFPWOO {
 	 * @since     1.0.0
 	 * @return    string    The version number of the plugin.
 	 */
-	public function kfpwoo_get_version() {
+	public function kfpwoo_get_version()
+	{
 		return $this->version;
 	}
 }

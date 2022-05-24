@@ -119,8 +119,8 @@ class KFPWOO_Account_Creation {
                 $this->constants_text['CUSTOMER_ID']        =>  $this->user_obj->ID,
                 $this->constants_text['USER_NAME']          =>  $this->user_obj->user_login,
                 $this->constants_text['EMAIL_ADDRESS']      =>  $this->user_obj->user_email,
-                $this->constants_text['FIRST_NAME']         =>    $name[0],
-                $this->constants_text['LAST_NAME']          =>    $name[1],
+                $this->constants_text['FIRST_NAME']         =>  array_key_exists(0, $name) ? $name[0] : '',
+                $this->constants_text['LAST_NAME']          =>  array_key_exists(1, $name) ? $name[1] : '',
                 $this->constants_text['ACCOUNT_CREATION_DATE']   =>     strval(strtotime($this->user_obj->user_registered))
             ],
             $this->constants_text['BILLING_DETAILS']        => (object)[

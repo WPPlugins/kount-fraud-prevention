@@ -348,8 +348,7 @@ Class KFPWOO_Constants_ {
             'KOUNT_KAPT' => 'kount_KAPT',
             'KOUNT_CARDS' => 'kount_CARDS',
             'KOUNT_EMAIL' => 'kount_EMAIL',
-            'KOUNT_DEVICES' => 'kount_DEVICES',
-
+            'KOUNT_DEVICES' => 'kount_DEVICES'
         ];
         return $kount_response_details;
     }

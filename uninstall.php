@@ -80,8 +80,12 @@ require_once dirname( __FILE__ ) . '/services/kfpwoo-logs.php';
 		$response    = wp_remote_request($api_url, $args);
 		$httpcode    = wp_remote_retrieve_response_code($response);
 		if($httpcode == 200){
-			delete_option('kms');
-			$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS','',__('Admin settings deleted successfully.', 'kount-fraud-prevention').", Httpcode : ".$httpcode);
+			$delete_success = delete_option('kms');
+			if(!$delete_success) {
+				$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS','',__('Admin settings deletion failed.', 'kount-fraud-prevention').", Httpcode : ".$httpcode);
+			} else {
+				$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS','',__('Admin settings deleted successfully.', 'kount-fraud-prevention').", Httpcode : ".$httpcode);
+			}
 		}
 		else if($httpcode == 400){
 			$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS','',__('Validation request failed', 'kount-fraud-prevention').", Response : ".$response.", Httpcode : ".$httpcode);

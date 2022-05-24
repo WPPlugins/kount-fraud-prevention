@@ -90,32 +90,19 @@ class KFPWOO_Pre_Auth {
         $this->discount = 0;
         $pf = new WC_Product_Factory();
         foreach( $this->order->get_items() as $order_items => $order_item ){
-            $order_item_meta = wc_get_order_item_meta( $order_item->get_id(), '', false );
-            foreach($order_item_meta as $meta_key => $meta_value){
-                if($meta_key != "_product_id" && $meta_key != "_variation_id" && $meta_key != "_qty"){
-                    $line_items = (object)[
-                        $this->constants_text['NAME']   => $meta_key,
-                        $this->constants_text['VALUE']  => strval($meta_value[0])
-                    ];
-                    array_push($line_item_properties,$line_items);
-                }
-            }
-
             $product = $order_item->get_product();
             if($product->get_sale_price() !== ''){
                 $this->discount = $this->discount + ($product->get_regular_price() - $product->get_sale_price()) * $order_item->get_quantity();
             }
+
             $item=array(
-                $this->constants_text['ID']           => $order_item->get_variation_id(),
                 $this->constants_text['SKU']          => $product->get_sku(),
                 $this->constants_text['PRODUCT_ID']   => strval($order_item->get_product_id()),
                 $this->constants_text['NAME']         => $order_item->get_name(),
-                $this->constants_text['DESCRIPTION']  => $product->get_description(),
                 $this->constants_text['PRICE']        => strval($order_item->get_subtotal()/$order_item->get_quantity()),
                 $this->constants_text['QUANTITY']     => $order_item->get_quantity(),
                 $this->constants_text['IS_DIGITAL']   => $pf->get_product($order_item->get_product_id())->is_downloadable('yes'),
-                $this->constants_text['IS_GIFT_CARD'] => false,
-                "lineItemProperties"                  => $line_item_properties
+                $this->constants_text['IS_GIFT_CARD'] => false
             );
 
             /***get product category */
@@ -366,32 +353,36 @@ class KFPWOO_Pre_Auth {
      * @param  mixed $order_id
      * @return void
      */
-    function kfpwoo_check_order_status_change($order_id) {
-        $this->kfpwoo_set_order($order_id);
-        $order_status = $this->order->get_status();
-        $auto_value = get_post_meta($order_id, 'kount_RIS_response', true);
-		if($auto_value == 'A' || $auto_value == 'R' || $auto_value == 'E'){
-			switch($order_status){
-				case 'cancelled':
-					$this->auth = 'D';
-					break;
-				case 'on-hold':
-					$this->auth = 'A';
-					break;
-				case 'processing':
-					$this->auth = 'A';
-					break;
-				case 'failed':
-					$this->auth = 'D';
+    public function kfpwoo_check_order_status_change($order_id)
+    {
+        if (!get_post_meta($order_id, 'kount_ris_is_assessment_sent', true)) {
+            update_post_meta($order_id, 'kount_ris_is_assessment_sent', true);
+            $this->kfpwoo_set_order($order_id);
+            $order_status = $this->order->get_status();
+            $auto_value = get_post_meta($order_id, 'kount_RIS_response', true);
+            if ($auto_value == 'A' || $auto_value == 'R' || $auto_value == 'E') {
+                switch ($order_status) {
+                case 'cancelled':
+                    $this->auth = 'D';
+                    break;
+                case 'on-hold':
+                    $this->auth = 'A';
+                    break;
+                case 'processing':
+                    $this->auth = 'A';
+                    break;
+                case 'failed':
+                    $this->auth = 'D';
                     break;
             }
-            if($this->order->has_status(array('processing','pending')) && $this->auth == 'A' && ($auto_value == 'R' || $auto_value == 'E')){
-                $this->kfpwoo_update_order_status('on-hold',false);
+                if ($this->order->has_status(array('processing','pending')) && $this->auth == 'A' && ($auto_value == 'R' || $auto_value == 'E')) {
+                    $this->kfpwoo_update_order_status('on-hold', false);
+                }
+                $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($this->auth), 'PUT');
+                session_start();
+                unset($_SESSION['KFPWOO_SESSION_ID']);
             }
-            $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($this->auth), 'PUT');
-            session_start();
-            unset($_SESSION['KFPWOO_SESSION_ID']);
-		}
+        }
     }
 
     /**

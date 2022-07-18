@@ -91,7 +91,9 @@ class KFPWOO_Trusted_Device {
                     ];
                     $call_api_obj=new KFPWOO_Call_API();
                     $response=$call_api_obj->kfpwoo_call_api($request);
-                    unset($_SESSION['KFPWOO_SESSION_ID']);
+                    if(!is_checkout()) {
+                        unset($_SESSION['KFPWOO_SESSION_ID']);
+                    }
                     /**handle response and event logging*/
                     if($response){
                         //trusted device added
@@ -109,16 +111,19 @@ class KFPWOO_Trusted_Device {
                         //return error if trusted device toggle is off
                         self::$event_logging->kfpwoo_error_logs(self::$constants_text['TRUSTED_DEVICE_LOGS'],$session_id,self::$constants_text['TRUSTED_OFF']);
                         $response=array("message"=>self::$constants_text['TRUSTED_OFF'],"status"=>false);
-                        unset($_SESSION['KFPWOO_SESSION_ID']);
+                        if(!is_checkout()) {
+                            unset($_SESSION['KFPWOO_SESSION_ID']);
+                        }
                         return wp_json_encode($response);
-
                     }
             }
             else{
                 //return error if $trusted_device_details is empty
                 self::$event_logging->kfpwoo_error_logs(self::$constants_text['TRUSTED_NOT_ADDED'],'',self::$constants_text['STEPUP_REQUEST_PARAMETER']);
                 $response=array("message"=>self::$constants_text['STEPUP_REQUEST_PARAMETER'],"status"=>false);
-                unset($_SESSION['KFPWOO_SESSION_ID']);
+                if(!is_checkout()) {
+                    unset($_SESSION['KFPWOO_SESSION_ID']);
+                }
                 return wp_json_encode($response);
             }
         }

@@ -90,13 +90,13 @@ class KFPWOO_Account_Creation {
         do_action('woocommerce_set_cart_cookies', true);
         //get my account page permalink
         $my_account_page  = get_permalink(get_option('woocommerce_myaccount_page_id'));
-        //stab a error message to user
-        wc_add_notice(__("Unable to register.", 'kount-fraud-prevention'), "error");
         //redirect to register page
         wp_safe_redirect($my_account_page);
         //unset a session
 		session_start();
-        unset($_SESSION['KFPWOO_SESSION_ID']);
+        if(!is_checkout()) {
+            unset($_SESSION['KFPWOO_SESSION_ID']);
+        }
         //exit the process
         exit();
     }
@@ -113,6 +113,7 @@ class KFPWOO_Account_Creation {
         $payload = (object)[
             $this->constants_text['WOO_SITE']               =>  KFPWOO_Merchant_Settings::$account_website,
             $this->constants_text['KOUNT_MERCHANT_ID']      =>  KFPWOO_Merchant_Settings::$merchant_id,
+            $this->constants_text['PLUGIN_VERSION']         =>  $this->constants_text['PLUGIN_VERSION_VALUE'],
             $this->constants_text['KFPWOO_SESSION_ID']       =>  $this->current_session_id,
             $this->constants_text['BROWSER_IP']             =>  $_SERVER['REMOTE_ADDR'],
             $this->constants_text['CUSTOMER_DETAILS']       => (object)[

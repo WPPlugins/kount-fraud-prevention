@@ -37,6 +37,7 @@ Class KFPWOO_Constants_ {
      */
     public function kfpwoo_constants_text(){
         $constants=[
+            'PLUGIN_VERSION_VALUE'=>'1.0.9',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
@@ -71,6 +72,7 @@ Class KFPWOO_Constants_ {
             /**post auth*/
             'WOO_SITE'=>'wooSite',
             'WOO_STORE_ID'=>'wooStoreID',
+            'PLUGIN_VERSION'=>'pluginVersion',
             'WOO_AUTHENTICATION_TOKEN' =>'wooAuthenticationToken',
             'MODE'=>'mode',
             'WOO_PLATFORM_VERSION'=>'wooPlatformVersion',
@@ -367,3 +369,4 @@ Class KFPWOO_Constants_ {
 }
 
 ?>
+

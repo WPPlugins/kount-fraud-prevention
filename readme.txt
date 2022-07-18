@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 5.8
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -26,7 +26,7 @@ Get up and running quickly. Easily install and configure the Kount extension in 
 * Install quickly for immediate protection
 
 == Installation ==
-Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://https://developer.kount.com/hc/en-us/articles//4411781370644) for a detailed explanation on the entire plugin installation.
+Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://developer.kount.com/hc/en-us/articles//4411781370644) for a detailed explanation on the entire plugin installation.
 
 1.	Log into WordPress with an existing account. Go to __Plugins__, and then click __Add New__.
 
@@ -63,6 +63,9 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://https
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.9
+	* Added the plugin version to the outgoing request
+	* Fixed bug where creating an account on the checkout page would result in the order not being assessed for risk
 -	1.0.8
 	* Stopped sending multiple RIS/PUT request, when "thank you" page is refreshed
 	* Fixed total not showing up in AWC for pre-auth orders

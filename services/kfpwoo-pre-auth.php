@@ -1,4 +1,5 @@
 <?php
+
 /**
  * Copyright (c) 2021 Kount, Inc.
 
@@ -30,18 +31,20 @@
  *
  */
 
-class KFPWOO_Pre_Auth {
+class KFPWOO_Pre_Auth
+{
 
     /**public variables */
-    public $order, $payment_type, $event_logging,$current_session_id,
-    $call_api_obj, $kount_config, $constants_text,$auth;
+    public $order, $payment_type, $event_logging, $current_session_id,
+        $call_api_obj, $kount_config, $constants_text, $auth;
 
     /**
      * __construct
      * It will call automatically when class object created
      * @return void
      */
-    public function __construct(){
+    public function __construct()
+    {
         /**configuration */
         $config                     =   new KFPWOO_Config_;
         $this->kount_config         =   $config->config_();
@@ -55,7 +58,6 @@ class KFPWOO_Pre_Auth {
         $this->current_session_id   =   sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']);
         //Http call
         $this->call_api_obj         =   new KFPWOO_Call_API();
-
     }
 
     /**
@@ -75,8 +77,9 @@ class KFPWOO_Pre_Auth {
      * @param  mixed $order_id
      * @return void
      */
-    function kfpwoo_set_order($order_id){
-        $this->order = wc_get_order( $order_id );
+    function kfpwoo_set_order($order_id)
+    {
+        $this->order = wc_get_order($order_id);
     }
 
     /**
@@ -84,22 +87,23 @@ class KFPWOO_Pre_Auth {
      * Get all cart product details
      * @return void
      */
-    function kfpwoo_get_product_details(){
+    function kfpwoo_get_product_details()
+    {
         $shopping_cart_items  = [];
         $line_item_properties = [];
         $this->discount = 0;
         $pf = new WC_Product_Factory();
-        foreach( $this->order->get_items() as $order_items => $order_item ){
+        foreach ($this->order->get_items() as $order_items => $order_item) {
             $product = $order_item->get_product();
-            if($product->get_sale_price() !== ''){
+            if ($product->get_sale_price() !== '') {
                 $this->discount = $this->discount + ($product->get_regular_price() - $product->get_sale_price()) * $order_item->get_quantity();
             }
 
-            $item=array(
+            $item = array(
                 $this->constants_text['SKU']          => $product->get_sku(),
                 $this->constants_text['PRODUCT_ID']   => strval($order_item->get_product_id()),
                 $this->constants_text['NAME']         => $order_item->get_name(),
-                $this->constants_text['PRICE']        => strval($order_item->get_subtotal()/$order_item->get_quantity()),
+                $this->constants_text['PRICE']        => strval($order_item->get_subtotal() / $order_item->get_quantity()),
                 $this->constants_text['QUANTITY']     => $order_item->get_quantity(),
                 $this->constants_text['IS_DIGITAL']   => $pf->get_product($order_item->get_product_id())->is_downloadable('yes'),
                 $this->constants_text['IS_GIFT_CARD'] => false
@@ -107,26 +111,25 @@ class KFPWOO_Pre_Auth {
 
             /***get product category */
             $product_cat_name = '';
-            $terms = get_the_terms( $order_item->get_product_id(), 'product_cat' );
-            if($terms){
-             foreach ($terms  as $term  ) {
+            $terms = get_the_terms($order_item->get_product_id(), 'product_cat');
+            if ($terms) {
+                foreach ($terms  as $term) {
 
-                 $product_cat_name = $product_cat_name." ".$term->name;
+                    $product_cat_name = $product_cat_name . " " . $term->name;
+                }
+                $category = substr($product_cat_name, 0, 255);
 
-             }
-             $category = substr($product_cat_name, 0, 255);
-
-             if($category !=""){
-                $product_type = array(
-                    $this->constants_text['PRODUCT_TYPE'] => $category
-                );
-                $product_details = array_merge($item,$product_type);
-                $item = $product_details;
-             }
+                if ($category != "") {
+                    $product_type = array(
+                        $this->constants_text['PRODUCT_TYPE'] => $category
+                    );
+                    $product_details = array_merge($item, $product_type);
+                    $item = $product_details;
+                }
             }
-            array_push($shopping_cart_items,$item);
-       }
-       return $shopping_cart_items;
+            array_push($shopping_cart_items, $item);
+        }
+        return $shopping_cart_items;
     }
 
     /**
@@ -135,12 +138,13 @@ class KFPWOO_Pre_Auth {
      * @param  mixed $payment_type
      * @return void
      */
-    function kfpwoo_map_payment_type($payment_type) {
+    function kfpwoo_map_payment_type($payment_type)
+    {
         $payment_type = strtolower($payment_type);
         $payment_type = str_replace(' ', '', $payment_type);
         $ptyp = $this->constants_text['DEFAULT_PAYMENT_TYPE'];
         foreach ($this->payment_type as $key => $value) {
-            if($key == $payment_type){
+            if ($key == $payment_type) {
                 $ptyp = $value;
             }
         }
@@ -152,14 +156,15 @@ class KFPWOO_Pre_Auth {
      * Get coupon details
      * @return void
      */
-    function kfpwoo_get_coupon(){
-        $this->coupon_total=0;
-        $coupons=[];
-        foreach ( $this->order->get_coupons() as $code => $coupon ) {
-            $this->coupon_total ++;
-            $coupons_arr= (object)[
-                    $this->constants_text['NAME']     => $coupon->get_code(),
-                    $this->constants_text['AMOUNT']   => floatval($coupon->get_discount())
+    function kfpwoo_get_coupon()
+    {
+        $this->coupon_total = 0;
+        $coupons = [];
+        foreach ($this->order->get_coupons() as $code => $coupon) {
+            $this->coupon_total++;
+            $coupons_arr = (object)[
+                $this->constants_text['NAME']     => $coupon->get_code(),
+                $this->constants_text['AMOUNT']   => floatval($coupon->get_discount())
             ];
             array_push($coupons, $coupons_arr);
         }
@@ -170,18 +175,19 @@ class KFPWOO_Pre_Auth {
      * Get order items details
      * @return void
      */
-    function kfpwoo_get_order_properties(){
-        $order_properties=[];
-        $exclude_details = ['_customer_user','_payment_method','_payment_method_title','_customer_ip_address','_customer_user_agent','_billing_first_name','_billing_last_name','_billing_address_1','_billing_address_2','_billing_city','_billing_state','_billing_postcode','_billing_country','_billing_email','_billing_phone','_shipping_first_name','_shipping_last_name','_shipping_address_1','_shipping_address_2','_shipping_city','_shipping_state','_shipping_postcode','_shipping_country','_order_currency','_order_total'];
-        $order_meta = get_post_meta( $this->order->get_id(), '', false );
-            foreach( $order_meta as $meta_key => $meta_value ){
-                if(!in_array($meta_key, $exclude_details)){
-                    $item=(object)[
-                        $this->constants_text['NAME']       => $meta_key,
-                        $this->constants_text['VALUE']      => strval($meta_value[0]),
-                        ];
-                    array_push($order_properties,$item);
-                }
+    function kfpwoo_get_order_properties()
+    {
+        $order_properties = [];
+        $exclude_details = ['_customer_user', '_payment_method', '_payment_method_title', '_customer_ip_address', '_customer_user_agent', '_billing_first_name', '_billing_last_name', '_billing_address_1', '_billing_address_2', '_billing_city', '_billing_state', '_billing_postcode', '_billing_country', '_billing_email', '_billing_phone', '_shipping_first_name', '_shipping_last_name', '_shipping_address_1', '_shipping_address_2', '_shipping_city', '_shipping_state', '_shipping_postcode', '_shipping_country', '_order_currency', '_order_total'];
+        $order_meta = get_post_meta($this->order->get_id(), '', false);
+        foreach ($order_meta as $meta_key => $meta_value) {
+            if (!in_array($meta_key, $exclude_details)) {
+                $item = (object)[
+                    $this->constants_text['NAME']       => $meta_key,
+                    $this->constants_text['VALUE']      => strval($meta_value[0]),
+                ];
+                array_push($order_properties, $item);
+            }
         }
         return $order_properties;
     }
@@ -190,12 +196,13 @@ class KFPWOO_Pre_Auth {
      * Create payload for order assessment ris api
      * @return void
      */
-    function kfpwoo_create_json_payload() {
+    function kfpwoo_create_json_payload()
+    {
         $this->ptyp = $this->kfpwoo_map_payment_type($this->order->get_payment_method_title());
         $this->order_details = $this->order->get_data();
-        if(is_user_logged_in()){
+        if (is_user_logged_in()) {
             $this->user_data = get_userdata($this->order->get_user_id());
-            $customer_details =(object)[
+            $customer_details = (object)[
                 $this->constants_text['CUSTOMER_ID']      =>  $this->order_details['customer_id'],
                 $this->constants_text['USER_NAME']        =>  $this->user_data->display_name,
                 $this->constants_text['EMAIL_ADDRESS']    =>  $this->user_data->user_email,
@@ -203,24 +210,24 @@ class KFPWOO_Pre_Auth {
                 $this->constants_text['LAST_NAME']        =>  $this->user_data->last_name,
                 $this->constants_text['ACCOUNT_CREATION_DATE']   => strval(strtotime($this->user_data->user_registered)),
             ];
-        }
-        else{
-            $customer_details =(object)[
-                $this->constants_text['EMAIL_ADDRESS']    =>  ($this->order_details['billing']['email'] != "" ? $this->order_details['billing']['email'] : $this->constants_text['NO_EMAIL_KOUNT']),
-                $this->constants_text['FIRST_NAME']       =>  ($this->order_details['billing']['first_name'] != "" ? $this->order_details['billing']['first_name'] : 'GUEST'),
-                $this->constants_text['LAST_NAME']        =>  ($this->order_details['billing']['last_name'] != "" ? $this->order_details['billing']['last_name'] : 'GUEST')
+        } else {
+            $customer_details = (object)[
+                $this->constants_text['EMAIL_ADDRESS']    => ($this->order_details['billing']['email'] != "" ? $this->order_details['billing']['email'] : $this->constants_text['NO_EMAIL_KOUNT']),
+                $this->constants_text['FIRST_NAME']       => ($this->order_details['billing']['first_name'] != "" ? $this->order_details['billing']['first_name'] : 'GUEST'),
+                $this->constants_text['LAST_NAME']        => ($this->order_details['billing']['last_name'] != "" ? $this->order_details['billing']['last_name'] : 'GUEST')
             ];
         }
-        foreach( $this->order->get_items( 'shipping' ) as $item_id => $item ){
+        foreach ($this->order->get_items('shipping') as $item_id => $item) {
             $shipping_method_id  =  $item->get_method_id();
             $shipping_method     = $item->get_method_title();
         }
         $this->payload = (object)[
             $this->constants_text['WOO_SITE']             =>  KFPWOO_Merchant_Settings::$payment_website,
             $this->constants_text['MODE']                 =>  $this->constants_text['PRE_AUTH_MODE'],
+            $this->constants_text['PLUGIN_VERSION']       =>  $this->constants_text['PLUGIN_VERSION_VALUE'],
             $this->constants_text['WOO_PLATFORM_VERSION'] =>  $this->order_details['version'],
             $this->constants_text['KOUNT_MERCHANT_ID']    =>  KFPWOO_Merchant_Settings::$merchant_id,
-            $this->constants_text['SOURCE']               =>  (wp_is_mobile() == true)?'mob':'web',
+            $this->constants_text['SOURCE']               => (wp_is_mobile() == true) ? 'mob' : 'web',
             $this->constants_text['CART_ID']              =>  $this->current_session_id,
             $this->constants_text['BROWSER_IP']           =>  $_SERVER['REMOTE_ADDR'],
             $this->constants_text['ORDER_NUMBER']         =>  strval($this->order->get_id()),
@@ -243,8 +250,8 @@ class KFPWOO_Pre_Auth {
                 $this->constants_text['COUNTRY_CODE']           =>  $this->order_details['shipping']['country'],
                 $this->constants_text['FIRST_NAME']             =>  $this->order_details['shipping']['first_name'],
                 $this->constants_text['LAST_NAME']              =>  $this->order_details['shipping']['last_name'],
-                $this->constants_text['EMAIL_ADDRESS']          =>  isset($this->order_details['shipping']['shipping_email'])?$this->order_details['shipping']['shipping_email']:$this->order_details['billing']['email'],
-                $this->constants_text['PHONE_NUMBER']           =>  isset($this->order_details['shipping']['shipping_phone'])?$this->order_details['shipping']['shipping_phone']:$this->order_details['billing']['phone'],
+                $this->constants_text['EMAIL_ADDRESS']          =>  isset($this->order_details['shipping']['shipping_email']) ? $this->order_details['shipping']['shipping_email'] : $this->order_details['billing']['email'],
+                $this->constants_text['PHONE_NUMBER']           =>  isset($this->order_details['shipping']['shipping_phone']) ? $this->order_details['shipping']['shipping_phone'] : $this->order_details['billing']['phone'],
                 $this->constants_text['SHIPPING_METHOD_ID']     =>  $shipping_method_id,
                 $this->constants_text['SHIPPING_METHOD']        =>  $shipping_method
             ],
@@ -254,7 +261,7 @@ class KFPWOO_Pre_Auth {
                 $this->constants_text['PAYMENT_METHOD']         =>  $this->order->get_payment_method(),
                 $this->constants_text['PAYMENT_METHOD_TITLE']   =>  $this->order->get_payment_method_title(),
                 $this->constants_text['TYPE']                   =>  $this->constants_text['AUTHORIZATION'],
-                $this->constants_text['PAYMENT_TYPE']           => ($this->ptyp == $this->constants_text['CARD'])? 'NONE':$this->ptyp,
+                $this->constants_text['PAYMENT_TYPE']           => ($this->ptyp == $this->constants_text['CARD']) ? 'NONE' : $this->ptyp,
                 $this->constants_text['CURRENCY']               =>  $this->order_details['currency'],
                 $this->constants_text['IS_TEST']                =>  true,
                 $this->constants_text['TOTAL']                  =>  strval($this->order_details['total']),
@@ -275,14 +282,15 @@ class KFPWOO_Pre_Auth {
      * Calling RIS API
      * @return void
      */
-    function kfpwoo_http_request($payload, $method){
+    function kfpwoo_http_request($payload, $method)
+    {
         /**API url */
         $ris_api = $this->kount_config['RIS_URL'] . $this->kount_config['RIS_ENDPOINT'];
 
         /**Request parameter */
         $request        = [
             $this->constants_text["API_URL"]       =>  $ris_api,
-            $this->constants_text["API_KEY"]       =>  "Bearer ".KFPWOO_Merchant_Settings::$api_key,
+            $this->constants_text["API_KEY"]       =>  "Bearer " . KFPWOO_Merchant_Settings::$api_key,
             $this->constants_text["PAYLOAD"]       =>  wp_json_encode($payload),
             $this->constants_text["METHOD"]        =>  $method,
             $this->constants_text["HEADER"]        =>  "Authorization",
@@ -290,17 +298,16 @@ class KFPWOO_Pre_Auth {
         ];
 
         $this->response = $this->call_api_obj->kfpwoo_call_api($request);
-        if($method == 'POST'){
+        if ($method == 'POST') {
             update_post_meta($this->order->get_id(), $this->constants_text['KOUNT_RIS_RESPONSE_FIELD'], $this->response->decision);
-            $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'],$this->current_session_id, $this->constants_text['KOUNT_RIS_RESPONSE_FIELD'].":".$this->response->decision);
+            $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['KOUNT_RIS_RESPONSE_FIELD'] . ":" . $this->response->decision);
         }
         /** handling response */
-        if($this->response){
-            $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'],$this->current_session_id,$this->constants_text['PRE_AUTH_SUCCESS']);
+        if ($this->response) {
+            $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_SUCCESS']);
             return $this->response;
-        }
-        else{
-            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'],$this->current_session_id,$this->constants_text['PRE_AUTH_FAILED']);
+        } else {
+            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_FAILED']);
             return $this->response;
         }
     }
@@ -311,14 +318,15 @@ class KFPWOO_Pre_Auth {
      * @param  mixed $status
      * @return void
      */
-    function kfpwoo_update_order_status($status, $is_redirect) {
+    function kfpwoo_update_order_status($status, $is_redirect)
+    {
 
         $this->order->update_status($status);
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'],$this->current_session_id,$this->constants_text['KOUNT_ORDER_STATUS_UPDATE']." : ".$status);
+        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['KOUNT_ORDER_STATUS_UPDATE'] . " : " . $status);
         wc_empty_cart();
         session_start();
         unset($_SESSION['KFPWOO_SESSION_ID']);
-        if($is_redirect){
+        if ($is_redirect) {
             wp_send_json(
                 array(
                     'result'   => 'success',
@@ -334,17 +342,17 @@ class KFPWOO_Pre_Auth {
      * @param  mixed $response
      * @return void
      */
-    function kfpwoo_check_auto_status($response) {
+    function kfpwoo_check_auto_status($response)
+    {
         session_start();
         $AUTO                           = $response->decision;
         $_SESSION['AUTO_FIELD_VALUE']   = $AUTO;
         $_SESSION['RIS_TRAN_ID']        = $response->transactionID;
-        if($AUTO == 'D'){
+        if ($AUTO == 'D') {
             //Decline Response
-            $this->kfpwoo_update_order_status('cancelled',true);
+            $this->kfpwoo_update_order_status('cancelled', true);
             unset($_SESSION['KFPWOO_SESSION_ID']);
         }
-
     }
 
     /**
@@ -362,20 +370,20 @@ class KFPWOO_Pre_Auth {
             $auto_value = get_post_meta($order_id, 'kount_RIS_response', true);
             if ($auto_value == 'A' || $auto_value == 'R' || $auto_value == 'E') {
                 switch ($order_status) {
-                case 'cancelled':
-                    $this->auth = 'D';
-                    break;
-                case 'on-hold':
-                    $this->auth = 'A';
-                    break;
-                case 'processing':
-                    $this->auth = 'A';
-                    break;
-                case 'failed':
-                    $this->auth = 'D';
-                    break;
-            }
-                if ($this->order->has_status(array('processing','pending')) && $this->auth == 'A' && ($auto_value == 'R' || $auto_value == 'E')) {
+                    case 'cancelled':
+                        $this->auth = 'D';
+                        break;
+                    case 'on-hold':
+                        $this->auth = 'A';
+                        break;
+                    case 'processing':
+                        $this->auth = 'A';
+                        break;
+                    case 'failed':
+                        $this->auth = 'D';
+                        break;
+                }
+                if ($this->order->has_status(array('processing', 'pending')) && $this->auth == 'A' && ($auto_value == 'R' || $auto_value == 'E')) {
                     $this->kfpwoo_update_order_status('on-hold', false);
                 }
                 $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($this->auth), 'PUT');
@@ -391,19 +399,19 @@ class KFPWOO_Pre_Auth {
      * @param  mixed $auth
      * @return void
      */
-    public function kfpwoo_payload_after_payment($auth){
+    public function kfpwoo_payload_after_payment($auth)
+    {
         $parameters = (object)[
-            $this->constants_text['WOO_SITE']               =>  KFPWOO_Merchant_Settings::$payment_website,
-            $this->constants_text['KOUNT_MERCHANT_ID']      =>  KFPWOO_Merchant_Settings::$merchant_id,
-            $this->constants_text['KOUNT_TRANSACTION_ID_PUT']   =>  sanitize_text_field($_SESSION['RIS_TRAN_ID']),
-            $this->constants_text['CART_ID']                =>  $this->current_session_id,
-            $this->constants_text['ORDER_NUMBER']           =>  strval($this->order->get_id()),
-            $this->constants_text['TRANSACTION_DETAILS']    => (object)[
-            $this->constants_text['STATUS']                 =>  $auth,
+            $this->constants_text['WOO_SITE']                 => KFPWOO_Merchant_Settings::$payment_website,
+            $this->constants_text['PLUGIN_VERSION']           => $this->constants_text['PLUGIN_VERSION_VALUE'],
+            $this->constants_text['KOUNT_MERCHANT_ID']        => KFPWOO_Merchant_Settings::$merchant_id,
+            $this->constants_text['KOUNT_TRANSACTION_ID_PUT'] => sanitize_text_field($_SESSION['RIS_TRAN_ID']),
+            $this->constants_text['CART_ID']                  => $this->current_session_id,
+            $this->constants_text['ORDER_NUMBER']             => strval($this->order->get_id()),
+            $this->constants_text['TRANSACTION_DETAILS']      => (object)[
+                $this->constants_text['STATUS'] => $auth,
             ]
         ];
         return $parameters;
     }
 }
-
-?>

@@ -287,6 +287,7 @@ class KFPWOO_Post_Auth
             $this->constants_text['WOO_STORE_ID']         =>  KFPWOO_Merchant_Settings::$store_uuid,
             $this->constants_text['MODE']                 =>  $this->constants_text['MODE_NAME'],
             $this->constants_text['WOO_PLATFORM_VERSION'] =>  $order_details['version'],
+            $this->constants_text['PLUGIN_VERSION']       =>  $this->constants_text['PLUGIN_VERSION_VALUE'],
             $this->constants_text['KOUNT_MERCHANT_ID']    =>  KFPWOO_Merchant_Settings::$merchant_id,
             $this->constants_text['SOURCE']               => (wp_is_mobile() == true) ? 'mob' : 'web',
             $this->constants_text['CART_ID']              =>  $this->current_session_id,

@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 5.8
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -63,6 +63,8 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.10
+	* Fixed bug: php formatting caused 'white screen' issues with WooCommerce setup wizard
 -	1.0.9
 	* Added the plugin version to the outgoing request
 	* Fixed bug where creating an account on the checkout page would result in the order not being assessed for risk

@@ -218,15 +218,4 @@ class KFPWOO_Public {
 		$post_auth = $this->kfpwoo_load('KFPWOO_Post_Auth');
 		$post_auth->kfpwoo_post_auth_payment_success($order_id);
 	}
-
-	/**
-	 * kfpwoo_payment_failed_post_auth
-	 * It will call when payment failed for post auth
-	 * @param  mixed $order_id
-	 * @return void
-	 */
-	public function kfpwoo_payment_failed_post_auth($order_id){
-		$post_auth = $this->kfpwoo_load('KFPWOO_Post_Auth');
-		$post_auth->kfpwoo_post_auth_payment_failed($order_id);
-	}
 }

@@ -83,20 +83,6 @@ class KFPWOO_Post_Auth
     }
 
     /**
-     * kfpwoo_post_auth_payment_failed
-     * Call when payment has been failed
-     * @param  mixed $order_id
-     * @return void
-     */
-    public function kfpwoo_post_auth_payment_failed($order_id)
-    {
-        $this->payment_status = $this->constants_text['PAYMENT_FAILED_STATUS'];
-        $this->kfpwoo_set_order($order_id);
-        $this->kfpwoo_http_request();
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PAYMENT_STATUS'] . " : " . $this->constants_text['PAYMENT_FAILED_STATUS']);
-    }
-
-    /**
      * kfpwoo_set_order
      * Set order object
      * @param  mixed $order_id

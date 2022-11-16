@@ -3,8 +3,8 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 5.8
-Stable tag: 1.0.10
+Tested up to: 6.1
+Stable tag: 1.0.11
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -26,13 +26,13 @@ Get up and running quickly. Easily install and configure the Kount extension in 
 * Install quickly for immediate protection
 
 == Installation ==
-Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://developer.kount.com/hc/en-us/articles//4411781370644) for a detailed explanation on the entire plugin installation.
+Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://developer.kount.com/hc/en-us/articles//4411781370644) for detailed steps on the Kount integration and plugin installation.
 
-1.	Log into WordPress with an existing account. Go to __Plugins__, and then click __Add New__.
+1.	Log into WordPress with an admin account. Go to __Plugins__, and then click __Add New__.
 
-2.	Search for Kount Fraud Prevention, click __Install Now__. The plugin now displays in the plugins list.
+2.	Search for Kount Fraud Prevention, and then click __Install Now__.
 
-3.	With the plugin installed successfully, it displays in the menu list of WordPress as __Kount__. Click __Kount__ in the menu list to enter the configuration information:
+3.	With the plugin installed successfully, it displays in the menu list of WordPress as __Kount__. Click __Kount__, and then enter the following configuration information:
 
 	-	Account Information
 		* Enable Plugin: When enabled, provide risk assessments from Kount
@@ -40,55 +40,58 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 
 	-	Payment Settings
 		* Payment Workflow Mode: This can be either Pre Authorization or Post Authorization
-		* API Key: The API Key created in the API Key Management screen within the Agent Web Console (AWC)
-		* ENS Callback URL: URL configured in the Agent Web Console (AWC) for receiving Event Notification System messages. This is a read-only field and is used as the value for the ENS API URL configured in the Kount AWC.
-		* Website ID: The Website ID setup in the Agent Web Console (AWC)
-		* Order Cancellation Message: The message sent when an order is cancelled
+		* API Key: The API key created in the API Key Management screen of the Agent Web Console (AWC)
+		* ENS Callback URL: URL configured in the AWC for receiving Event Notification System messages (This is a read-only field and is used as the value for the ENS API URL configured in the AWC
+		* Website ID: The Website ID set up in the AWC
+		* Order Cancellation Message: The message sent when an order is canceled
 
 	-	Account Creation Settings
 		* Account Creation: When enabled, provide a risk assessment for WooCommerce/WordPress Account Creation
 		* Trusted Device: When enabled, call the Trusted Device API after Account Creation
-		* Website ID: The Website ID setup in the Agent Web Console (AWC)
+		* Website ID: The Website ID setup in the AWC
 
 	-	Account Login Settings
 		* Account Login: When enabled, provide a risk assessment for Account Login
-		* Login API Key: The API Key created in the API Key Management screen within the Agent Web Console (AWC)
-		* Trusted Device: when enabled, call the Trusted Device API after Account Login
+		* Login API Key: The API key created in the API Key Management screen of the AWC
+		* Trusted Device: When enabled, call the Trusted Device API after Account Login
 
 	-	Event Logging
 		* Select logs level: The minimum level to log
-		* Logs delete duration (in days): The period of time logs are retained
+		* Logs delete duration (in days): The length of time logs are retained
 		* Download log file: Select the file to download
 
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.11
+	* Setting reasonable defaults when undetermined payment type
+	* Testing with WordPress 6.1.0
 -	1.0.10
-	* Fixed bug: php formatting caused 'white screen' issues with WooCommerce setup wizard
+	* Resolved issue: 'White screen' in WooCommerce setup wizard caused by invalid PHP formatting
 -	1.0.9
-	* Added the plugin version to the outgoing request
-	* Fixed bug where creating an account on the checkout page would result in the order not being assessed for risk
+	* Feature enhancement: Added the plugin version to the outgoing request
+	* Resolved issue: Creating an account on the checkout page resulted in the order not being assessed for risk
 -	1.0.8
-	* Stopped sending multiple RIS/PUT request, when "thank you" page is refreshed
-	* Fixed total not showing up in AWC for pre-auth orders
-	* Fixed order messages sometimes being too large for Kount to process (by removing unnecessary data from the message)
+	* Resolved issue: Multiple RIS/PUT requests sent when "Thank you" page is refreshed
+	* Resolved issue: Total not displaying in Agent Web Console (AWC) for pre-authorization orders
+	* Resolved issue: Order messages too large for Kount to process (Solution removed unnecessary data from the message)
 -	1.0.7
-	* Refined Logging
-	* Stopped ignoring errors on the configuration page, output error message
-	* Pre-Authorization flow now sends TRAN="A" instead of TRAN="D"
-	* Fixed Site ID so that it is not quite as ephemeral
-	* Mitigated effects of orders having multiple Kount transaction IDs associated with them
+	* Feature enhancement: Refined logging
+	* Resolved issue: Stopped ignoring errors on the configuration page, output error message
+	* Resolved issue: Pre-authorization flow sends TRAN="A" instead of TRAN="D"
+	* Resolved issue: Fixed Site ID so it persists
+	* Resolved issue: Multiple Kount transaction IDs associated with a single order
 -	1.0.6
-	* Changing an order from Review or Escalate to Approve in Kount will change the order's state to Processing if it is On Hold on WooCommerce
+	* Feature enhancement: Changing an order in the Agent Web Console (AWC) from 'Review' or 'Escalate' to 'Approve' changes an 'On Hold' order in WooCommerce to 'Processing'
 -	1.0.5
-	* Removed BOM encoding from a file that caused plugin issues on certain hosts
-	* Removed use of deprecated constructors in php
+	* Resolved issue: Removed BOM encoding from a file that caused plugin issues on certain hosts
+	* Resolved issue: Removed use of deprecated constructors in PHP
 -	1.0.3
 	* Initial release
 
 == 3rd Party Integrations ==
 *	Kount.com
-	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to the Kount team for more information about the platform [here](https://kount.com/about/contact/).  You will need to sign a contract with the Kount team before you will be able to use this plugin.
-	- You can read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)
+	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to Kount for more information about the platform [here](https://kount.com/about/contact/). You must sign a contract with Kount before you can use this plugin.
+	- Read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)
 
 

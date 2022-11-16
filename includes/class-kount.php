@@ -368,7 +368,6 @@ class KFPWOO
 			/** Post authorization */
 			if ($payment_enable && $payment_method === 'post') {
 				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
-				$this->loader->add_action( 'woocommerce_order_status_failed', $plugin_public,'kfpwoo_payment_failed_post_auth', 10, 1);
 			}
 
 			/*

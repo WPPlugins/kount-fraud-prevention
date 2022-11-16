@@ -8,20 +8,20 @@
 body .kount-admin-content {
   font-family: Helvetica, Arial, Verdana, Tahoma, sans-serif;
 }
- .switch {
+.kount-admin-content .switch {
   position: relative;
   display: inline-block;
   width: 60px;
   height: 34px;
 }
 
-.switch input { 
+.kount-admin-content .switch input { 
   opacity: 0;
   width: 0;
   height: 0;
 }
 
-.slider {
+.kount-admin-content .slider {
   position: absolute;
   cursor: pointer;
   top: 0;
@@ -33,7 +33,7 @@ body .kount-admin-content {
   transition: .4s;
 }
 
-.slider:before {
+.kount-admin-content .slider:before {
   position: absolute;
   content: "";
   height: 26px;
@@ -76,7 +76,7 @@ input:checked + .slider:before {
   margin: 0px 20px;
 }
 
-.collapsible {
+.kount-admin-content .collapsible {
   color: white;
   cursor: pointer;
   padding: 18px;
@@ -110,7 +110,7 @@ input:checked + .slider:before {
   height:15px; width:15px;
 }
 
-.submit-button{
+.kount-admin-content .submit-button{
   padding-left: 20px;
 }
 .toggle-description{

@@ -354,7 +354,7 @@ class KFPWOO
 
 			/** Pre authorization */
 			if ($payment_enable && $payment_method === 'pre') {
-				$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 10, 10);
+				$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 1, 1);
 				add_filter('woocommerce_thankyou_order_received_text', array($plugin_public, 'kfpwoo_cancelled_order_message_pre_auth'), 12, 2);
 				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_mode_update', 11, 1);
 				$this->loader->add_action('woocommerce_order_status_failed', $plugin_public, 'kfpwoo_call_ris_mode_update', 11, 1);

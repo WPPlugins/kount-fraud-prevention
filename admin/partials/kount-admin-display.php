@@ -87,7 +87,7 @@ class KFPWOO_Download_Log_File{
 	/**
 	 * kfpwoo_sort_logs_list_array
 	 * returing logs files creation dates array
-	 * @return void
+	 * @return array
 	 */
 	public function kfpwoo_sort_logs_list_array(){
 		//creating file creation dates array

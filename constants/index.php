@@ -37,7 +37,7 @@ Class KFPWOO_Constants_ {
      */
     public function kfpwoo_constants_text(){
         $constants=[
-            'PLUGIN_VERSION_VALUE'=>'1.0.11',
+            'PLUGIN_VERSION_VALUE'=>'1.0.12',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
@@ -268,7 +268,6 @@ Class KFPWOO_Constants_ {
             'MATCHED_TO_DEVICE'=>'matchedToDevice',
             'USER_PROFILE'=>'userProfile',
             'TRANSACTION_ID'=>'transactionID',
-            'KOUNT_RIS_RESPONSE_FIELD'=>__('kount_RIS_response','kount-fraud-prevention'),
 
             //Account creation
             'ACCEPT_RESPONSE'=>'A',
@@ -282,7 +281,7 @@ Class KFPWOO_Constants_ {
     /**
      * kfpwoo_payment_type
      * Returning all payment type
-     * @return void
+     * @return array
      */
     public function kfpwoo_payment_type(){
         $payment_type=[
@@ -312,7 +311,7 @@ Class KFPWOO_Constants_ {
     /**
      * kfpwoo_order_status
      * Returning all order status
-     * @return void
+     * @return array
      */
     public function kfpwoo_order_status(){
         $order_status=[
@@ -326,7 +325,7 @@ Class KFPWOO_Constants_ {
     /**
      * kfpwoo_auto_status
      * Returing kount status
-     * @return void
+     * @return array
      */
     public function kfpwoo_auto_status(){
         $kount_auto_status=[
@@ -350,7 +349,8 @@ Class KFPWOO_Constants_ {
             'KOUNT_KAPT' => 'kount_KAPT',
             'KOUNT_CARDS' => 'kount_CARDS',
             'KOUNT_EMAIL' => 'kount_EMAIL',
-            'KOUNT_DEVICES' => 'kount_DEVICES'
+            'KOUNT_DEVICES' => 'kount_DEVICES',
+            'KOUNT_SESSION_ID' => 'kount_SESS'
         ];
         return $kount_response_details;
     }
@@ -358,7 +358,7 @@ Class KFPWOO_Constants_ {
     /**
      * kfpwoo_pre_auth_constants
      *
-     * @return void
+     * @return array
      */
     public function kfpwoo_pre_auth_constants(){
         $pre_auth_constants = [

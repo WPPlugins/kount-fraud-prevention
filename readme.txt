@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.1
-Stable tag: 1.0.11
+Stable tag: 1.0.12
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -37,13 +37,14 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 	-	Account Information
 		* Enable Plugin: When enabled, provide risk assessments from Kount
 		* Merchant ID: The Kount provided 6-digit ID
+		* Test Mode Enable: When enabled, all risk assessments and device data collection will operate against Kount's test environments. NOTE: API Keys and Website IDs should be changed to match the test environment.
 
 	-	Payment Settings
 		* Payment Workflow Mode: This can be either Pre Authorization or Post Authorization
 		* API Key: The API key created in the API Key Management screen of the Agent Web Console (AWC)
 		* ENS Callback URL: URL configured in the AWC for receiving Event Notification System messages (This is a read-only field and is used as the value for the ENS API URL configured in the AWC
 		* Website ID: The Website ID set up in the AWC
-		* Order Cancellation Message: The message sent when an order is canceled
+		* Order Cancellation Message: The message displayed when an order is canceled
 
 	-	Account Creation Settings
 		* Account Creation: When enabled, provide a risk assessment for WooCommerce/WordPress Account Creation
@@ -63,9 +64,14 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.12
+	* Feature enhancement: Added 'Test Mode Enable' configuration setting
+	* Resolved issue: Allowed more than one pre-authorization Kount Update against a Kount Transaction
+	* Resolved issue: Rejected more than one pre-authorization Kount Inquiry against the same cart (with different order numbers)
+	* Resolved issue: Restored previous configuration settings upon failure to save updated configurations while on the Kount Admin configuration screen
 -	1.0.11
-	* Setting reasonable defaults when undetermined payment type
-	* Testing with WordPress 6.1.0
+	* Resolved issue: Reasonable defaults are set when receiving an undetermined payment type
+	* Tested with WordPress 6.1.0
 -	1.0.10
 	* Resolved issue: 'White screen' in WooCommerce setup wizard caused by invalid PHP formatting
 -	1.0.9
@@ -93,5 +99,4 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 *	Kount.com
 	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to Kount for more information about the platform [here](https://kount.com/about/contact/). You must sign a contract with Kount before you can use this plugin.
 	- Read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)
-
 

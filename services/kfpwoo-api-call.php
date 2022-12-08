@@ -53,7 +53,7 @@ class KFPWOO_Call_API {
      * kfpwoo_call_api
      *
      * @param  mixed $request
-     * @return void
+     * @return mixed
      */
     public function kfpwoo_call_api($request){
         //check for empty request parameter

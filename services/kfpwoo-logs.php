@@ -43,7 +43,6 @@ class KFPWOO_Event_logging {
     /**
      * __construct
      * It will all automatically when the call load
-     * @return void
      */
     public function __construct(){
         $this->level        =   KFPWOO_Merchant_Settings::$logs_level;

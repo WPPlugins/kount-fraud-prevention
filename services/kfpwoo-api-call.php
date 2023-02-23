@@ -62,7 +62,6 @@ class KFPWOO_Call_API {
                 //header for ris request call
                 $request_headers = array(
                     $request["header"]=> $request["api_key"], //Payment API key
-                    'x-correlation-id'=> KFPWOO_Merchant_Settings::$correlation_ID, //correlation ID
                     'X-Kount-Hash'=>KFPWOO_Merchant_Settings::$x_kount_hash, //kount token for validate request
                     'Content-Type'=>'application/json' //content type
                 );

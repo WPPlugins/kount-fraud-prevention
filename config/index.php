@@ -44,7 +44,6 @@ class KFPWOO_Config_
             'LOGIN_ENDPOINT'      => '/login',
             'EVENTS_ENDPOINT'     => '/events',
             'TRUSTED_DEVICE'      => '/trusted-device',
-            'X-CORRELATION-ID'    => KFPWOO_Merchant_Settings::$correlation_ID,
             'INSTALL_ENDPOINT'    => '/woo/install',
             'WOO_API_ENDPOINTS'   => 'kount',
             'LOGIN_URL'           => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),

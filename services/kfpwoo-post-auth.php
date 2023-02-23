@@ -339,8 +339,6 @@ class KFPWOO_Post_Auth
         /**Payload */
 
         $payload = $this->kfpwoo_create_json_payload();
-        /**Correlation ID */
-        $correlation_id = 'x-correlation-id: ' . $this->site_config['X-CORRELATION-ID'];
         /**RIS url */
         $ris_api = $this->site_config['RIS_URL'] . $this->site_config['RIS_ENDPOINT'];
         /**Request parameter */

@@ -57,8 +57,6 @@ require_once dirname( __FILE__ ) . '/services/kfpwoo-logs.php';
 
 	/***API url */
 	$api_url			=	$site_config['RIS_URL'].$site_config['INSTALL_ENDPOINT'];
-	/**X-correlation-ID */
-	$correlation_id		=	$options['correlation_ID'];
 
 	/**Request parameter */
 	$args = array(
@@ -68,7 +66,6 @@ require_once dirname( __FILE__ ) . '/services/kfpwoo-logs.php';
 		'httpversion' => '1.0',
 		'blocking'    => true,
 		'headers'     => array(
-			'x-correlation-id'=>$correlation_id,
 			'X-Kount-Hash'=>$options['x_kount_hash'],
 			'Content-Type'=>'application/json'
 		),
@@ -79,26 +76,15 @@ require_once dirname( __FILE__ ) . '/services/kfpwoo-logs.php';
 	try{
 		$response    = wp_remote_request($api_url, $args);
 		$httpcode    = wp_remote_retrieve_response_code($response);
-		if($httpcode == 200){
-			$delete_success = delete_option('kms');
-			if(!$delete_success) {
-				$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS','',__('Admin settings deletion failed.', 'kount-fraud-prevention').", Httpcode : ".$httpcode);
-			} else {
-				$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS','',__('Admin settings deleted successfully.', 'kount-fraud-prevention').", Httpcode : ".$httpcode);
-			}
-		}
-		else if($httpcode == 400){
-			$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS','',__('Validation request failed', 'kount-fraud-prevention').", Response : ".$response.", Httpcode : ".$httpcode);
-
-		}else if($httpcode == 500){
-			$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS','',__('Internal server error', 'kount-fraud-prevention').", Response : ".$response.", Httpcode : ".$httpcode);
-
-		}
+		$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS','',__('Admin settings delete', 'kount-fraud-prevention').", Httpcode : ".$httpcode);
 	}
 	catch(Exception $e){
 		$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS','',__($e->getMessage(), 'kount-fraud-prevention'));
 	}
 
+	// remove option from wordpress storage
+	$delete_success = delete_option('kms');
+	$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS','','delete_option: '.$delete_success);
 
 // Clear any cached data that has been removed.
 wp_cache_flush();

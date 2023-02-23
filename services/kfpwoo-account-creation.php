@@ -73,32 +73,33 @@ class KFPWOO_Account_Creation {
         $response               =  $this->kfpwoo_api_call($payload);
         $auto                   =  $response->decision; //kount account creation status
         $user_name              =  $this->user_obj->user_login; //user name form user data
+        $naoTran                =  $response->transactionID;
+        $this->kfpwoo_update_and_log_meta_field($user_id, "nao_tran", $naoTran);
         /** update kount account status status to user meta */
         $this->kfpwoo_update_meta_field($user_id, $auto);
         /** add kount account creation status to user list in admin */
         $this->kfpwoo_add_account_creation_status($user_id, $auto);
         /**call event according to kount account creation status */
-        $auto == $this->constants_text['ACCEPT_RESPONSE'] ? $this->kfpwoo_add_trusted_device($user_id, $user_name) : $this->kfpwoo_logout_redirect_user();
+        $auto == $this->constants_text['DECLINE_RESPONSE'] ? $this->kfpwoo_unset_k_session_if_checkout() : $this->kfpwoo_add_trusted_device($user_id, $user_name);
     }
 
     /**
-     * kfpwoo_logout_redirect_user
+     * kfpwoo_unset_k_session_if_checkout
      * call when kount returns decline for account creation
      * @return void
      */
-    public function kfpwoo_logout_redirect_user(){
+    public function kfpwoo_unset_k_session_if_checkout(){
         do_action('woocommerce_set_cart_cookies', true);
-        //get my account page permalink
-        $my_account_page  = get_permalink(get_option('woocommerce_myaccount_page_id'));
-        //redirect to register page
-        wp_safe_redirect($my_account_page);
-        //unset a session
-		session_start();
-        if(!is_checkout()) {
+        // unset a session 
+        if (!is_checkout()) {
+            //get my account page permalink
+            $my_account_page  = get_permalink(get_option('woocommerce_myaccount_page_id'));
+            //redirect to register page
+            wp_safe_redirect($my_account_page);
             unset($_SESSION['KFPWOO_SESSION_ID']);
+            //exit the process
+            exit();
         }
-        //exit the process
-        exit();
     }
 
     /**
@@ -111,7 +112,7 @@ class KFPWOO_Account_Creation {
         //creating payload
         $name = explode(" ", $this->user_obj->user_nicename, 2);
         $payload = (object)[
-            $this->constants_text['WOO_SITE']               =>  KFPWOO_Merchant_Settings::$account_website,
+            $this->constants_text['WOO_SITE']               =>  KFPWOO_Merchant_Settings::$payment_website,
             $this->constants_text['KOUNT_MERCHANT_ID']      =>  KFPWOO_Merchant_Settings::$merchant_id,
             $this->constants_text['PLUGIN_VERSION']         =>  $this->constants_text['PLUGIN_VERSION_VALUE'],
             $this->constants_text['KFPWOO_SESSION_ID']       =>  $this->current_session_id,
@@ -160,6 +161,25 @@ class KFPWOO_Account_Creation {
         $response=$this->call_api_obj->kfpwoo_call_api($request);
         /**return response */
         return $response;
+    }
+
+    /**
+     * kfpwoo_update_meta_field
+     * Responsible for updating meta field value and log
+     * @param  mixed $user_id
+     * @param  mixed $meta_key
+     * @param  mixed $meta_value
+     * @return void
+     */
+    public function kfpwoo_update_and_log_meta_field($user_id, $meta_key, $meta_value)
+    {
+        $updateResult = update_user_meta($user_id, $meta_key, $meta_value);
+
+        $this->event_logging->kfpwoo_info_logs(
+            $this->constants_text['ACCOUNT_CREATION_LOGS'],
+            $this->current_session_id,
+            "called update_user_meta(" . $user_id . ", " . $meta_key . ", " . $meta_value . ") result: " . $updateResult
+        );
     }
 
     /**

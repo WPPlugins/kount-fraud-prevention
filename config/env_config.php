@@ -19,8 +19,24 @@
  * along with Kount Fraud Prevention.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+
+// a helper function to lookup "env_FILE", "env", then fallback
+if (!function_exists('k_getenv_docker')) {
+	function k_getenv_docker($env, $default) {
+		if ($fileEnv = getenv($env . '_FILE')) {
+			return rtrim(file_get_contents($fileEnv), "\r\n");
+		}
+		else if (($val = getenv($env)) !== false) {
+			return $val;
+		}
+		else {
+			return $default;
+		}
+	}
+}
+
 // production environment variables - IMPORTANT: no whitespace at end of tag
-define('KFPWOO_REQUEST_ROUTER_URL',           'https://api.kount.com');
-define('KFPWOO_DDC_URL',                      'https://ssl.kaptcha.com/collect/sdk');
-define('KFPWOO_SECONDARY_REQUEST_ROUTER_URL', 'https://api-sandbox.kount.com');
-define('KFPWOO_SECONDARY_DDC_URL',            'https://tst.kaptcha.com/collect/sdk');
+define('KFPWOO_REQUEST_ROUTER_URL',           k_getenv_docker('KOUNT_REQUEST_ROUTER',           'https://api.kount.com'));
+define('KFPWOO_DDC_URL',                      k_getenv_docker('KOUNT_DDC_URL',                  'https://ssl.kaptcha.com/collect/sdk'));
+define('KFPWOO_SECONDARY_REQUEST_ROUTER_URL', k_getenv_docker('KOUNT_SECONDARY_REQUEST_ROUTER', 'https://api-sandbox.kount.com'));
+define('KFPWOO_SECONDARY_DDC_URL',            k_getenv_docker('KOUNT_SECONDARY_DDC_URL',        'https://tst.kaptcha.com/collect/sdk'));

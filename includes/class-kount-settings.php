@@ -61,7 +61,6 @@ class KFPWOO_Merchant_Settings
     /** 
      * New Account Opening Settings
      */
-    public static $account_website            = 'DEFAULT';
     public static $is_trusted_device_enable   = FALSE;
     public static $is_account_creation_enable = FALSE;
 
@@ -82,7 +81,6 @@ class KFPWOO_Merchant_Settings
      */
     public static $consumer_key;
     public static $consumer_secret;
-    public static $correlation_ID;
     public static $store_uuid;
     public static $x_kount_hash;
 
@@ -109,7 +107,6 @@ class KFPWOO_Merchant_Settings
     {
         self::$consumer_key = 'ck_' . sha1(rand(0, 1000));
         self::$consumer_secret = 'cs_' . sha1(rand(0, 1000));
-        self::$correlation_ID = self::kfpwoo_correlation_id();
         self::$store_uuid = self::kfpwoo_store_uuid();
         $_SESSION['KFPWOO_SESSION_ID'] = isset($_SESSION['KFPWOO_SESSION_ID']) ? sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']) : self::kfpwoo_session_id();
         $options = get_option(KFPWOO_SETTINGS);
@@ -123,7 +120,6 @@ class KFPWOO_Merchant_Settings
         self::$payment_website = isset($options['payment_website']) ? $options['payment_website'] : 'DEFAULT';
 
         //Account creation
-        self::$account_website = isset($options['account_website']) ? $options['account_website'] : 'DEFAULT';
         self::$is_account_creation_enable = (isset($options['is_account_creation_enable']) && $options['is_account_creation_enable'] == 1) ? TRUE : FALSE;
         self::$is_trusted_device_enable = (isset($options['is_trusted_device_enable']) && $options['is_trusted_device_enable'] == 1) ? TRUE : FALSE;
 
@@ -135,9 +131,6 @@ class KFPWOO_Merchant_Settings
         //Consumer key and secret key
         self::$consumer_key = isset($options['consumer_key']) ? $options['consumer_key'] : hash_hmac('sha256', self::$consumer_key, 'wc-api');
         self::$consumer_secret = isset($options['consumer_secret']) ? $options['consumer_secret'] : self::$consumer_secret;
-
-        //Correlation ID
-        self::$correlation_ID = isset($options['correlation_ID']) ? $options['correlation_ID'] : self::$correlation_ID;
 
         //Store UUID
         self::$store_uuid = isset($options['store_uuid']) ? $options['store_uuid'] : self::$store_uuid;
@@ -159,36 +152,6 @@ class KFPWOO_Merchant_Settings
 
         //Customizable message
         self::$order_cancellation_message = isset($options['order_cancellation_message']) ? $options['order_cancellation_message'] : __('Order has been cancelled', 'kount-fraud-prevention');
-    }
-
-    /**
-     * kfpwoo_correlation_id
-     * creating correlation id for woocommerce endpoints
-     * @return void
-     */
-    public static function kfpwoo_correlation_id()
-    {
-        return sprintf(
-            '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
-
-            // 32 bits for "time_low"
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0xffff),
-
-            // 16 bits for "time_mid"
-            mt_rand(0, 0xffff),
-
-            // four most significant bits holds version number 4
-            mt_rand(0, 0x0fff) | 0x4000,
-
-            // two most significant bits holds zero and one for variant DCE1.1
-            mt_rand(0, 0x3fff) | 0x8000,
-
-            // 48 bits for "node"
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0xffff),
-            mt_rand(0, 0xffff)
-        );
     }
 
     /**

@@ -35,6 +35,36 @@ class KFPWOO_Stepup_Challenge {
 
     /***public static variables*/
     public static $kount_config, $event_logging, $constants_text;
+    
+    /**
+     * kfpwoo_correlation_id
+     * creating correlation id for woocommerce endpoints
+     * @return void
+     */
+    public static function kfpwoo_correlation_id()
+    {
+        return sprintf(
+            '%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+
+            // 32 bits for "time_low"
+            mt_rand(0, 0xffff),
+            mt_rand(0, 0xffff),
+
+            // 16 bits for "time_mid"
+            mt_rand(0, 0xffff),
+
+            // four most significant bits holds version number 4
+            mt_rand(0, 0x0fff) | 0x4000,
+
+            // two most significant bits holds zero and one for variant DCE1.1
+            mt_rand(0, 0x3fff) | 0x8000,
+
+            // 48 bits for "node"
+            mt_rand(0, 0xffff),
+            mt_rand(0, 0xffff),
+            mt_rand(0, 0xffff)
+        );
+    }
 
     /**
      * kfpwoo_login_challenge_outcome
@@ -61,7 +91,7 @@ class KFPWOO_Stepup_Challenge {
             if(!empty($mfa_details)){
               /***Payload for loginchallengeoutcome */
                 $merchant_id            =   KFPWOO_Merchant_Settings::$merchant_id;
-                $correlation_id         =   KFPWOO_Merchant_Settings::$correlation_ID;
+                $correlation_id         =   self::kfpwoo_correlation_id();
                 $user_id                =   isset($mfa_details['user_id'])?sanitize_text_field($mfa_details['user_id']):'';
                 $session_id             =   isset($mfa_details['session_id'])?sanitize_text_field($mfa_details['session_id']):'';
                 $challenge_type         =   isset($mfa_details['challenge_type'])?sanitize_text_field($mfa_details['challenge_type']):'';

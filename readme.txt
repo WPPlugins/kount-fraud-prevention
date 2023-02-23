@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.1
-Stable tag: 1.0.12
+Stable tag: 1.0.13
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -64,6 +64,12 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.13
+	* Feature enhancement: My Account Login page now prevents logins for accounts that are designated as Declined
+	* Resolved issue: Replaced the Website ID configuration from Account Creation Settings with configured value from Payment Settings
+	* Resolved issue: Removed x-correlation-id header from http request  
+	* Resolved issue: Fixed an issue where the configuration value “Test Mode” was being disabled
+	* Resolved issue: Fixed an issue where the configuration data from the previously removed Kount plugin was not deleted; now when the plugin is deleted, the configuration data is also deleted
 -	1.0.12
 	* Feature enhancement: Added 'Test Mode Enable' configuration setting
 	* Resolved issue: Allowed more than one pre-authorization Kount Update against a Kount Transaction
@@ -99,4 +105,3 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 *	Kount.com
 	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to Kount for more information about the platform [here](https://kount.com/about/contact/). You must sign a contract with Kount before you can use this plugin.
 	- Read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)
-

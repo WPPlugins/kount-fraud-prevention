@@ -95,7 +95,6 @@
 		/**Getting the toggles value */
 		var is_login_enable= $("#is_login_enable").is(":checked");
 		var payment_website = $('#payment_website').val();
-		var account_website = $('#account_website').val();
 		var kount_merchant_id = $("#kount_merchant_id").val();
 		var api_key = $("#api_key").val();
 		var is_account_enable= $("#is_account_creation_enable").is(":checked");
@@ -118,10 +117,6 @@
 		}
 		else if(payment_website ==""){
 			show_message("Website ID for payment is required.","block");
-			validation_error= true;
-		}
-		else if(account_website ==""){
-			show_message("Account creation website ID is required.","block");
 			validation_error= true;
 		}
 		else if(api_key ==""){

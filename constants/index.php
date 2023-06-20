@@ -37,7 +37,7 @@ Class KFPWOO_Constants_ {
      */
     public function kfpwoo_constants_text(){
         $constants=[
-            'PLUGIN_VERSION_VALUE'=>'1.0.13',
+            'PLUGIN_VERSION_VALUE'=>'',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
@@ -45,6 +45,7 @@ Class KFPWOO_Constants_ {
             //RIS meta fields
             'KOUNT_RESPONSE'=>'Kount Response',
             'KOUNT_RIS_SCORE'=>__('RIS Score','kount-fraud-prevention'),
+            'KOUNT_RIS_OMNISCORE'=>__('RIS Omniscore','kount-fraud-prevention'),
             'KOUNT_RIS_RESPONSE'=>__('RIS Response','kount-fraud-prevention'),
             'KOUNT_RIS_RESPONSE_REASON'=>__('RIS Response Reason','kount-fraud-prevention'),
             'KOUNT_RIS_RULES_TRIGGERED'=>__('RIS Rules Triggered','kount-fraud-prevention'),
@@ -341,6 +342,7 @@ Class KFPWOO_Constants_ {
     public function kfpwoo_ris_response_details(){
         $kount_response_details=[
             'KOUNT_RIS_SCORE' => 'kount_RIS_score',
+            'KOUNT_RIS_OMNISCORE' => 'kount_RIS_omniscore',
             'KOUNT_RIS_RESPONSE' => 'kount_RIS_response',
             'KOUNT_RIS_RESPONSE_REASON' => 'kount_RIS_response_reason',
             'KOUNT_RIS_RULES_TRIGGERED' => 'kount_RIS_rules_triggered',

@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.1
-Stable tag: 1.0.13
+Stable tag: 
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -64,6 +64,8 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.14
+	* Feature enhancement: Omniscore displays in the Kount Response and Custom Fields section.
 -	1.0.13
 	* Feature enhancement: My Account Login page now prevents logins for accounts that are designated as Declined
 	* Resolved issue: Replaced the Website ID configuration from Account Creation Settings with configured value from Payment Settings

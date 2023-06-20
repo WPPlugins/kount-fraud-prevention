@@ -160,6 +160,7 @@ class KFPWOO_Response_API{
         $data   = $response; //RIS response
         $order_metadata = [
             self::$kount_ris_response_details['KOUNT_RIS_SCORE']            =>  $data['SCOR'],
+            self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE']        =>  $data['OMNISCORE'],
             self::$kount_ris_response_details['KOUNT_RIS_RESPONSE']         =>  $data['AUTO'],
             self::$kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON']  =>  $data['REASON_CODE'],
             self::$kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED']  =>  $data['RULES_TRIGGERED'],

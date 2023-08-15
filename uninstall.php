@@ -39,54 +39,57 @@
  */
 
 // If uninstall not called from WordPress, then exit.
-if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+if (!defined('WP_UNINSTALL_PLUGIN')) {
 	exit;
 }
-require_once dirname( __FILE__ ) . '/constants/index.php';
-require_once dirname( __FILE__ ) . '/config/env_config.php';
-require_once dirname( __FILE__ ) . '/config/index.php';
-require_once dirname( __FILE__ ) . '/includes/class-kount-settings.php';
-require_once dirname( __FILE__ ) . '/services/kfpwoo-logs.php';
-	$costants_obj		= 	new KFPWOO_Constants_();
-	$order_metakey		=	$costants_obj->kfpwoo_ris_response_details();
-	$constants_text		=	$costants_obj->kfpwoo_constants_text();
-	$config_obj			= 	new KFPWOO_Config_();
-	$site_config		=	$config_obj->config_();
-	$event_logging      =   new KFPWOO_Event_logging();
-	$options = get_option('kms');
+require_once dirname(__FILE__) . '/constants/index.php';
+require_once dirname(__FILE__) . '/config/env_config.php';
+require_once dirname(__FILE__) . '/config/index.php';
+require_once dirname(__FILE__) . '/includes/class-kount-settings.php';
+require_once dirname(__FILE__) . '/services/kfpwoo-logs.php';
+$costants_obj = new KFPWOO_Constants_();
+$order_metakey = $costants_obj->kfpwoo_ris_response_details();
+$constants_text = $costants_obj->kfpwoo_constants_text();
+$config_obj = new KFPWOO_Config_();
+$site_config = $config_obj->config_();
+$event_logging = new KFPWOO_Event_logging();
+$options = get_option('kms');
+if ($options == null) {
+	$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS', '', 'no stored options, uninstall is complete');
+	// Clear any cached data that has been removed.
+	wp_cache_flush();
+	return;
+}
 
-	/***API url */
-	$api_url			=	$site_config['RIS_URL'].$site_config['INSTALL_ENDPOINT'];
+/***API url */
+$api_url = $site_config['RIS_URL'] . $site_config['INSTALL_ENDPOINT'];
 
-	/**Request parameter */
-	$args = array(
-		'method'      => 'DELETE',
-		'timeout'     => '5',
-		'redirection' => '5',
-		'httpversion' => '1.0',
-		'blocking'    => true,
-		'headers'     => array(
-			'X-Kount-Hash'=>$options['x_kount_hash'],
-			'Content-Type'=>'application/json'
-		),
-		'cookies'     => array(),
-	);
-	$event_logging->kfpwoo_debug_logs('UNINSTALL_LOGS','',"API URL : ".$api_url);
+/**Request parameter */
+$args = array(
+	'method' => 'DELETE',
+	'timeout' => '5',
+	'redirection' => '5',
+	'httpversion' => '1.0',
+	'blocking' => true,
+	'headers' => array(
+		'X-Kount-Hash' => $options['x_kount_hash'],
+		'Content-Type' => 'application/json'
+	),
+	'cookies' => array(),
+);
+$event_logging->kfpwoo_debug_logs('UNINSTALL_LOGS', '', "API URL : " . $api_url);
 
-	try{
-		$response    = wp_remote_request($api_url, $args);
-		$httpcode    = wp_remote_retrieve_response_code($response);
-		$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS','',__('Admin settings delete', 'kount-fraud-prevention').", Httpcode : ".$httpcode);
-	}
-	catch(Exception $e){
-		$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS','',__($e->getMessage(), 'kount-fraud-prevention'));
-	}
+try {
+	$response = wp_remote_request($api_url, $args);
+	$httpcode = wp_remote_retrieve_response_code($response);
+	$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS', '', __('Admin settings delete', 'kount-fraud-prevention') . ", Httpcode : " . $httpcode);
+} catch (Exception $e) {
+	$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS', '', __($e->getMessage(), 'kount-fraud-prevention'));
+}
 
-	// remove option from wordpress storage
-	$delete_success = delete_option('kms');
-	$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS','','delete_option: '.$delete_success);
+// remove option from wordpress storage
+$delete_success = delete_option('kms');
+$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS', '', 'delete_option: ' . $delete_success);
 
 // Clear any cached data that has been removed.
 wp_cache_flush();
-
-

@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.2
-Stable tag: 1.0.15
+Stable tag: 1.0.16
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -64,6 +64,11 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.0.16
+	* Resolved issue: Prior to this update, if you didn't select Save Changes during configuration of Kount and then removed the plugin, 
+	* some app related data could have remained in WordPress. Now when you uninstall Kount, the app is successfully removed, including 
+	* all related files.
+	* Resolved issue: The payment type is now sent without conditional modifications.
 -	1.0.15
 	* Tested with WordPress 6.2.0
 -	1.0.14

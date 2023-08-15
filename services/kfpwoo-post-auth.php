@@ -309,7 +309,7 @@ class KFPWOO_Post_Auth
                 $this->constants_text['PAYMENT_METHOD']   =>  $this->order->get_payment_method(),
                 $this->constants_text['PAYMENT_METHOD_TITLE']   =>  $this->order->get_payment_method_title(),
                 $this->constants_text['TYPE']             => $this->constants_text['AUTHORIZATION'],
-                $this->constants_text['PAYMENT_TYPE']     => ($payment_type == $this->constants_text['CARD']) ? 'NONE' : $payment_type,
+                $this->constants_text['PAYMENT_TYPE']     => $payment_type,
                 $this->constants_text['PAYMENT_ENCRYPTION'] => '',
                 $this->constants_text['TOKEN']            => '',
                 $this->constants_text['BIN']              => '',

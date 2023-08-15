@@ -40,15 +40,16 @@ class KFPWOO_Config_
     {
         $config_data = [
             'BASE_URL'            => site_url(),
-            // orchestrator order assessment endpoint
-            'ASSESSMENT_ENDPOINT'        => '/woo/orderAssessment',
+            'RIS_ENDPOINT'        => '/woo/orderAssessment',
+            'LOGIN_ENDPOINT'      => '/login',
+            'EVENTS_ENDPOINT'     => '/events',
+            'TRUSTED_DEVICE'      => '/trusted-device',
             'INSTALL_ENDPOINT'    => '/woo/install',
             'WOO_API_ENDPOINTS'   => 'kount',
-            // orchestrator (request router) base URL
-            'ORCHESTRATOR_URL'             => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),
+            'LOGIN_URL'           => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),
+            'RIS_URL'             => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),
             'DDC_URL'             => $this::which_url(KFPWOO_DDC_URL, KFPWOO_SECONDARY_DDC_URL),
-            'K360_URL'            => $this::which_url(KFPWOO_K360_URL, KFPWOO_SECONDARY_K360_URL),
-            'CUSTOMER_ASSESSMENT' => '/woo/customerAssessment'
+            'CUSTOMER_ASSESSMENT' => '/woo/customerAssessment',
         ];
         return $config_data;
     }

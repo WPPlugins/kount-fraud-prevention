@@ -37,6 +37,10 @@ msgstr ""
 msgid "Enable Plugin"
 msgstr ""
 
+#: admin/class-kount-admin.php:397
+msgid "Merchant ID *"
+msgstr ""
+
 #: admin/class-kount-admin.php:402
 msgid "Payment Risk Assessment"
 msgstr ""
@@ -45,8 +49,25 @@ msgstr ""
 msgid "Payment Workflow Mode"
 msgstr ""
 
+#: admin/class-kount-admin.php:404
+msgid "API Key *"
+msgstr ""
+
+#: admin/class-kount-admin.php:405
+msgid "ENS Callback URL"
+msgstr ""
+
+#: admin/class-kount-admin.php:406
+#: admin/class-kount-admin.php:415
+msgid "Website ID *"
+msgstr ""
+
 #: admin/class-kount-admin.php:407
 msgid "Order Cancellation Message *"
+msgstr ""
+
+#: admin/class-kount-admin.php:413
+msgid "Account Creation"
 msgstr ""
 
 #: admin/class-kount-admin.php:414
@@ -102,8 +123,28 @@ msgstr ""
 msgid "Download file"
 msgstr ""
 
+#: constants/index.php:46
+msgid "RIS Score"
+msgstr ""
+
+#: constants/index.php:47
+msgid "RIS Response"
+msgstr ""
+
+#: constants/index.php:48
+msgid "RIS Response Reason"
+msgstr ""
+
+#: constants/index.php:49
+msgid "RIS Rules Triggered"
+msgstr ""
+
 #: constants/index.php:50
 msgid "Transaction ID (TRAN)"
+msgstr ""
+
+#: constants/index.php:52
+msgid "Persona Country (GEOX)"
 msgstr ""
 
 #: constants/index.php:53
@@ -199,7 +240,7 @@ msgid "Trusted device is off."
 msgstr ""
 
 #: constants/index.php:182
-msgid "Response order id"
+msgid "RIS response order id"
 msgstr ""
 
 #: constants/index.php:183
@@ -223,7 +264,7 @@ msgid "Generated order note"
 msgstr ""
 
 #: constants/index.php:192
-msgid "Kount details updated on order"
+msgid "RIS details updated on order"
 msgstr ""
 
 #: constants/index.php:194
@@ -244,6 +285,10 @@ msgstr ""
 
 #: constants/index.php:198
 msgid "Pre auth call failed"
+msgstr ""
+
+#: constants/index.php:200
+msgid "Kount account creation status"
 msgstr ""
 
 #: constants/index.php:202
@@ -280,6 +325,10 @@ msgstr ""
 msgid "Notes update from ENS"
 msgstr ""
 
+#: constants/index.php:269
+msgid "kount_RIS_response"
+msgstr ""
+
 #: includes/class-kount-activator.php:56
 #: includes/class-kount-activator.php:57
 msgid "Please install WooCommerce before using this plugin"
@@ -287,6 +336,10 @@ msgstr ""
 
 #: includes/class-kount-settings.php:176
 msgid "Order has been cancelled"
+msgstr ""
+
+#: services/kfpwoo-account-creation.php:94
+msgid "Unable to register."
 msgstr ""
 
 #: services/kfpwoo-login-risk-inquiry.php:213

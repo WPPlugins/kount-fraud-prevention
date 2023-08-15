@@ -2,19 +2,15 @@
 
 /**
  * Plugin Name:       Kount Fraud Prevention
- * Plugin URI:        https://kount.com/partners/woocommerce-fraud-prevention-plugin
+ * Plugin URI:        https://kount.com/partners/woocommerce/
  * Description:       Turn on Kount’s industry-leading fraud protection to immediately reduce chargebacks and manual reviews, while increasing approval rates and revenue—without adding friction.
- * Version:           2.4.0
+ * Version:           2023.08.15b002
  * Author:            Kount Inc.
  * Author URI:        https://kount.com/
  * License:           GPLv3
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
- * Text Domain:       kount-fraud-prevention
+ * Text Domain:       kount
  * Domain Path:       /languages
- * Requires at least: 5.0
- * Requires PHP:      7.4
- * WC requires at least: 8.0
- * WC tested up to:   11.3
  *
  * Copyright (c) 2021 Kount, Inc.
 
@@ -34,7 +30,10 @@
  * along with Kount Fraud Prevention.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-
+if( !session_start() )
+{
+	session_start();
+}
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -43,13 +42,17 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Current plugin version.
  */
-define( 'KFPWOO_VERSION', '2.4.0' );
+define( 'KFPWOO_VERSION', '2023.08.15b002' );
 
 /**
  * Kount Settings name
  */
 define('KFPWOO_SETTINGS','kms');
 
+/**
+ * Kount login Challenge status
+ */
+define('KFPWOO_CHALLENGE','Challenge');
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-kount-activator.php
@@ -59,16 +62,17 @@ function kfpwoo_activate_kount() {
 	KFPWOO_Activator::kfpwoo_activate();
 }
 
-register_activation_hook( __FILE__, 'kfpwoo_activate_kount' );
-
 /**
- * Declare HPOS compatibility.
+ * The code that runs during plugin deactivation.
+ * This action is documented in includes/class-kount-deactivator.php
  */
-add_action( 'before_woocommerce_init', function() {
-	if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
-		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
-	}
-} );
+function kfpwoo_deactivate_kount() {
+	require_once plugin_dir_path( __FILE__ ) . 'includes/class-kount-deactivator.php';
+	KFPWOO_Deactivator::kfpwoo_deactivate();
+}
+
+register_activation_hook( __FILE__, 'kfpwoo_activate_kount' );
+register_deactivation_hook( __FILE__, 'kfpwoo_deactivate_kount' );
 
 /**
  * The core plugin class that is used to define internationalization,
@@ -85,24 +89,23 @@ require plugin_dir_path( __FILE__ ) . 'includes/class-kount.php';
  *
  * @since    1.0.0
  */
-function kfpwoo_run_plugin() {
+function run_kfpwoo() {
 
 	$plugin = new KFPWOO();
 	$plugin->kfpwoo_run();
 
 }
-kfpwoo_run_plugin();
-
-// Commented out because it is too verbose for regular use 2025/06/19
-// add_action( 'wp_print_scripts', 'kfpwoo_list_scripts' );
+run_kfpwoo();
+add_action( 'wp_print_scripts', 'kfpwoo_list_scripts' );
 
 function kfpwoo_list_scripts() {
     $event_logging = new KFPWOO_Event_logging();
     global $wp;
+    $event_logging->kfpwoo_debug_logs("SCRIPTS_LOGS", "", "Scripts for url : ".home_url( $wp->request ) );
     global $wp_scripts;
     foreach( $wp_scripts->queue as $handle ) {
-        // Print all script names
-        // $event_logging->kfpwoo_debug_logs("SCRIPTS_LOGS", "", "Script Name: ".$handle);
+    // Print all script names
+    // $event_logging->kfpwoo_debug_logs("SCRIPTS_LOGS", "", "Script Name: ".$handle);
         if($handle === "kount" || $handle === "kount-script") {
             $event_logging->kfpwoo_debug_logs("SCRIPTS_LOGS", "", "Kount Script src: ".$handle." : ".$wp_scripts->registered[$handle]->src);
         }

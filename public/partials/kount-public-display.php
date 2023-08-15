@@ -18,11 +18,6 @@
  * along with Kount Fraud Prevention.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-if (!defined('ABSPATH')) {
-	exit;
-}
-
-
 /**
  * Provide a public-facing view for the plugin
  *

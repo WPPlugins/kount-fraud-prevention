@@ -53,7 +53,7 @@ class KFPWOO_i18n {
 	public function kfpwoo_load_plugin_textdomain() {
 
 		load_plugin_textdomain(
-			'kount-fraud-prevention',
+			'kount',
 			false,
 			dirname( dirname( plugin_basename( __FILE__ ) ) ) . '/languages/'
 		);

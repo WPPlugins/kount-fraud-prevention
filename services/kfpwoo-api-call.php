@@ -76,8 +76,8 @@ class KFPWOO_Call_API {
             $args = array(
                 'body'        => $request["payload"],
                 'method'      => $request["method"],
-                'timeout'     => '5',
-                'redirection' => '5',
+                'timeout'     => '35',
+                'redirection' => '35',
                 'httpversion' => '1.0',
                 'blocking'    => true,
                 'headers'     => $request_headers,

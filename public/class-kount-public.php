@@ -156,9 +156,11 @@ class KFPWOO_Public {
 	 * @return void
 	 */
 	public function kfpwoo_cancelled_order_message_pre_auth($text, $order){
-		$decision = get_post_meta($order->get_id(), 'kount_RIS_response', true);
-		if($decision === 'D'){
-			$text = KFPWOO_Merchant_Settings::$order_cancellation_message;
+		if ($order != null){
+			$decision = get_post_meta($order->get_id(), 'kount_RIS_response', true);
+			if($decision === 'D'){
+				$text = KFPWOO_Merchant_Settings::$order_cancellation_message;
+			}
 		}
 		return $text;
 	}

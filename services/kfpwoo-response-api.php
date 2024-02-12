@@ -64,16 +64,20 @@ class KFPWOO_Response_API{
             //session id
             self::$current_session_id   =  $request['SESS'];
 
-            $ris_transaction_id = get_post_meta($order_id)['KOUNT_TRANSACTION_ID'][0];
-            if ($ris_transaction_id != null && $ris_transaction_id != "") {
-                self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id);
-                http_response_code(409);
-                $response = [
-                	self::$constants_text['RESPONSE_STATUS'] => false,
-                	self::$constants_text['RESPONSE_MESSAGE'] => "RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id,
-                ];
-                echo wp_json_encode($response);
-                exit;
+            if (!get_post_meta($order_id)){
+                self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","Failed to find order meta data - RIS Transaction [".$ris_transaction_id."] on order id: ".$order_id);
+            } else {
+                $ris_transaction_id = get_post_meta($order_id)['KOUNT_TRANSACTION_ID'][0];
+                if ($ris_transaction_id != null && $ris_transaction_id != "") {
+                    self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id);
+                    http_response_code(409);
+                    $response = [
+                        self::$constants_text['RESPONSE_STATUS'] => false,
+                        self::$constants_text['RESPONSE_MESSAGE'] => "RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id,
+                    ];
+                    echo wp_json_encode($response);
+                    exit;
+                }
             }
 
             //event logs

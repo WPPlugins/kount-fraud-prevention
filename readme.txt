@@ -3,8 +3,8 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.2
-Stable tag: 1.0.18
+Tested up to: 6.4.3
+Stable tag: 1.0.19
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -64,6 +64,8 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   1.0.19
+    * Resolved issue: Handle error cases where Woo Commerce framework passes error objects and nil values to the Kount Plugin.
 -   1.0.18    
     * Resolved issue: Validate the $order parameter passed from WooCommerce filter "woocommerce_thankyou_order_received_text" is not null.
 -   1.0.17

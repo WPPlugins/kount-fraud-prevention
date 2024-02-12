@@ -99,8 +99,9 @@ class KFPWOO_Admin
 
 		/** Do Not Allow Unauthorized Kount Account Status */
 		function chk_active_user($user, $username) {
-			$user_data = $user->data;
-			$user_id = $user_data->ID;
+			$user_data = (isset($user->data) ? $user->data : null);
+			$user_id = (isset($user_data->ID) ? $user_data->ID : null);
+			if ($user_id === null) return $user;
 			$user_sts = get_user_meta($user_id, "kount_account_status", true);
 			if ($user_sts === "D") {
 				return new WP_Error('disabled_account', 'Error: This account is disabled.');

@@ -38,10 +38,9 @@ class KFPWOO_Trusted_Device {
      * kfpwoo_submit_trusted_device
      * calling API for creating trusted device
      * @param  mixed $trusted_device_details
-     * @return void
+     * @return string
      */
-    public static function kfpwoo_submit_trusted_device($trusted_device_details)
-    {
+    public static function kfpwoo_submit_trusted_device($trusted_device_details) {
         @session_start();
         //configuration urls
         $config                     =   new KFPWOO_Config_();
@@ -129,5 +128,3 @@ class KFPWOO_Trusted_Device {
         }
 
 }
-
-?>

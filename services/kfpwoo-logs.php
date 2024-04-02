@@ -51,6 +51,9 @@ class KFPWOO_Event_logging {
         $this->upload_dir   =   $this->upload_dir . '/wc-logs'; //logs folder url
      }
 
+     public function kfpwoo_get_log_filename() {
+        return $this->upload_dir.'/kount_logs';
+     }
     /**
      * kfpwoo_debug_logs
      * It will logs all debug, error, info level logs
@@ -61,7 +64,7 @@ class KFPWOO_Event_logging {
      */
     public function kfpwoo_debug_logs($channel_name, $session_ID, $msg) {
         if($this->level != "debug" ){
-            return false;
+            return;
         }
         //channel for logs
         $this->logger = new Logger($channel_name);
@@ -82,7 +85,7 @@ class KFPWOO_Event_logging {
     */
    public function kfpwoo_info_logs($channel_name, $session_ID, $msg){
         if($this->level != "info" && $this->level != "debug"){
-            return false;
+            return;
         }
         $this->logger = new Logger($channel_name);
         //Rotation logs
@@ -102,7 +105,7 @@ class KFPWOO_Event_logging {
     */
    public function kfpwoo_error_logs($channel_name, $session_ID, $msg){
         if($this->level != "error" && $this->level != "debug" && $this->level != "info" ){
-            return false;
+            return;
         }
         $this->logger = new Logger($channel_name);
         //Rotation logs
@@ -122,7 +125,7 @@ class KFPWOO_Event_logging {
        */
    public function kfpwoo_warning_logs($channel_name, $session_ID, $msg){
        if($this->level != "info" && $this->level != "debug"){
-            return false;
+            return;
        }
        $this->logger = new Logger($channel_name);
        //Rotation logs

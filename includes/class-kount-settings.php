@@ -157,7 +157,7 @@ class KFPWOO_Merchant_Settings
     /**
      * kfpwoo_store_uuid
      * Generating store uuid using store url
-     * @return void
+     * @return string
      */
     public static function kfpwoo_store_uuid()
     {
@@ -180,7 +180,7 @@ class KFPWOO_Merchant_Settings
     /**
      * kfpwoo_session_id
      * Creates unique kount session id for each transaction
-     * @return void
+     * @return string
      */
     public static function kfpwoo_session_id()
     {

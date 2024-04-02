@@ -47,7 +47,7 @@ class KFPWOO_Download_Log_File{
 	/**
 	 * kfpwoo_server_protocol
 	 * returing server protocol
-	 * @return void
+	 * @return string
 	 */
 	public function kfpwoo_server_protocol(){
 		$protocol = (!empty(sanitize_text_field($_SERVER['HTTPS'])) && sanitize_text_field($_SERVER['HTTPS']) !== 'off' || sanitize_text_field($_SERVER['SERVER_PORT']) == 443) ? "https://" : "http://";

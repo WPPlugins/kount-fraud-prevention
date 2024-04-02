@@ -38,7 +38,7 @@ class KFPWOO_Post_Auth
     /**public variable*/
     public $order;
     /**Private variables*/
-    private $call_api_obj, $current_session_id, $event_logging, $coupon_total, $payment_status, $constants_text, $payment_type, $order_status, $kount_auto_status, $kount_ris_response_details, $site_config;
+    private $call_api_obj, $current_session_id, $event_logging, $coupon_total, $payment_status, $constants_text, $payment_type, $order_status, $kount_auto_status, $kount_ris_response_details, $site_config, $discount;
 
     /**
      * __construct
@@ -96,7 +96,7 @@ class KFPWOO_Post_Auth
     /**
      * kfpwoo_get_product_details
      * Get product details from order object
-     * @return void
+     * @return array
      */
     function kfpwoo_get_product_details()
     {
@@ -129,7 +129,7 @@ class KFPWOO_Post_Auth
                 $this->constants_text['DESCRIPTION']  => $product->get_description(),
                 $this->constants_text['PRICE']        => strval($order_item->get_subtotal() / $order_item->get_quantity()),
                 $this->constants_text['QUANTITY']     => $order_item->get_quantity(),
-                $this->constants_text['IS_DIGITAL']   => $pf->get_product($order_item->get_product_id())->is_downloadable('yes'),
+                $this->constants_text['IS_DIGITAL']   => $pf->get_product($order_item->get_product_id())->is_downloadable(),
                 $this->constants_text['IS_GIFT_CARD'] => false,
                 "lineItemProperties"                  => $line_item_properties
             );
@@ -160,7 +160,7 @@ class KFPWOO_Post_Auth
     /**
      * kfpwoo_get_coupon
      * Get coupon details
-     * @return void
+     * @return array
      */
     function kfpwoo_get_coupon()
     {
@@ -180,7 +180,7 @@ class KFPWOO_Post_Auth
     /**
      * kfpwoo_get_order_properties
      * Get order items details
-     * @return void
+     * @return array
      */
     function kfpwoo_get_order_properties()
     {
@@ -221,7 +221,7 @@ class KFPWOO_Post_Auth
     /**
      * kfpwoo_create_json_payload
      * Create payload for order assessment ris api
-     * @return void
+     * @return string
      */
     function kfpwoo_create_json_payload()
     {
@@ -245,6 +245,8 @@ class KFPWOO_Post_Auth
             ];
         }
 
+        $shipping_method_id = "";
+        $shipping_method    = "";
         foreach ($this->order->get_items('shipping') as $item_id => $item) {
             $shipping_method_id  =  $item->get_method_id();
             $shipping_method  = $item->get_method_title();
@@ -275,7 +277,7 @@ class KFPWOO_Post_Auth
             $this->constants_text['WOO_PLATFORM_VERSION'] =>  $order_details['version'],
             $this->constants_text['PLUGIN_VERSION']       =>  $this->constants_text['PLUGIN_VERSION_VALUE'],
             $this->constants_text['KOUNT_MERCHANT_ID']    =>  KFPWOO_Merchant_Settings::$merchant_id,
-            $this->constants_text['SOURCE']               => (wp_is_mobile() == true) ? 'mob' : 'web',
+            $this->constants_text['SOURCE']               =>  (wp_is_mobile() == true) ? 'mob' : 'web',
             $this->constants_text['CART_ID']              =>  $this->current_session_id,
             $this->constants_text['BROWSER_IP']           =>  $_SERVER['REMOTE_ADDR'],
             $this->constants_text['ORDER_NUMBER']         =>  strval($order_details['id']),
@@ -351,12 +353,28 @@ class KFPWOO_Post_Auth
             $this->constants_text["CALL_FORM"]     =>  "RIS",
         ];
 
-        $this->response = $this->call_api_obj->kfpwoo_call_api($request);
+        $response = $this->call_api_obj->kfpwoo_call_api($request);
         /** handling response */
-        if ($this->response) {
-            $this->event_logging->kfpwoo_info_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, $this->constants_text['POST_AUTH_SUCCESS']);
-        } else {
+        if (!$response) {
             $this->event_logging->kfpwoo_error_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, $this->constants_text['POST_AUTH_FAILED']);
+        } else {
+            $this->event_logging->kfpwoo_info_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, $this->constants_text['POST_AUTH_SUCCESS'] . " response: " . json_encode($response));
+            $uo = [
+                'ORDR'             => $this->order->get_id(),
+                'SESS'             => $this->current_session_id,
+                'AUTO'             => $response->decision,
+                'TRAN'             => $response->transactionID,           
+                'SCOR'             => $response->SCOR,      
+                'OMNISCORE'        => $response->OMNISCORE,     
+                'REASON_CODE'      => $response->REASON_CODE,       
+                'RULES_TRIGGERED'  => $response->RULES_TRIGGERED,       
+                'GEOX'             => $response->GEOX,      
+                'KAPT'             => $response->KAPT,      
+                'CARDS'            => $response->CARDS,     
+                'EMAILS'           => $response->EMAILS,        
+                'DEVICES'          => $response->DEVICES,       
+            ];
+            KFPWOO_Response_API::kfpwoo_update_order($uo);
         }
         session_start();
         unset($_SESSION['KFPWOO_SESSION_ID']);

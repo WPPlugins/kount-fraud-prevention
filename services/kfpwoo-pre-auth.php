@@ -35,7 +35,8 @@ class KFPWOO_Pre_Auth
 {
 
     private $order, $payment_type, $event_logging, $current_session_id,
-        $call_api_obj, $kount_config, $constants_text, $auth, $ris_response_details;
+        $call_api_obj, $kount_config, $constants_text, $auth, 
+        $ris_response_details, $discount, $coupon_total;
 
     /**
      * __construct
@@ -95,7 +96,7 @@ class KFPWOO_Pre_Auth
     /**
      * kfpwoo_get_product_details
      * Get all cart product details
-     * @return void
+     * @return array
      */
     private function kfpwoo_get_product_details()
     {
@@ -114,7 +115,7 @@ class KFPWOO_Pre_Auth
                 $this->constants_text['NAME']         => $order_item->get_name(),
                 $this->constants_text['PRICE']        => strval($order_item->get_subtotal() / $order_item->get_quantity()),
                 $this->constants_text['QUANTITY']     => $order_item->get_quantity(),
-                $this->constants_text['IS_DIGITAL']   => $pf->get_product($order_item->get_product_id())->is_downloadable('yes'),
+                $this->constants_text['IS_DIGITAL']   => $pf->get_product($order_item->get_product_id())->is_downloadable(),
                 $this->constants_text['IS_GIFT_CARD'] => false
             );
 
@@ -163,7 +164,7 @@ class KFPWOO_Pre_Auth
     /**
      * kfpwoo_get_coupon
      * Get coupon details
-     * @return void
+     * @return array
      */
     private function kfpwoo_get_coupon()
     {
@@ -183,7 +184,7 @@ class KFPWOO_Pre_Auth
     /**
      * kfpwoo_get_order_properties
      * Get order items details
-     * @return void
+     * @return array
      */
     private function kfpwoo_get_order_properties()
     {
@@ -209,34 +210,36 @@ class KFPWOO_Pre_Auth
      */
     private function kfpwoo_create_json_payload()
     {
-        $this->ptyp = $this->kfpwoo_map_payment_type($this->order->get_payment_method_title());
-        $this->order_details = $this->order->get_data();
+        $order_details = $this->order->get_data();
         if (is_user_logged_in()) {
-            $this->user_data = get_userdata($this->order->get_user_id());
+            $user_data = get_userdata($this->order->get_user_id());
             $customer_details = (object)[
-                $this->constants_text['CUSTOMER_ID']      =>  $this->order_details['customer_id'],
-                $this->constants_text['USER_NAME']        =>  $this->user_data->display_name,
-                $this->constants_text['EMAIL_ADDRESS']    =>  $this->user_data->user_email,
-                $this->constants_text['FIRST_NAME']       =>  $this->user_data->first_name,
-                $this->constants_text['LAST_NAME']        =>  $this->user_data->last_name,
-                $this->constants_text['ACCOUNT_CREATION_DATE']   => strval(strtotime($this->user_data->user_registered)),
+                $this->constants_text['CUSTOMER_ID']      =>  $order_details['customer_id'],
+                $this->constants_text['USER_NAME']        =>  $user_data->display_name,
+                $this->constants_text['EMAIL_ADDRESS']    =>  $user_data->user_email,
+                $this->constants_text['FIRST_NAME']       =>  $user_data->first_name,
+                $this->constants_text['LAST_NAME']        =>  $user_data->last_name,
+                $this->constants_text['ACCOUNT_CREATION_DATE']   => strval(strtotime($user_data->user_registered)),
             ];
         } else {
             $customer_details = (object)[
-                $this->constants_text['EMAIL_ADDRESS']    => ($this->order_details['billing']['email'] != "" ? $this->order_details['billing']['email'] : $this->constants_text['NO_EMAIL_KOUNT']),
-                $this->constants_text['FIRST_NAME']       => ($this->order_details['billing']['first_name'] != "" ? $this->order_details['billing']['first_name'] : 'GUEST'),
-                $this->constants_text['LAST_NAME']        => ($this->order_details['billing']['last_name'] != "" ? $this->order_details['billing']['last_name'] : 'GUEST')
+                $this->constants_text['EMAIL_ADDRESS']    => ($order_details['billing']['email'] != "" ? $order_details['billing']['email'] : $this->constants_text['NO_EMAIL_KOUNT']),
+                $this->constants_text['FIRST_NAME']       => ($order_details['billing']['first_name'] != "" ? $order_details['billing']['first_name'] : 'GUEST'),
+                $this->constants_text['LAST_NAME']        => ($order_details['billing']['last_name'] != "" ? $order_details['billing']['last_name'] : 'GUEST')
             ];
         }
+        $shipping_method_id  = "";
+        $shipping_method     = "";
         foreach ($this->order->get_items('shipping') as $item_id => $item) {
             $shipping_method_id  =  $item->get_method_id();
             $shipping_method     = $item->get_method_title();
         }
-        $this->payload = (object)[
+        $payload = (object)[
             $this->constants_text['WOO_SITE']             =>  KFPWOO_Merchant_Settings::$payment_website,
+            $this->constants_text['WOO_STORE_ID']         =>  KFPWOO_Merchant_Settings::$store_uuid,
             $this->constants_text['MODE']                 =>  $this->constants_text['PRE_AUTH_MODE'],
+            $this->constants_text['WOO_PLATFORM_VERSION'] =>  $order_details['version'],
             $this->constants_text['PLUGIN_VERSION']       =>  $this->constants_text['PLUGIN_VERSION_VALUE'],
-            $this->constants_text['WOO_PLATFORM_VERSION'] =>  $this->order_details['version'],
             $this->constants_text['KOUNT_MERCHANT_ID']    =>  KFPWOO_Merchant_Settings::$merchant_id,
             $this->constants_text['SOURCE']               => (wp_is_mobile() == true) ? 'mob' : 'web',
             $this->constants_text['CART_ID']              =>  $this->current_session_id,
@@ -244,25 +247,25 @@ class KFPWOO_Pre_Auth
             $this->constants_text['ORDER_NUMBER']         =>  strval($this->order->get_id()),
             $this->constants_text['CUSTOMER_DETAILS']     => $customer_details,
             $this->constants_text['BILLING_DETAILS']      => (object)[
-                $this->constants_text['LINE1']            =>  $this->order_details['billing']['address_1'],
-                $this->constants_text['LINE2']            =>  $this->order_details['billing']['address_2'],
-                $this->constants_text['CITY']             =>  $this->order_details['billing']['city'],
-                $this->constants_text['STATE']            =>  $this->order_details['billing']['state'],
-                $this->constants_text['POSTAL_CODE']      =>  $this->order_details['billing']['postcode'],
-                $this->constants_text['COUNTRY_CODE']     =>  $this->order_details['billing']['country'],
-                $this->constants_text['PHONE_NUMBER']     =>  $this->order_details['billing']['phone']
+                $this->constants_text['LINE1']            =>  $order_details['billing']['address_1'],
+                $this->constants_text['LINE2']            =>  $order_details['billing']['address_2'],
+                $this->constants_text['CITY']             =>  $order_details['billing']['city'],
+                $this->constants_text['STATE']            =>  $order_details['billing']['state'],
+                $this->constants_text['POSTAL_CODE']      =>  $order_details['billing']['postcode'],
+                $this->constants_text['COUNTRY_CODE']     =>  $order_details['billing']['country'],
+                $this->constants_text['PHONE_NUMBER']     =>  $order_details['billing']['phone']
             ],
             $this->constants_text['SHIPPING_DETAILS']           => (object)[
-                $this->constants_text['LINE1']                  =>  $this->order_details['shipping']['address_1'],
-                $this->constants_text['LINE2']                  =>  $this->order_details['shipping']['address_2'],
-                $this->constants_text['CITY']                   =>  $this->order_details['shipping']['city'],
-                $this->constants_text['STATE']                  =>  $this->order_details['shipping']['state'],
-                $this->constants_text['POSTAL_CODE']            =>  $this->order_details['shipping']['postcode'],
-                $this->constants_text['COUNTRY_CODE']           =>  $this->order_details['shipping']['country'],
-                $this->constants_text['FIRST_NAME']             =>  $this->order_details['shipping']['first_name'],
-                $this->constants_text['LAST_NAME']              =>  $this->order_details['shipping']['last_name'],
-                $this->constants_text['EMAIL_ADDRESS']          =>  isset($this->order_details['shipping']['shipping_email']) ? $this->order_details['shipping']['shipping_email'] : $this->order_details['billing']['email'],
-                $this->constants_text['PHONE_NUMBER']           =>  isset($this->order_details['shipping']['shipping_phone']) ? $this->order_details['shipping']['shipping_phone'] : $this->order_details['billing']['phone'],
+                $this->constants_text['LINE1']                  =>  $order_details['shipping']['address_1'],
+                $this->constants_text['LINE2']                  =>  $order_details['shipping']['address_2'],
+                $this->constants_text['CITY']                   =>  $order_details['shipping']['city'],
+                $this->constants_text['STATE']                  =>  $order_details['shipping']['state'],
+                $this->constants_text['POSTAL_CODE']            =>  $order_details['shipping']['postcode'],
+                $this->constants_text['COUNTRY_CODE']           =>  $order_details['shipping']['country'],
+                $this->constants_text['FIRST_NAME']             =>  $order_details['shipping']['first_name'],
+                $this->constants_text['LAST_NAME']              =>  $order_details['shipping']['last_name'],
+                $this->constants_text['EMAIL_ADDRESS']          =>  isset($order_details['shipping']['shipping_email']) ? $order_details['shipping']['shipping_email'] : $order_details['billing']['email'],
+                $this->constants_text['PHONE_NUMBER']           =>  isset($order_details['shipping']['shipping_phone']) ? $order_details['shipping']['shipping_phone'] : $order_details['billing']['phone'],
                 $this->constants_text['SHIPPING_METHOD_ID']     =>  $shipping_method_id,
                 $this->constants_text['SHIPPING_METHOD']        =>  $shipping_method
             ],
@@ -272,11 +275,11 @@ class KFPWOO_Pre_Auth
                 $this->constants_text['PAYMENT_METHOD']         =>  $this->order->get_payment_method(),
                 $this->constants_text['PAYMENT_METHOD_TITLE']   =>  $this->order->get_payment_method_title(),
                 $this->constants_text['TYPE']                   =>  $this->constants_text['AUTHORIZATION'],
-                $this->constants_text['PAYMENT_TYPE']           =>  $this->ptyp,
-                $this->constants_text['TOKEN']            => '',
-                $this->constants_text['CURRENCY']               =>  $this->order_details['currency'],
+                $this->constants_text['PAYMENT_TYPE']           =>  $this->kfpwoo_map_payment_type($this->order->get_payment_method_title()),
+                $this->constants_text['TOKEN']                  => '',
+                $this->constants_text['CURRENCY']               =>  $order_details['currency'],
                 $this->constants_text['IS_TEST']                =>  true,
-                $this->constants_text['TOTAL']                  =>  strval($this->order_details['total']),
+                $this->constants_text['TOTAL']                  =>  strval($order_details['total']),
                 $this->constants_text['DISCOUNT_TOTAL']         =>  floatval($this->discount),
                 $this->constants_text['COUPON_CODES']           =>  $this->kfpwoo_get_coupon(),
                 $this->constants_text['COUPON_TOTAL']           =>  floatval($this->coupon_total),
@@ -285,20 +288,29 @@ class KFPWOO_Pre_Auth
             ],
             $this->constants_text['ORDER_PROPERTIES']           =>  $this->kfpwoo_get_order_properties()
         ];
-        $response = $this->kfpwoo_http_request($this->payload, 'POST');
-
+        $response = $this->kfpwoo_http_request($payload, 'POST');
         if (!$response) {
             $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_FAILED']);
             return;
         }
 
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_SUCCESS']);
-
-        // Set some meta data from the synchronous response such that we can use these values on any updates we send to Kount
-        update_post_meta($this->order->get_id(), $this->ris_response_details['KOUNT_RIS_RESPONSE'], $response->decision);
-        update_post_meta($this->order->get_id(), $this->ris_response_details['KOUNT_TRANSACTION_ID'], $response->transactionID);
-        update_post_meta($this->order->get_id(), $this->ris_response_details['KOUNT_SESSION_ID'], $this->current_session_id);
-
+        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' response for order id:'.$this->order->get_id()." body:". json_encode($response) );
+        $uo = [
+            'ORDR'             => $this->order->get_id(),
+            'SESS'             => $this->current_session_id,
+            'AUTO'             => $response->decision,
+            'TRAN'             => $response->transactionID,           
+            'SCOR'             => $response->SCOR,      
+            'OMNISCORE'        => $response->OMNISCORE,     
+            'REASON_CODE'      => $response->REASON_CODE,       
+            'RULES_TRIGGERED'  => $response->RULES_TRIGGERED,       
+            'GEOX'             => $response->GEOX,      
+            'KAPT'             => $response->KAPT,      
+            'CARDS'            => $response->CARDS,     
+            'EMAILS'           => $response->EMAILS,        
+            'DEVICES'          => $response->DEVICES,       
+        ];
+        KFPWOO_Response_API::kfpwoo_update_order($uo);
         $this->kfpwoo_check_auto_status($response);
     }
 

@@ -75,15 +75,15 @@ class KFPWOO_Admin
 	public function __construct($plugin_name, $version)
 	{
 
-		$this->plugin_name 			= 	$plugin_name;
-		$this->version 				= 	$version;
+		$this->plugin_name = $plugin_name;
+		$this->version = $version;
 		/**configuration */
-		$config_obj					= 	new KFPWOO_Config_();
-		$this->site_config			=	$config_obj->config_();
-		$this->event_logging        =   new KFPWOO_Event_logging();
-		$constant_obj				= 	new KFPWOO_Constants_();
-		$this->site_constants		=	$constant_obj->kfpwoo_constants_text();
-		$this->kount_ris_response_details	=	$constant_obj->kfpwoo_ris_response_details();
+		$config_obj = new KFPWOO_Config_();
+		$this->site_config = $config_obj->config_();
+		$this->event_logging = new KFPWOO_Event_logging();
+		$constant_obj = new KFPWOO_Constants_();
+		$this->site_constants = $constant_obj->kfpwoo_constants_text();
+		$this->kount_ris_response_details = $constant_obj->kfpwoo_ris_response_details();
 
 		add_action('admin_menu', array($this, 'kfpwoo_setting_page'));
 		add_action('admin_init', array($this, 'kfpwoo_setting_page_init'));
@@ -98,10 +98,12 @@ class KFPWOO_Admin
 		add_filter('authenticate', 'chk_active_user', 100, 2);
 
 		/** Do Not Allow Unauthorized Kount Account Status */
-		function chk_active_user($user, $username) {
+		function chk_active_user($user, $username)
+		{
 			$user_data = (isset($user->data) ? $user->data : null);
 			$user_id = (isset($user_data->ID) ? $user_data->ID : null);
-			if ($user_id === null) return $user;
+			if ($user_id === null)
+				return $user;
 			$user_sts = get_user_meta($user_id, "kount_account_status", true);
 			if ($user_sts === "D") {
 				return new WP_Error('disabled_account', 'Error: This account is disabled.');
@@ -109,20 +111,20 @@ class KFPWOO_Admin
 			return $user;
 		}
 
-		/**adding API */
+		/**adding ENS callback endpoint */
 		add_action('rest_api_init', function () {
-			register_rest_route('kount', 'ris_response', [
+			register_rest_route('kount', 'event_response', [
 				'methods' => 'POST',
-				'callback' => array($this, 'kfpwoo_update_order'),
+				'callback' => array ($this, 'kfpwoo_ens_updates'),
 				'permission_callback' => '__return_true'
 			]);
 		});
 
 		/**adding ENS callback endpoint */
 		add_action('rest_api_init', function () {
-			register_rest_route('kount', 'event_response', [
-				'methods' => 'POST',
-				'callback' => array($this, 'kfpwoo_ens_updates'),
+			register_rest_route('kount', 'log', [
+				'method' => 'GET',
+				'callback' => array ($this, 'kfpwoo_get_kount_log'),
 				'permission_callback' => '__return_true'
 			]);
 		});
@@ -148,70 +150,12 @@ class KFPWOO_Admin
 		$ddc_service = $this->kfpwoo_load('KFPWOO_Device_Data_Collection');
 		$ddc_service->kfpwoo_device_data_collector_sdk();
 	}
-	/**
-	 * kfpwoo_update_order
-	 * Update order status and RIS meta field values from RIS response
-	 * @param  mixed $request
-	 * @return void
-	 */
-	public function kfpwoo_update_order(WP_REST_Request $request)
-	{
-		if ($this->kfpwoo_validate_authorization_header()) {
-			if (!empty($request)) {
-				if ($request['MODE'] != 'U') {
-					if (isset($request['ORDR'])) {
-						$order = wc_get_order($request['ORDR']);
-						if ($order == "" || $order == null) {
-							$this->event_logging->kfpwoo_debug_logs($this->site_constants['HEADER_AUTHORIZATION_LOGS'], '', $this->site_constants['INVALID_ORDER_ID_ERROR']);
-							http_response_code(404);
-							$response = [
-								$this->site_constants['RESPONSE_STATUS'] => false,
-								$this->site_constants['RESPONSE_MESSAGE'] => $this->site_constants['INVALID_ORDER_ID_ERROR'],
-							];
-							echo wp_json_encode($response);
-							exit;
-						} else {
-							KFPWOO_Response_API::kfpwoo_update_order($request);
-							return [];
-						}
-					} else {
-						$this->event_logging->kfpwoo_debug_logs($this->site_constants['HEADER_AUTHORIZATION_LOGS'], '', $this->site_constants['ORDER_ID_ERROR']);
-						http_response_code(400);
-						$response = [
-							$this->site_constants['RESPONSE_STATUS'] => false,
-							$this->site_constants['RESPONSE_MESSAGE'] => $this->site_constants['ORDER_ID_ERROR'],
-						];
-						echo wp_json_encode($response);
-						exit;
-					}
-				}
-			} else {
-				$this->event_logging->kfpwoo_error_logs($this->site_constants['HEADER_AUTHORIZATION_LOGS'], '', $this->site_constants['DATA_NOT_FOUND']);
-				http_response_code(400);
-				$response = [
-					$this->site_constants['RESPONSE_STATUS'] => false,
-					$this->site_constants['RESPONSE_MESSAGE'] => $this->site_constants['DATA_NOT_FOUND'],
-				];
-				echo wp_json_encode($response);
-				exit;
-			}
-		} else {
-			$this->event_logging->kfpwoo_error_logs($this->site_constants['HEADER_AUTHORIZATION_LOGS'], '', $this->site_constants['AUTHORIZATION_FAILED']);
-			http_response_code(401);
-			$response = [
-				$this->site_constants['RESPONSE_STATUS'] => false,
-				$this->site_constants['RESPONSE_MESSAGE'] => $this->site_constants['AUTHORIZATION_FAILED'],
-			];
-			echo wp_json_encode($response);
-			exit;
-		}
-	}
 
 	/**
 	 * kfpwoo_ens_updates
 	 * Update order status and add notes based on ENS response
 	 * @param  mixed $request
-	 * @return void
+	 * @return array
 	 */
 	public function kfpwoo_ens_updates(WP_REST_Request $request)
 	{
@@ -255,6 +199,43 @@ class KFPWOO_Admin
 
 		return [];
 	}
+
+	/**
+	 * kfpwoo_get_kount_log
+	 * retrieve the kount log
+	 * @param  mixed $request
+	 * @return string
+	 */
+	public function kfpwoo_get_kount_log(WP_REST_Request $request)
+	{
+		if (!$this->kfpwoo_validate_authorization_header()) {
+			$this->kfpwoo_handle_ens_update_error($this->site_constants['AUTHORIZATION_FAILED'], 401);
+		}
+
+		$response = new WP_REST_Response;
+		$logging = new KFPWOO_Event_logging();
+		$path = $logging->kfpwoo_get_log_filename() . '-' . $request->get_param("date");
+		$name = basename($path);
+
+		// get the file mime type 
+		$finfo = finfo_open(FILEINFO_MIME_TYPE);
+		$mime_type = finfo_file($finfo, $path);
+	  
+		// tell the browser what it's about to receive
+		header("Content-Disposition: attachment; filename=$name;");
+		header("Content-Type: $mime_type");
+		header("Content-Description: File Transfer");
+		header("Content-Transfer-Encoding: binary");
+		header('Content-Length: ' . filesize($path));
+		header("Cache-Control: no-cache private");
+	  
+		// stream the file without loading it into RAM completely
+		$fp = fopen($path, 'rb');
+		fpassthru($fp);
+	  
+		// kill WP
+		exit;
+	  }
 
 	/**
 	 * kfpwoo_update_meta_fields_for_user_matching_nao_trans
@@ -302,7 +283,7 @@ class KFPWOO_Admin
 	 * kfpwoo_handle_ens_update_error
 	 * Log error message and exit with response code
 	 * @param mixed $message
-     * @param mixed $response_code
+	 * @param mixed $response_code
 	 * @return void
 	 */
 	public function kfpwoo_handle_ens_update_error($message, $response_code)
@@ -320,14 +301,14 @@ class KFPWOO_Admin
 	/**
 	 * kfpwoo_validate_authorization_header
 	 * Validate RIS endpoints header
-	 * @return void
+	 * @return bool
 	 */
 	public function kfpwoo_validate_authorization_header()
 	{
 		$headers = array_change_key_case(apache_request_headers());
 		if (!isset($headers['authorization'])) {
 			return false;
-		} 
+		}
 
 		$wc_header = 'Bearer ' . base64_encode(KFPWOO_Merchant_Settings::$consumer_key . KFPWOO_Merchant_Settings::$consumer_secret);
 		if ($headers['authorization'] != $wc_header) {
@@ -501,7 +482,7 @@ class KFPWOO_Admin
 	 * kfpwoo_sanitize
 	 * Get admin configuration form values and save them into DB
 	 * @param  mixed  $input
-	 * @return object OR void
+	 * @return array | void
 	 */
 	public function kfpwoo_sanitize($input)
 	{
@@ -517,7 +498,7 @@ class KFPWOO_Admin
 			$sanitary_values['kount_merchant_id'] = sanitize_text_field($input['kount_merchant_id']);
 		}
 
-		$sanitary_values['store_uuid'] 	   = KFPWOO_Merchant_Settings::$store_uuid;
+		$sanitary_values['store_uuid'] = KFPWOO_Merchant_Settings::$store_uuid;
 
 		if (isset($input['regenerate_keys']) && $input['regenerate_keys'] == true) {
 
@@ -528,7 +509,7 @@ class KFPWOO_Admin
 			$sanitary_values['consumer_key'] = hash_hmac('sha256', 'ck_' . sha1(rand()), 'wc-api');
 			$sanitary_values['consumer_secret'] = 'cs_' . sha1(rand());
 		} else {
-			$sanitary_values['consumer_key']    = KFPWOO_Merchant_Settings::$consumer_key;
+			$sanitary_values['consumer_key'] = KFPWOO_Merchant_Settings::$consumer_key;
 			$sanitary_values['consumer_secret'] = KFPWOO_Merchant_Settings::$consumer_secret;
 		}
 
@@ -593,39 +574,39 @@ class KFPWOO_Admin
 		if (!$options_data || $test_changed) {
 			$api_method = 'POST';
 			$headers = array(
-				'Authorization'    => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
-				'Content-Type'     => 'application/json'
+				'Authorization' => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
+				'Content-Type' => 'application/json'
 			);
 		} else {
 			$api_method = 'PUT';
 			$headers = array(
-				'X-Kount-Hash'     => KFPWOO_Merchant_Settings::$x_kount_hash,
-				'Authorization'    => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
-				'Content-Type'     => 'application/json'
+				'X-Kount-Hash' => KFPWOO_Merchant_Settings::$x_kount_hash,
+				'Authorization' => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
+				'Content-Type' => 'application/json'
 			);
 		}
 
-		$api_url = ($input['test_mode_enable'] ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
+		$api_url = ($test_changed ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
 
 		/***configuration payload */
-		$payload = (object)[
-			$this->site_constants['WOO_STORE_ID']             => (isset($sanitary_values["store_uuid"]) ? sanitize_text_field($sanitary_values["store_uuid"]) : ''),
-			$this->site_constants['KOUNT_MERCHANT_ID'] 	      => (isset($sanitary_values["kount_merchant_id"]) ? sanitize_text_field($sanitary_values["kount_merchant_id"]) : ''),
-			$this->site_constants['KOUNT_PAYMENT_SITE_ID'] 	  => (isset($sanitary_values["payment_website"]) ? sanitize_text_field($sanitary_values["payment_website"]) : ''),
-			$this->site_constants['KOUNT_ACCOUNT_SITE_ID'] 	  => (isset($sanitary_values["payment_website"]) ? sanitize_text_field($sanitary_values["payment_website"]) : ''), // account_website is same as payment
+		$payload = (object) [
+			$this->site_constants['WOO_STORE_ID'] => (isset($sanitary_values["store_uuid"]) ? sanitize_text_field($sanitary_values["store_uuid"]) : ''),
+			$this->site_constants['KOUNT_MERCHANT_ID'] => (isset($sanitary_values["kount_merchant_id"]) ? sanitize_text_field($sanitary_values["kount_merchant_id"]) : ''),
+			$this->site_constants['KOUNT_PAYMENT_SITE_ID'] => (isset($sanitary_values["payment_website"]) ? sanitize_text_field($sanitary_values["payment_website"]) : ''),
+			$this->site_constants['KOUNT_ACCOUNT_SITE_ID'] => (isset($sanitary_values["payment_website"]) ? sanitize_text_field($sanitary_values["payment_website"]) : ''), // account_website is same as payment
 			$this->site_constants['WOO_AUTHENTICATION_TOKEN'] => (isset($sanitary_values["consumer_secret"]) ? sanitize_text_field($sanitary_values["consumer_key"] . $sanitary_values["consumer_secret"]) : ''),
-			$this->site_constants['WOO_API_BASE_URL']         => get_rest_url() . $this->site_config['WOO_API_ENDPOINTS']
+			$this->site_constants['WOO_API_BASE_URL'] => get_rest_url() . $this->site_config['WOO_API_ENDPOINTS']
 		];
 		/**Request parameter */
 		$args = array(
-			'body'        => wp_json_encode($payload),
-			'method'      => $api_method,
-			'timeout'     => '5',
+			'body' => wp_json_encode($payload),
+			'method' => $api_method,
+			'timeout' => '5',
 			'redirection' => '5',
 			'httpversion' => '1.0',
-			'blocking'    => true,
-			'headers'     => $headers,
-			'cookies'     => array(),
+			'blocking' => true,
+			'headers' => $headers,
+			'cookies' => array(),
 		);
 		/**Handle response */
 		try {
@@ -647,7 +628,7 @@ class KFPWOO_Admin
 				return $sanitary_values;
 			}
 
-			$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', "Saving config to Kount failed.  Latest changes were lost. " . $response, $httpcode);
+			$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', "Saving config to Kount failed.  Latest changes were lost. " . $response . ", http code:" . $httpcode);
 			$this->kfpwoo_install_response("Failure! Settings were not saved.  The last changes were lost.<br><br>HTTP Error: " . $httpcode . "<br><small>" . $response);
 			return $options_data;
 		} catch (Exception $e) {
@@ -903,7 +884,7 @@ class KFPWOO_Admin
 	 * Prepare an error response, and log that response message
 	 *
 	 * @param $message  The constant message
-	 * @return object void
+	 * @return void
 	 *
 	 * @since 1.0.7
 	 */

@@ -31,9 +31,7 @@
  */
 
 class KFPWOO_Response_API{
-    /**private static variables */
-    private static $current_session_id,
-    $event_logging,
+    private static $event_logging,
     $constants_text,
     $order_status,
     $kount_auto_status,
@@ -43,75 +41,63 @@ class KFPWOO_Response_API{
     /**
      * update_order
      * This function is responsible for updating order and meta fields based on RIS response
-     * @param  mixed $request
+     * @param  string[] $request
      * @return void
      */
     public static function kfpwoo_update_order($request){
 
         $order_id = $request['ORDR']; //order id
         //check order_id availability
-        if(isset($order_id)){
-            $AUTO = $request['AUTO']; //auto field
-            self::$order = wc_get_order($order_id);
-            //constants class object (responsible for static text)
-            $constants_obj               =  new KFPWOO_Constants_();
-            self::$constants_text       =  $constants_obj->kfpwoo_constants_text();
-            self::$order_status         =  $constants_obj->kfpwoo_order_status();
-            self::$kount_auto_status    =  $constants_obj->kfpwoo_auto_status();
-            self::$kount_ris_response_details   =   $constants_obj->kfpwoo_ris_response_details();
-            //logs class object (responsible for logs)
-            self::$event_logging        =  new KFPWOO_Event_logging();
-            //session id
-            self::$current_session_id   =  $request['SESS'];
-
-            if (!get_post_meta($order_id)){
-                self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","Failed to find order meta data - RIS Transaction [".$ris_transaction_id."] on order id: ".$order_id);
-            } else {
-                $ris_transaction_id = get_post_meta($order_id)['KOUNT_TRANSACTION_ID'][0];
-                if ($ris_transaction_id != null && $ris_transaction_id != "") {
-                    self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id);
-                    http_response_code(409);
-                    $response = [
-                        self::$constants_text['RESPONSE_STATUS'] => false,
-                        self::$constants_text['RESPONSE_MESSAGE'] => "RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id,
-                    ];
-                    echo wp_json_encode($response);
-                    exit;
-                }
-            }
-
-            //event logs
-            self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_RESPONSE_ORDER_ID'].":". $order_id);
-            self::$event_logging->kfpwoo_debug_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['KOUNT_RIS_RESPONSE'].":". $request->get_body());
-            //reason code
-            $reason_code_message = $request['REASON_CODE'] != '' ? ' with Reason Code: '.$request['REASON_CODE'] : '';
-            /**order status update for post auth */
-            if(KFPWOO_Merchant_Settings::$payment_method == 'post'){
-                if($AUTO == self::$kount_auto_status['REVIEW'] && self::$order->has_status(array('pending', 'processing'))){
-                    // if order status is pending or processing and kount auto status is Review then update order status to On-hold
-                    self::kfpwoo_update_order_status(self::$order_status['ON_HOLD'], self::kfpwoo_generate_order_note($request, $reason_code_message));
-                }
-                else if($AUTO == self::$kount_auto_status['ESCALATE'] && self::$order->has_status(array('pending', 'processing'))){
-                    // if order status is pending or processing and kount auto status is Escalate then update order status to On-hold
-                    self::kfpwoo_update_order_status(self::$order_status['ON_HOLD'], self::kfpwoo_generate_order_note($request, $reason_code_message));
-                }
-                else if($AUTO == self::$kount_auto_status['DECLINE'] && self::$order->has_status(array('pending', 'processing', 'on-hold'))){
-                    // if order status is pending or processing or on-hold and kount auto status is Decline then update order status to Cancelled
-                    self::kfpwoo_update_order_status(self::$order_status['CANCELLED'], self::kfpwoo_generate_order_note($request, $reason_code_message));
-                }
-                else if($AUTO == self::$kount_auto_status['ALLOW'] && self::$order->has_status(array('processing'))) {
-                    // if order status is processing and kount auto status is Allow then update order status to Processing
-                    self::kfpwoo_update_order_status(self::$order_status['PROCESSING'], self::kfpwoo_generate_order_note($request, $reason_code_message));
-                }
-            }
-
-            //update meta RIS meta field value
-            self::kfpwoo_add_kount_details_for_order($request);
-        }
-        else{
-            //logs if order id not found
+        if(!isset($order_id)){
             self::$event_logging->kfpwoo_error_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['ORDER_NOT_FOUND']);
+            return;
         }
+
+        $AUTO = $request['AUTO']; //auto field
+        self::$order = wc_get_order($order_id);
+        $constants_obj                    = new KFPWOO_Constants_();
+        self::$constants_text             = $constants_obj->kfpwoo_constants_text();
+        self::$order_status               = $constants_obj->kfpwoo_order_status();
+        self::$kount_auto_status          = $constants_obj->kfpwoo_auto_status();
+        self::$kount_ris_response_details = $constants_obj->kfpwoo_ris_response_details();
+        self::$event_logging        =  new KFPWOO_Event_logging();
+
+        if (!get_post_meta($order_id)){
+            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","Failed to find order meta data - RIS Transaction [".$request['TRAN']."] on order id: ".$order_id);
+        } else {
+            $ris_transaction_id = get_post_meta($order_id)['KOUNT_TRANSACTION_ID'][0] ?? null;
+            if ($ris_transaction_id != null && $ris_transaction_id != "") {
+                self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id .", so these results were discarded: ".json_encode($request));
+                return;
+            }
+        }
+
+        //event logs
+        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_RESPONSE_ORDER_ID'].": ". $order_id);
+        //reason code
+        $reason_code_message = $request['REASON_CODE'] != '' ? ' with Reason Code: '.$request['REASON_CODE'] : '';
+        /**order status update for post auth */
+        if(KFPWOO_Merchant_Settings::$payment_method == 'post'){
+            if($AUTO == self::$kount_auto_status['REVIEW'] && self::$order->has_status(array('pending', 'processing'))){
+                // if order status is pending or processing and kount auto status is Review then update order status to On-hold
+                self::kfpwoo_update_order_status(self::$order_status['ON_HOLD'], self::kfpwoo_generate_order_note($request, $reason_code_message));
+            }
+            else if($AUTO == self::$kount_auto_status['ESCALATE'] && self::$order->has_status(array('pending', 'processing'))){
+                // if order status is pending or processing and kount auto status is Escalate then update order status to On-hold
+                self::kfpwoo_update_order_status(self::$order_status['ON_HOLD'], self::kfpwoo_generate_order_note($request, $reason_code_message));
+            }
+            else if($AUTO == self::$kount_auto_status['DECLINE'] && self::$order->has_status(array('pending', 'processing', 'on-hold'))){
+                // if order status is pending or processing or on-hold and kount auto status is Decline then update order status to Cancelled
+                self::kfpwoo_update_order_status(self::$order_status['CANCELLED'], self::kfpwoo_generate_order_note($request, $reason_code_message));
+            }
+            else if($AUTO == self::$kount_auto_status['ALLOW'] && self::$order->has_status(array('processing'))) {
+                // if order status is processing and kount auto status is Allow then update order status to Processing
+                self::kfpwoo_update_order_status(self::$order_status['PROCESSING'], self::kfpwoo_generate_order_note($request, $reason_code_message));
+            }
+        }
+
+        //update meta RIS meta field value
+        self::kfpwoo_add_kount_details_for_order($request);
     }
 
     /**
@@ -119,7 +105,7 @@ class KFPWOO_Response_API{
      * This function is responsible for generation order notes based on kount auto status value
      * @param  mixed $request
      * @param  mixed $reason_code_message
-     * @return void
+     * @return string
      */
     public static function kfpwoo_generate_order_note($request, $reason_code_message){
         /**create decision according to auto field value */
@@ -160,8 +146,7 @@ class KFPWOO_Response_API{
      * @param  mixed $response
      * @return void
      */
-    public static function kfpwoo_add_kount_details_for_order($response){
-        $data   = $response; //RIS response
+    public static function kfpwoo_add_kount_details_for_order($data){
         $order_metadata = [
             self::$kount_ris_response_details['KOUNT_RIS_SCORE']            =>  $data['SCOR'],
             self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE']        =>  $data['OMNISCORE'],
@@ -170,18 +155,18 @@ class KFPWOO_Response_API{
             self::$kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED']  =>  $data['RULES_TRIGGERED'],
             self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']       =>  $data['TRAN'],
             self::$kount_ris_response_details['KOUNT_GEOX']                 =>  $data['GEOX'],
-            self::$kount_ris_response_details['KOUNT_DVCC']                 =>  $data['DVCC'],
             self::$kount_ris_response_details['KOUNT_KAPT']                 =>  $data['KAPT'],
             self::$kount_ris_response_details['KOUNT_CARDS']                =>  $data['CARDS'],
             self::$kount_ris_response_details['KOUNT_EMAIL']                =>  $data['EMAILS'],
-            self::$kount_ris_response_details['KOUNT_DEVICES']              =>  $data['DEVICES']
+            self::$kount_ris_response_details['KOUNT_DEVICES']              =>  $data['DEVICES'],
+            self::$kount_ris_response_details["KOUNT_SESSION_ID"]           =>  $data['SESS']
         ];
         //updating meta details
         foreach($order_metadata as $key =>$value){
             update_post_meta($data['ORDR'], $key, $value);
         }
         //logs
-        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_DETAILS_UPDATE']." : ".$data['ORDR']);
+        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_DETAILS_UPDATE'] . " : ".$data['ORDR'] ." : ".json_encode($order_metadata));
     }
 
 }

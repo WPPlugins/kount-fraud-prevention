@@ -36,7 +36,7 @@ require_once 'kfpwoo-trusted-device.php';
 class KFPWOO_Account_Creation {
     /**public variable */
     public $kount_config, $constants_text, $event_logging,
-    $call_api_obj, $current_session_id;
+    $call_api_obj, $current_session_id, $user_obj;
 
     /**
      * __construct
@@ -56,6 +56,7 @@ class KFPWOO_Account_Creation {
         $this->call_api_obj      =  new KFPWOO_Call_API();
         //session id
         $this->current_session_id=  sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']);
+        // properties
     }
 
     /**
@@ -106,9 +107,9 @@ class KFPWOO_Account_Creation {
      * kfpwoo_payload_account_creation
      * payload for customer assessment
      * @param  mixed $user_id
-     * @return void
+     * @return string
      */
-    public function kfpwoo_payload_account_creation($user_id){
+    public function kfpwoo_payload_account_creation($user_id) {
         //creating payload
         $name = explode(" ", $this->user_obj->user_nicename, 2);
         $payload = (object)[
@@ -143,9 +144,9 @@ class KFPWOO_Account_Creation {
      * kfpwoo_api_call
      * Send account creation request to kount
      * @param  mixed $payload
-     * @return void
+     * @return object
      */
-    public function kfpwoo_api_call($payload){
+    public function kfpwoo_api_call($payload) {
         /**customer assessment api url */
         $ris_api = $this->kount_config['RIS_URL'] . $this->kount_config['CUSTOMER_ASSESSMENT'];
         /**Request parameter */

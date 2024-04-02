@@ -33,11 +33,11 @@ Class KFPWOO_Constants_ {
     /**
      * kfpwoo_constants_text
      * Content text of plugin
-     * @return void
+     * @return string[]
      */
     public function kfpwoo_constants_text(){
         $constants=[
-            'PLUGIN_VERSION_VALUE'=>'1.0.19',
+            'PLUGIN_VERSION_VALUE'=>'1.0.20',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
@@ -52,11 +52,11 @@ Class KFPWOO_Constants_ {
             'KOUNT_TRANSACTION_ID'=>__('Transaction ID (TRAN)','kount-fraud-prevention'),
             'KOUNT_TRANSACTION_ID_PUT'=>'kountTransactionID',
             'KOUNT_GEOX'=>__('Persona Country (GEOX)','kount-fraud-prevention'),
-            'KOUNT_DVCC'=>__('Data Country (DVCC)','kount-fraud-prevention'),
             'KOUNT_KAPT'=>__('Data Collector Present (KAPT)','kount-fraud-prevention'),
             'KOUNT_CARDS'=>__('Cards associated with Persona (CARDS)','kount-fraud-prevention'),
             'KOUNT_EMAIL'=>__('Emails associated with Persona (EMAILS)','kount-fraud-prevention'),
             'KOUNT_DEVICES'=>__('Device associated with Persona (DEVICES)','kount-fraud-prevention'),
+            'KOUNT_SESSION_ID'=>__('Session ID (SESS)','kount-fraud-prevention'),
             'KOUNT_PAYMENT_SITE_ID'=>'kountPaymentSiteID',
             'KOUNT_ACCOUNT_SITE_ID'=>'kountAccountSiteID',
             'KOUNT_MERCHANT_ID'=>'kountMerchantID',
@@ -188,7 +188,6 @@ Class KFPWOO_Constants_ {
             'KOUNT_ORDER_STATUS_UPDATE'=>__('Order status updated','kount-fraud-prevention'),
             'ORDER_NOTE_ADDED'=>__('Order note added','kount-fraud-prevention'),
             'ORDER_NOTE_GENERATED'=> __('Generated order note','kount-fraud-prevention'),
-            'INVALID_ORDER_ID_ERROR'=>'Invalid order ID.',
             'TRANSACTION_ID_NOT_FOUND'=>'Kount transaction ID not found.',
             'INVALID_ENS_WORKFLOW_MODE'=>'Invalid ENS workflow mode.',
             'ENS_WORKFLOW_MODE_REQUIRED'=>'ENS workflow mode required.',
@@ -348,12 +347,11 @@ Class KFPWOO_Constants_ {
             'KOUNT_RIS_RULES_TRIGGERED' => 'kount_RIS_rules_triggered',
             'KOUNT_TRANSACTION_ID' => 'kount_transaction_id',
             'KOUNT_GEOX' => 'kount_GEOX',
-            'KOUNT_DVCC' => 'kount_DVCC',
             'KOUNT_KAPT' => 'kount_KAPT',
             'KOUNT_CARDS' => 'kount_CARDS',
             'KOUNT_EMAIL' => 'kount_EMAIL',
             'KOUNT_DEVICES' => 'kount_DEVICES',
-            'KOUNT_SESSION_ID' => 'kount_SESS'
+            'KOUNT_SESSION_ID' => 'kount_SESSION_ID'
         ];
         return $kount_response_details;
     }
@@ -370,5 +368,3 @@ Class KFPWOO_Constants_ {
         return $pre_auth_constants;
     }
 }
-
-?>

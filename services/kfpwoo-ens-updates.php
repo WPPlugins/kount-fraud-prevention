@@ -40,17 +40,16 @@ class KFPWOO_ENS_Updates{
      * @param  mixed $request
      * @return void
      */
-    public static function kfpwoo_update_order($request){
-        $ens_workflow_name = $request['name']; //workflow name
-        $transaction_id = $request['key']['transactionID'];  //transaction id
-        $order_id = $request['key']['orderNumber']; //order id
-        $order = wc_get_order($order_id); //order data
-        $site = $request['site']; //site
-        $old_value = $request['oldValue']; //old order status
-        $new_value = $request['newValue']['value'];  //new order status
-        $reason_code = $request['newValue']['reasonCode']; //reason code
-        $agent_code = $request['agent']; //agent code
-        $occurred_time = $request['occurred']; //occurred time
+    public static function kfpwoo_update_order(WP_REST_Request $request){
+        $ens_workflow_name  = $request['name']; 
+        $transaction_id     = $request['key']['transactionID'];  
+        $order_id           = $request['key']['orderNumber']; 
+        $order              = wc_get_order($order_id); 
+        $old_value          = $request['oldValue']; 
+        $new_value          = $request['newValue']['value'];  
+        $reason_code        = isset($request['newValue']['reasonCode']) ? $request['newValue']['reasonCode'] : "[not provided]"; 
+        $agent_code         = $request['agent']; 
+        $occurred_time      = $request['occurred']; 
         //constants class object (responsible for static text)
         $constants_obj = new KFPWOO_Constants_();
         self::$ris_meta_constant = $constants_obj->kfpwoo_ris_response_details();
@@ -59,11 +58,12 @@ class KFPWOO_ENS_Updates{
         self::$event_logging = new KFPWOO_Event_logging();
         //WORKFLOW_STATUS_EDIT
         if($ens_workflow_name === self::$kount_constants['EDIT_ENS_UPDATE']){
-            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '', "Stating ".self::$kount_constants['EDIT_ENS_UPDATE']."from".$old_value." to ".$new_value." for order ".$order_id);
+            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '', "Stating ".self::$kount_constants['EDIT_ENS_UPDATE']." from ".$old_value." to ".$new_value." for order ".$order_id);
             //if previous kount order status is Approve and Decline nothing will happen
             if($old_value == 'A' || $old_value == 'D'){
-                return true;
+                return;
             }
+            $order_metadata = [];
             //if new kount order status is approve and order status was processing then order note will add
             if($new_value == 'A' && $order->has_status(array('processing', 'on-hold'))){
                 $order->update_status('processing');
@@ -83,6 +83,7 @@ class KFPWOO_ENS_Updates{
                 ];
             }
             //update order meta
+            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',self::$kount_constants['ENS_ORDER_RESPONSE']." : ".wp_json_encode($order_metadata));
             if(isset($order_metadata)){
                 foreach($order_metadata as $key =>$value){
                     update_post_meta($order_id, $key, $value);
@@ -92,12 +93,11 @@ class KFPWOO_ENS_Updates{
             if(isset($order_note)){
                 $order->add_order_note($order_note);
             }
-            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',self::$kount_constants['ENS_ORDER_RESPONSE']." : ".$response);
         }
         //WORKFLOW_NOTES_ADD
         else if ($ens_workflow_name === self::$kount_constants['ADD_NOTES_ENS']){
             if($reason_code != ''){
-                $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['ADDED_NOTE'].' "'.$new_value.'"'.self::$kount_constants['WITH_REASON'].' '.$reason_code.' '.self::$kount_constants['TO_TRANSACTION'].$transaction_id;
+                $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['ADDED_NOTE'].' "'.$new_value.'"'.self::$kount_constants['WITH_REASON'].$reason_code.self::$kount_constants['TO_TRANSACTION'].$transaction_id;
             }
             else{
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['ADDED_NOTE'].' "'.$new_value.'"'.self::$kount_constants['TO_TRANSACTION'].$transaction_id;

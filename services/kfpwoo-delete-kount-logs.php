@@ -75,4 +75,3 @@ class KFPWOO_Delete_Kount_Logs {
 $obj_delete  =  new KFPWOO_Delete_Kount_Logs();
 //calling function
 $obj_delete->kfpwoo_load_logs();
-?>

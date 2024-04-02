@@ -131,7 +131,7 @@ class KFPWOO_Call_API {
      * kfpwoo_default_response
      * This function is responsible for return default response if there is no response or any error retrieved from api
      * @param  mixed $call_from
-     * @return void
+     * @return string
      */
     public function kfpwoo_default_response($call_from){
         //checking variable availability
@@ -158,8 +158,6 @@ class KFPWOO_Call_API {
             /**response return */
             return wp_json_encode($kfpwoo_default_response);
         }
+        return "";
     }
-
 }
-
-?>

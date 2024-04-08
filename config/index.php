@@ -49,6 +49,7 @@ class KFPWOO_Config_
             'LOGIN_URL'           => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),
             'RIS_URL'             => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),
             'DDC_URL'             => $this::which_url(KFPWOO_DDC_URL, KFPWOO_SECONDARY_DDC_URL),
+            'AWC_URL'             => $this::which_url(KFPWOO_AWC_URL, KFPWOO_SECONDARY_AWC_URL),
             'CUSTOMER_ASSESSMENT' => '/woo/customerAssessment',
         ];
         return $config_data;

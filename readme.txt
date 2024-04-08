@@ -3,8 +3,8 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.4.3
-Stable tag: 1.0.20
+Tested up to: 6.5.0
+Stable tag: 1.1.0
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -64,9 +64,12 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   1.0.21
+    * Support for WooCommerce High-Performance Order Storage (HPOS) has been added.
+    * The Kount Transaction ID displayed with a WooCommerce Order is now a hyperlink. This link launches Kount transaction details in the Agent Web Console (AWC)
 -   1.0.20
-    * Feature enhancement: Pre-Auth requests are processed synchronously.  The reply now includes the full set of assessment fields, which are 
-	  now stored in the order data.
+    * Feature enhancement: Pre-Auth requests are processed synchronously.  The reply includes the full set of assessment fields, which are 
+	  stored in the order data.
 -   1.0.19
     * Resolved issue: Handle error cases where Woo Commerce framework passes error objects and nil values to the Kount Plugin.
 -   1.0.18    

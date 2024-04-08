@@ -38,5 +38,7 @@ if (!function_exists('k_getenv_docker')) {
 // production environment variables - IMPORTANT: no whitespace at end of tag
 define('KFPWOO_REQUEST_ROUTER_URL',           k_getenv_docker('KOUNT_REQUEST_ROUTER',           'https://api.kount.com'));
 define('KFPWOO_DDC_URL',                      k_getenv_docker('KOUNT_DDC_URL',                  'https://ssl.kaptcha.com/collect/sdk'));
+define('KFPWOO_AWC_URL',                      k_getenv_docker('KOUNT_AWC_URL',                  'https://portal.kount.net'));
 define('KFPWOO_SECONDARY_REQUEST_ROUTER_URL', k_getenv_docker('KOUNT_SECONDARY_REQUEST_ROUTER', 'https://api-sandbox.kount.com'));
 define('KFPWOO_SECONDARY_DDC_URL',            k_getenv_docker('KOUNT_SECONDARY_DDC_URL',        'https://tst.kaptcha.com/collect/sdk'));
+define('KFPWOO_SECONDARY_AWC_URL',            k_getenv_docker('KOUNT_SECONDARY_AWC_URL',        'https://portal.test.kount.net'));

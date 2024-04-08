@@ -73,8 +73,10 @@ class KFPWOO_Post_Auth
      */
     public function kfpwoo_post_auth_payment_success($order_id)
     {
-        if (!get_post_meta($order_id, 'kount_ris_is_assessment_sent', true)) {
-            update_post_meta($order_id, 'kount_ris_is_assessment_sent', true);
+        $order = wc_get_order($order_id); 
+        if (!$order->get_meta('kount_ris_is_assessment_sent', true)) {
+            $order->update_meta_data('kount_ris_is_assessment_sent', true);
+            $order->save();
             $this->payment_status = $this->constants_text['PAYMENT_SUCCESS_STATUS'];
             $this->kfpwoo_set_order($order_id);
             $this->kfpwoo_http_request();
@@ -186,7 +188,7 @@ class KFPWOO_Post_Auth
     {
         $order_properties = [];
         $exclude_details = ['_customer_user', '_payment_method', '_payment_method_title', '_customer_ip_address', '_customer_user_agent', '_billing_first_name', '_billing_last_name', '_billing_address_1', '_billing_address_2', '_billing_city', '_billing_state', '_billing_postcode', '_billing_country', '_billing_email', '_billing_phone', '_shipping_first_name', '_shipping_last_name', '_shipping_address_1', '_shipping_address_2', '_shipping_city', '_shipping_state', '_shipping_postcode', '_shipping_country', '_order_currency', '_order_total'];
-        $order_meta = get_post_meta($this->order->get_id(), '', false);
+        $order_meta = $this->order->get_meta('', false);
         foreach ($order_meta as $meta_key => $meta_value) {
             if (!in_array($meta_key, $exclude_details)) {
                 $item = (object)[

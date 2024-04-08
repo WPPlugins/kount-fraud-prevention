@@ -62,14 +62,11 @@ class KFPWOO_Response_API{
         self::$kount_ris_response_details = $constants_obj->kfpwoo_ris_response_details();
         self::$event_logging        =  new KFPWOO_Event_logging();
 
-        if (!get_post_meta($order_id)){
-            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","Failed to find order meta data - RIS Transaction [".$request['TRAN']."] on order id: ".$order_id);
-        } else {
-            $ris_transaction_id = get_post_meta($order_id)['KOUNT_TRANSACTION_ID'][0] ?? null;
-            if ($ris_transaction_id != null && $ris_transaction_id != "") {
-                self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id .", so these results were discarded: ".json_encode($request));
-                return;
-            }
+        $order = wc_get_order($order_id); 
+        if ($order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID'])) {
+            $ris_transaction_id = $order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']);
+            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id .", so these results were discarded: ".json_encode($request));
+            return;
         }
 
         //event logs
@@ -161,10 +158,12 @@ class KFPWOO_Response_API{
             self::$kount_ris_response_details['KOUNT_DEVICES']              =>  $data['DEVICES'],
             self::$kount_ris_response_details["KOUNT_SESSION_ID"]           =>  $data['SESS']
         ];
+        $order = wc_get_order($data['ORDR']); 
         //updating meta details
         foreach($order_metadata as $key =>$value){
-            update_post_meta($data['ORDR'], $key, $value);
+            $order->update_meta_data($key, $value);
         }
+        $order->save();
         //logs
         self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_DETAILS_UPDATE'] . " : ".$data['ORDR'] ." : ".json_encode($order_metadata));
     }

@@ -86,8 +86,9 @@ class KFPWOO_ENS_Updates{
             self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',self::$kount_constants['ENS_ORDER_RESPONSE']." : ".wp_json_encode($order_metadata));
             if(isset($order_metadata)){
                 foreach($order_metadata as $key =>$value){
-                    update_post_meta($order_id, $key, $value);
+                    $order->update_meta_data($key, $value);
                 }
+                $order->save();
             }
             //add order notes
             if(isset($order_note)){

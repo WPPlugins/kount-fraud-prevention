@@ -72,8 +72,10 @@ class KFPWOO_Pre_Auth
      */
     public function kfpwoo_get_checkout_page_form_data($order_id)
     {
-        if (!get_post_meta($order_id, 'kount_ris_is_assessment_sent', true)) {
-            update_post_meta($order_id, 'kount_ris_is_assessment_sent', true);
+        $order = wc_get_order($order_id); 
+        if (!$order->get_meta('kount_ris_is_assessment_sent', true)) {
+            $order->update_meta_data('kount_ris_is_assessment_sent', true);
+            $order->save();
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "Assessing order " . strval($order_id));
             $this->kfpwoo_set_order($order_id);
             $this->kfpwoo_create_json_payload();
@@ -190,7 +192,7 @@ class KFPWOO_Pre_Auth
     {
         $order_properties = [];
         $exclude_details = ['_customer_user', '_payment_method', '_payment_method_title', '_customer_ip_address', '_customer_user_agent', '_billing_first_name', '_billing_last_name', '_billing_address_1', '_billing_address_2', '_billing_city', '_billing_state', '_billing_postcode', '_billing_country', '_billing_email', '_billing_phone', '_shipping_first_name', '_shipping_last_name', '_shipping_address_1', '_shipping_address_2', '_shipping_city', '_shipping_state', '_shipping_postcode', '_shipping_country', '_order_currency', '_order_total'];
-        $order_meta = get_post_meta($this->order->get_id(), '', false);
+        $order_meta = $this->order->get_meta('', false);
         foreach ($order_meta as $meta_key => $meta_value) {
             if (!in_array($meta_key, $exclude_details)) {
                 $item = (object)[
@@ -364,14 +366,14 @@ class KFPWOO_Pre_Auth
     {
         $this->kfpwoo_set_order($order_id);
 
-        $transaction_id = get_post_meta($order_id, $this->ris_response_details['KOUNT_TRANSACTION_ID'], true);
+        $transaction_id = $this->order->get_meta($this->ris_response_details['KOUNT_TRANSACTION_ID'], true);
         if ($transaction_id == "") {
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "no transaction id found for order " . strval($order_id));
             return; // because we don't have the info we need on the order to be able to send a MODE=U
         }
 
         $order_status = $this->order->get_status();
-        $ris_response = get_post_meta($order_id, 'kount_RIS_response', true);
+        $ris_response = $this->order->get_meta('kount_RIS_response', true);
 
         // We have nothing to update on a Declined order which should have already been cancelled based on the synchronous response
         if ($ris_response == 'D') {
@@ -412,7 +414,7 @@ class KFPWOO_Pre_Auth
     private function kfpwoo_payload_after_payment($transaction_id)
     {
         $order_id = strval($this->order->get_id());
-        $session_id = get_post_meta($order_id, $this->ris_response_details['KOUNT_SESSION_ID'], true);
+        $session_id = $this->order->get_meta($this->ris_response_details['KOUNT_SESSION_ID'], true);
         if ($session_id == "") {
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "no session id found for order " . $order_id);
             $session_id = $this->current_session_id;

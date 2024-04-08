@@ -182,7 +182,7 @@ class KFPWOO_Admin
 				$this->kfpwoo_handle_ens_update_error($this->site_constants['TRANSACTION_ID_NOT_FOUND'] . " : Missing transaction ID for order " . $order_id, 400);
 			}
 
-			$kount_trans_id = get_post_meta($order_id, 'kount_transaction_id', true);
+			$kount_trans_id = $order->get_meta('kount_transaction_id', true);
 			$request_kount_trans_id = $request['key']['transactionID'];
 			if ($kount_trans_id != $request_kount_trans_id) {
 				$this->kfpwoo_handle_ens_update_error($this->site_constants['INVALID_KOUNT_TRANSACTION_ID'] . " : " . $request_kount_trans_id . " does not match RIS transaction: " . $kount_trans_id . " for order: " . $order_id, 409);
@@ -343,7 +343,13 @@ class KFPWOO_Admin
 	{
 		echo '<div style="padding-top:20px; clear:both;"><h3>' . esc_attr($this->site_constants['KOUNT_RESPONSE']) . '</h3><p>';
 		foreach ($this->kount_ris_response_details as $key => $value) {
-			echo '<strong>' . esc_attr($this->site_constants[$key]) . ' : </strong> ' . esc_attr(get_post_meta($order->get_id(), $value, true)) . '<br />';
+			if ($key == 'KOUNT_TRANSACTION_ID') {
+				$tran = $order->get_meta($value, true);
+				$awc = $this->site_config['AWC_URL'] . '/workflow/detail.html?id=' . $tran;
+				echo '<strong>' . esc_attr($this->site_constants[$key]) . ' : </strong> <a href="' . $awc . '" target="_blank">'.$tran.'</a> <br />';
+			}
+			else
+				echo '<strong>' . esc_attr($this->site_constants[$key]) . ' : </strong> ' . esc_attr($order->get_meta($value, true)) . '<br />';
 		}
 		echo '</p></div>';
 	}

@@ -81,8 +81,12 @@ $event_logging->kfpwoo_debug_logs('UNINSTALL_LOGS', '', "API URL : " . $api_url)
 
 try {
 	$response = wp_remote_request($api_url, $args);
-	$httpcode = wp_remote_retrieve_response_code($response);
-	$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS', '', __('Admin settings delete', 'kount-fraud-prevention') . ", Httpcode : " . $httpcode);
+	if (is_wp_error($response)) {
+		$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS', '', __($e->getMessage(), 'kount-fraud-prevention') . "WP_Error: " . $response->get_error_message());
+	} else {
+		$httpcode = wp_remote_retrieve_response_code($response);
+		$event_logging->kfpwoo_info_logs('UNINSTALL_LOGS', '', __('Admin settings delete', 'kount-fraud-prevention') . ", Httpcode : " . $httpcode);
+	}
 } catch (Exception $e) {
 	$event_logging->kfpwoo_error_logs('UNINSTALL_LOGS', '', __($e->getMessage(), 'kount-fraud-prevention'));
 }

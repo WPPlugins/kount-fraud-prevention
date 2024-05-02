@@ -175,7 +175,7 @@ class KFPWOO_Admin
 		if (isset($request['key']) && isset($request['key']['orderNumber'])) {
 			$order_id = $request['key']['orderNumber'];
 			$order = wc_get_order($order_id);
-			if ($order == "" || $order == null) {
+			if (!$order) {
 				$this->kfpwoo_handle_ens_update_error($this->site_constants['INVALID_ORDER_ID_ERROR'] . " : Failed to get order " . $order_id, 404);
 			}
 			if (!isset($request['key']['transactionID'])) {
@@ -619,21 +619,25 @@ class KFPWOO_Admin
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_API_URL'] . " : " . $api_url);
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_METHOD'] . " : " . $api_method);
 			$response = wp_remote_request($api_url, $args);
-			$httpcode = wp_remote_retrieve_response_code($response);
-			$response = wp_remote_retrieve_body($response);
-			if ($httpcode == 200) {
-				if ($api_method == "POST") {
-					$response = json_decode($response);
-					$x_kount_header = $response->kountHeaderHash;
-					$sanitary_values['x_kount_hash'] = $x_kount_header;
-					$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['SETTINGS_SAVED_SUCCESSFULLY'] . ", Httpcode : " . $httpcode);
-				} else {
-					$sanitary_values['x_kount_hash'] = KFPWOO_Merchant_Settings::$x_kount_hash;
-					$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['SETTING_UPDATED_SUCCESSFULLY'] . ", Httpcode : " . $httpcode);
+			if (is_wp_error($response)) {
+				$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', 'Failure with WP_Error: ' . $response->get_error_message());
+			} else {
+				$httpcode = wp_remote_retrieve_response_code($response);
+				$response = wp_remote_retrieve_body($response);
+				if ($httpcode == 200) {
+					if ($api_method == "POST") {
+						$response = json_decode($response);
+						$x_kount_header = $response->kountHeaderHash;
+						$sanitary_values['x_kount_hash'] = $x_kount_header;
+						$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['SETTINGS_SAVED_SUCCESSFULLY'] . ", Httpcode : " . $httpcode);
+					} else {
+						$sanitary_values['x_kount_hash'] = KFPWOO_Merchant_Settings::$x_kount_hash;
+						$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['SETTING_UPDATED_SUCCESSFULLY'] . ", Httpcode : " . $httpcode);
+					}
+					return $sanitary_values;
 				}
-				return $sanitary_values;
 			}
-
+			
 			$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', "Saving config to Kount failed.  Latest changes were lost. " . $response . ", http code:" . $httpcode);
 			$this->kfpwoo_install_response("Failure! Settings were not saved.  The last changes were lost.<br><br>HTTP Error: " . $httpcode . "<br><small>" . $response);
 			return $options_data;

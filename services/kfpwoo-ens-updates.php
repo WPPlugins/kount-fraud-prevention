@@ -44,7 +44,6 @@ class KFPWOO_ENS_Updates{
         $ens_workflow_name  = $request['name']; 
         $transaction_id     = $request['key']['transactionID'];  
         $order_id           = $request['key']['orderNumber']; 
-        $order              = wc_get_order($order_id); 
         $old_value          = $request['oldValue']; 
         $new_value          = $request['newValue']['value'];  
         $reason_code        = isset($request['newValue']['reasonCode']) ? $request['newValue']['reasonCode'] : "[not provided]"; 
@@ -56,6 +55,12 @@ class KFPWOO_ENS_Updates{
         self::$kount_constants = $constants_obj->kfpwoo_constants_text();
         //logs class object (responsible for logs)
         self::$event_logging = new KFPWOO_Event_logging();
+        // order
+        $order = wc_get_order($order_id); 
+        if (!$order) {
+            self::$event_logging->kfpwoo_warning_logs(self::$kount_constants['ENS_LOGS'], '', "wc_get_order returned false for order_id " . $order_id);
+            return;
+        }
         //WORKFLOW_STATUS_EDIT
         if($ens_workflow_name === self::$kount_constants['EDIT_ENS_UPDATE']){
             self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '', "Stating ".self::$kount_constants['EDIT_ENS_UPDATE']." from ".$old_value." to ".$new_value." for order ".$order_id);

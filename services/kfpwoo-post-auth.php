@@ -73,12 +73,11 @@ class KFPWOO_Post_Auth
      */
     public function kfpwoo_post_auth_payment_success($order_id)
     {
-        $order = wc_get_order($order_id); 
-        if (!$order->get_meta('kount_ris_is_assessment_sent', true)) {
-            $order->update_meta_data('kount_ris_is_assessment_sent', true);
-            $order->save();
+        if (!$this->kfpwoo_set_order($order_id)) return;
+        if (!$this->order->get_meta('kount_ris_is_assessment_sent', true)) {
+            $this->order->update_meta_data('kount_ris_is_assessment_sent', true);
+            $this->order->save();
             $this->payment_status = $this->constants_text['PAYMENT_SUCCESS_STATUS'];
-            $this->kfpwoo_set_order($order_id);
             $this->kfpwoo_http_request();
             $this->event_logging->kfpwoo_info_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PAYMENT_STATUS'] . " : " . $this->constants_text['PAYMENT_SUCCESS_STATUS']);
         }
@@ -88,11 +87,16 @@ class KFPWOO_Post_Auth
      * kfpwoo_set_order
      * Set order object
      * @param  mixed $order_id
-     * @return void
+     * @return bool
      */
     function kfpwoo_set_order($order_id)
     {
         $this->order = wc_get_order($order_id);
+        if (!$this->order) {
+            $this->event_logging->kfpwoo_warning_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, "wc_get_order returned false.  Skipping order_id: " . strval($order_id) . "  json:" . json_encode($this->order));
+            return false;
+        }
+        return true;
     }
 
     /**

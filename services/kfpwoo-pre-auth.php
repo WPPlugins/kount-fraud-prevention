@@ -72,27 +72,34 @@ class KFPWOO_Pre_Auth
      */
     public function kfpwoo_get_checkout_page_form_data($order_id)
     {
-        $order = wc_get_order($order_id); 
-        if (!$order->get_meta('kount_ris_is_assessment_sent', true)) {
-            $order->update_meta_data('kount_ris_is_assessment_sent', true);
-            $order->save();
+        if (!$this->kfpwoo_set_order($order_id)) return;
+        if (!$this->order->get_meta('kount_ris_is_assessment_sent', true)) {
+            $this->order->update_meta_data('kount_ris_is_assessment_sent', true);
+            $this->order->save();
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "Assessing order " . strval($order_id));
-            $this->kfpwoo_set_order($order_id);
             $this->kfpwoo_create_json_payload();
         } else {
+            $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "Processing update on order " . strval($order_id));
             $this->kfpwoo_check_order_status_change($order_id);
         }
     }   
 
     /**
      * kfpwoo_set_order
-     * Get all order details and set in $order variable
+     * Set order object
      * @param  mixed $order_id
-     * @return void
+     * @return bool
      */
-    private function kfpwoo_set_order($order_id)
+    function kfpwoo_set_order($order_id)
     {
-        $this->order = wc_get_order($order_id);
+        if ($this->order == null) { 
+            $this->order = wc_get_order($order_id);
+            if (!$this->order) {
+                $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "wc_get_order returned false.  Skipping order_id: " . strval($order_id) . "  json:" . json_encode($this->order));
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -364,10 +371,9 @@ class KFPWOO_Pre_Auth
      */
     public function kfpwoo_check_order_status_change($order_id)
     {
-        $this->kfpwoo_set_order($order_id);
-
+        if (!$this->kfpwoo_set_order($order_id)) return;
         $transaction_id = $this->order->get_meta($this->ris_response_details['KOUNT_TRANSACTION_ID'], true);
-        if ($transaction_id == "") {
+        if (!$transaction_id) {
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "no transaction id found for order " . strval($order_id));
             return; // because we don't have the info we need on the order to be able to send a MODE=U
         }
@@ -415,7 +421,7 @@ class KFPWOO_Pre_Auth
     {
         $order_id = strval($this->order->get_id());
         $session_id = $this->order->get_meta($this->ris_response_details['KOUNT_SESSION_ID'], true);
-        if ($session_id == "") {
+        if (!$session_id) {
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "no session id found for order " . $order_id);
             $session_id = $this->current_session_id;
         }

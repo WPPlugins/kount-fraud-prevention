@@ -45,6 +45,12 @@ class KFPWOO_Response_API{
      * @return void
      */
     public static function kfpwoo_update_order($request){
+        $constants_obj                    = new KFPWOO_Constants_();
+        self::$constants_text             = $constants_obj->kfpwoo_constants_text();
+        self::$order_status               = $constants_obj->kfpwoo_order_status();
+        self::$kount_auto_status          = $constants_obj->kfpwoo_auto_status();
+        self::$kount_ris_response_details = $constants_obj->kfpwoo_ris_response_details();
+        self::$event_logging              =  new KFPWOO_Event_logging();
 
         $order_id = $request['ORDR']; //order id
         //check order_id availability
@@ -52,28 +58,24 @@ class KFPWOO_Response_API{
             self::$event_logging->kfpwoo_error_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['ORDER_NOT_FOUND']);
             return;
         }
-
-        $AUTO = $request['AUTO']; //auto field
-        self::$order = wc_get_order($order_id);
-        $constants_obj                    = new KFPWOO_Constants_();
-        self::$constants_text             = $constants_obj->kfpwoo_constants_text();
-        self::$order_status               = $constants_obj->kfpwoo_order_status();
-        self::$kount_auto_status          = $constants_obj->kfpwoo_auto_status();
-        self::$kount_ris_response_details = $constants_obj->kfpwoo_ris_response_details();
-        self::$event_logging        =  new KFPWOO_Event_logging();
-
-        $order = wc_get_order($order_id); 
-        if ($order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID'])) {
-            $ris_transaction_id = $order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']);
+        self::$order = wc_get_order($order_id); 
+        if (!self::$order) {
+            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"", "wc_get_order returned false for order_id " . $order_id);
+            return;
+        }
+        if (self::$order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID'])) {
+            $ris_transaction_id = self::$order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']);
             self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","RIS Transaction [".$ris_transaction_id."] already exists for order id: ".$order_id .", so these results were discarded: ".json_encode($request));
             return;
         }
 
         //event logs
         self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_RESPONSE_ORDER_ID'].": ". $order_id);
+
         //reason code
         $reason_code_message = $request['REASON_CODE'] != '' ? ' with Reason Code: '.$request['REASON_CODE'] : '';
         /**order status update for post auth */
+        $AUTO = $request['AUTO']; //auto field
         if(KFPWOO_Merchant_Settings::$payment_method == 'post'){
             if($AUTO == self::$kount_auto_status['REVIEW'] && self::$order->has_status(array('pending', 'processing'))){
                 // if order status is pending or processing and kount auto status is Review then update order status to On-hold
@@ -143,7 +145,7 @@ class KFPWOO_Response_API{
      * @param  mixed $response
      * @return void
      */
-    public static function kfpwoo_add_kount_details_for_order($data){
+    private static function kfpwoo_add_kount_details_for_order($data){
         $order_metadata = [
             self::$kount_ris_response_details['KOUNT_RIS_SCORE']            =>  $data['SCOR'],
             self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE']        =>  $data['OMNISCORE'],
@@ -158,14 +160,12 @@ class KFPWOO_Response_API{
             self::$kount_ris_response_details['KOUNT_DEVICES']              =>  $data['DEVICES'],
             self::$kount_ris_response_details["KOUNT_SESSION_ID"]           =>  $data['SESS']
         ];
-        $order = wc_get_order($data['ORDR']); 
         //updating meta details
         foreach($order_metadata as $key =>$value){
-            $order->update_meta_data($key, $value);
+            self::$order->update_meta_data($key, $value);
         }
-        $order->save();
+        self::$order->save();
         //logs
         self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_DETAILS_UPDATE'] . " : ".$data['ORDR'] ." : ".json_encode($order_metadata));
     }
-
 }

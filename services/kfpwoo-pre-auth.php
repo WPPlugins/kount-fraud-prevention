@@ -306,9 +306,9 @@ class KFPWOO_Pre_Auth
         $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' response for order id:'.$this->order->get_id()." body:". json_encode($response) );
         $uo = [
             'ORDR'             => $this->order->get_id(),
-            'SESS'             => $this->current_session_id,
             'AUTO'             => $response->decision,
             'TRAN'             => $response->transactionID,           
+            'SESS'             => $response->SESS,
             'SCOR'             => $response->SCOR,      
             'OMNISCORE'        => $response->OMNISCORE,     
             'REASON_CODE'      => $response->REASON_CODE,       
@@ -321,6 +321,7 @@ class KFPWOO_Pre_Auth
         ];
         KFPWOO_Response_API::kfpwoo_update_order($uo);
         $this->kfpwoo_check_auto_status($response);
+        $this->updateStatus();
     }
 
     /**
@@ -377,16 +378,24 @@ class KFPWOO_Pre_Auth
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "no transaction id found for order " . strval($order_id));
             return; // because we don't have the info we need on the order to be able to send a MODE=U
         }
+        $this->updateStatus();
+        $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($transaction_id), 'PUT');
+    }
 
-        $order_status = $this->order->get_status();
+    /**
+     * change order status
+     */
+    private function updateStatus()
+    {
         $ris_response = $this->order->get_meta('kount_RIS_response', true);
 
-        // We have nothing to update on a Declined order which should have already been cancelled based on the synchronous response
         if ($ris_response == 'D') {
+            // already handled
             return;
         }
 
         // Get AUTH based on order status
+        $order_status = $this->order->get_status();
         switch ($order_status) {
         case 'cancelled':
         case 'failed':
@@ -407,8 +416,6 @@ class KFPWOO_Pre_Auth
             }
             break;
         }
-
-        $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($transaction_id), 'PUT');
     }
 
     /**

@@ -3,8 +3,8 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.5.2
-Stable tag: 1.1.2
+Tested up to: 6.5.4
+Stable tag: 1.1.3
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -64,23 +64,25 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
-=   1.1.2
+-   1.1.3
+	* Resolved issue: Fixed saving the Kount plugin configuration after enabling Test Mode.
+-   1.1.2
 	* Resolved issue: Upon an environment error where the cartID is missing, submit a fraud assessment.  Then, store and reuse the Kount Command SESS value. 
--   1.1.1
-    * Resolved issue: Handle Woo Commerce order API failures
+-	1.1.1
+	* Resolved issue: Handle Woo Commerce order API failures
 	* Retry http requests of Kount services in the case communication fails.
 -   1.1.0
-    * Support for WooCommerce High-Performance Order Storage (HPOS) has been added.
-    * The Kount Transaction ID displayed with a WooCommerce Order is now a hyperlink. This link launches Kount transaction details in the Agent Web Console (AWC)
--   1.0.20
-    * Feature enhancement: Pre-Auth requests are processed synchronously.  The reply includes the full set of assessment fields, which are 
+	* Support for WooCommerce High-Performance Order Storage (HPOS) has been added.
+	* The Kount Transaction ID displayed with a WooCommerce Order is now a hyperlink. This link launches Kount transaction details in the Agent Web Console (AWC)
+-	1.0.20
+	* Feature enhancement: Pre-Auth requests are processed synchronously.  The reply includes the full set of assessment fields, which are 
 	  stored in the order data.
--   1.0.19
-    * Resolved issue: Handle error cases where Woo Commerce framework passes error objects and nil values to the Kount Plugin.
+-	1.0.19
+	* Resolved issue: Handle error cases where Woo Commerce framework passes error objects and nil values to the Kount Plugin.
 -   1.0.18    
-    * Resolved issue: Validate the $order parameter passed from WooCommerce filter "woocommerce_thankyou_order_received_text" is not null.
--   1.0.17
-    * Feature enhancement: Increased the HTTP client timeout from 5 to 35 seconds when making web requests to Kount.
+	* Resolved issue: Validate the $order parameter passed from WooCommerce filter "woocommerce_thankyou_order_received_text" is not null.
+-	1.0.17
+	* Feature enhancement: Increased the HTTP client timeout from 5 to 35 seconds when making web requests to Kount.
 -	1.0.16
 	* Resolved issue: Prior to this update, if you didn't select Save Changes during configuration of Kount and then removed the plugin, 
 	* some app related data could have remained in WordPress. Now when you uninstall Kount, the app is successfully removed, including 

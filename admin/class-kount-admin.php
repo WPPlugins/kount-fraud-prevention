@@ -592,7 +592,7 @@ class KFPWOO_Admin
 			);
 		}
 
-		$api_url = ($test_changed ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
+ 		$api_url = (isset($input['test_mode_enable']) ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
 
 		/***configuration payload */
 		$payload = (object) [

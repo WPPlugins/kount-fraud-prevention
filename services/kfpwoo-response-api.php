@@ -131,7 +131,7 @@ class KFPWOO_Response_API{
      */
     public static function kfpwoo_update_order_status($status, $order_note) {
         //update order status
-        self::$order->update_status($status);
+        self::$order->update_status($status, '[Kount]');
         //add order notes
         self::$order->add_order_note($order_note);
         //logs

@@ -69,9 +69,10 @@ class KFPWOO_ENS_Updates{
                 return;
             }
             $order_metadata = [];
+            $newStatus = 'on-hold';
             //if new kount order status is approve and order status was processing then order note will add
             if($new_value == 'A' && $order->has_status(array('processing', 'on-hold'))){
-                $order->update_status('processing');
+                $newStatus = 'processing';
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['APPROVED_TRANSACTION_ID'].$transaction_id;
                 $order_metadata = [
                     self::$ris_meta_constant['KOUNT_RIS_RESPONSE'] => $new_value,
@@ -80,7 +81,7 @@ class KFPWOO_ENS_Updates{
             }
             //if new kount order status is Decline and order status was processing or pending or on-hold then order status will update to cancelled
             else if ($new_value == 'D' && $order->has_status(array('pending', 'processing', 'on-hold'))){
-                $order->update_status('cancelled');
+                $newStatus = 'cancelled';
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['DECLINE_TRANSACTION_ID'].$transaction_id;
                 $order_metadata = [
                     self::$ris_meta_constant['KOUNT_RIS_RESPONSE'] => $new_value,
@@ -99,6 +100,7 @@ class KFPWOO_ENS_Updates{
             if(isset($order_note)){
                 $order->add_order_note($order_note);
             }
+            $order->update_status($newStatus, '[Kount]');
         }
         //WORKFLOW_NOTES_ADD
         else if ($ens_workflow_name === self::$kount_constants['ADD_NOTES_ENS']){

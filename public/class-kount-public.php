@@ -138,14 +138,28 @@ class KFPWOO_Public {
 	}
 
 	/**
-	 * kfpwoo_call_ris_mode_update
+	 * kfpwoo_process_payment_completed
 	 * Calling RIS API in Mode U to update the transaction status from gateway
 	 * @param  mixed $order_id
+	 * @param  mixed $order
 	 * @return void
 	 */
-	public function kfpwoo_call_ris_mode_update($order_id){
+	public function kfpwoo_process_payment_completed($order_id, $order){
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
-		$pre_auth->kfpwoo_check_order_status_change($order_id);
+		$pre_auth->kfpwoo_call_ris_mode_update($order_id, $order);
+	}
+
+	/**
+	 * kfpwoo_order_status_changed
+	 * Move order status to On Hold in Auto=R
+	 * @param  mixed $order_id
+	 * @param  mixed $status_from
+	 * @param  mixed $status_new
+	 * @return void
+	 */
+	public function kfpwoo_order_status_changed($order_id, $status_from, $status_new){
+		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
+		$pre_auth->kfpwoo_hold_if_review($order_id, $status_from, $status_new);
 	}
 
 	/**

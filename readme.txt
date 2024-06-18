@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.5.4
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -64,14 +64,17 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
--   1.1.3
+-	1.1.4
+	* Resolved issue: Pre-Auth fraud assessments that return Auth=R (review) set the Order Status to On Hold in more situations.
+	* Feature enhancemet: When Kount changes an Order Status, the accompanying Order Notes are prefaced with "[Kount]".
+-	1.1.3
 	* Resolved issue: Fixed saving the Kount plugin configuration after enabling Test Mode.
--   1.1.2
+-	1.1.2
 	* Resolved issue: Upon an environment error where the cartID is missing, submit a fraud assessment.  Then, store and reuse the Kount Command SESS value. 
 -	1.1.1
 	* Resolved issue: Handle Woo Commerce order API failures
 	* Retry http requests of Kount services in the case communication fails.
--   1.1.0
+-	1.1.0
 	* Support for WooCommerce High-Performance Order Storage (HPOS) has been added.
 	* The Kount Transaction ID displayed with a WooCommerce Order is now a hyperlink. This link launches Kount transaction details in the Agent Web Console (AWC)
 -	1.0.20

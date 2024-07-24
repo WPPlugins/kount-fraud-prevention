@@ -41,12 +41,8 @@ class KFPWOO_Config_
         $config_data = [
             'BASE_URL'            => site_url(),
             'RIS_ENDPOINT'        => '/woo/orderAssessment',
-            'LOGIN_ENDPOINT'      => '/login',
-            'EVENTS_ENDPOINT'     => '/events',
-            'TRUSTED_DEVICE'      => '/trusted-device',
             'INSTALL_ENDPOINT'    => '/woo/install',
             'WOO_API_ENDPOINTS'   => 'kount',
-            'LOGIN_URL'           => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),
             'RIS_URL'             => $this::which_url(KFPWOO_REQUEST_ROUTER_URL, KFPWOO_SECONDARY_REQUEST_ROUTER_URL),
             'DDC_URL'             => $this::which_url(KFPWOO_DDC_URL, KFPWOO_SECONDARY_DDC_URL),
             'AWC_URL'             => $this::which_url(KFPWOO_AWC_URL, KFPWOO_SECONDARY_AWC_URL),

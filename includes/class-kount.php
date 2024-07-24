@@ -101,8 +101,6 @@ class KFPWOO
 		$this->kfpwoo_load_dependencies();
 		$this->kfpwoo_logs();
 		$this->kfpwoo_delete_logs();
-		$this->kfpwoo_MFA();
-		$this->kfpwoo_trusted_device();
 		$this->kfpwoo_api_callback();
 		$this->kfpwoo_set_locale();
 		$this->kfpwoo_define_admin_hooks();
@@ -208,7 +206,6 @@ class KFPWOO
 		 * of the plugin.
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-logs.php';
-		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-login-risk-inquiry.php';
 	}
 
 	/**
@@ -223,34 +220,6 @@ class KFPWOO
 		 * of the plugin.
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-delete-kount-logs.php';
-	}
-
-	/**
-	 * kfpwoo_MFA
-	 * Providing function for merchant developer for handling MFA status
-	 * @return void
-	 */
-	private function kfpwoo_MFA()
-	{
-		/**
-		 * The class responsible for MFA
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-stepup-challenge.php';
-	}
-
-	/**
-	 * kfpwoo_trusted_device
-	 * @return void
-	 */
-	private function kfpwoo_trusted_device()
-	{
-
-		/**
-		 * The class responsible for getting and saveing trusted device data
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-trusted-device.php';
 	}
 
 	/**
@@ -322,19 +291,10 @@ class KFPWOO
 
 		$payment_enable = KFPWOO_Merchant_Settings::$is_payment_enable;
 		$account_creation_enable = KFPWOO_Merchant_Settings::$is_account_creation_enable;
-		$login_enable = KFPWOO_Merchant_Settings::$is_login_enable;
 		$payment_method = KFPWOO_Merchant_Settings::$payment_method;
 		$is_plugin_enable = KFPWOO_Merchant_Settings::$is_plugin_enable;
 
 		if ($is_plugin_enable) {
-			/*
-			* Add Hooks on user login
-			* woocommerce_login_form_end hook bind script after login form.
-			*/
-			if ($login_enable) {
-				$this->loader->add_action('woocommerce_login_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_login_form_end', $plugin_public, 'kfpwoo_enqueue_scripts');
-			}
 			/*
 			* Add Hooks on user registration
 			* woocommerce_register_form_end hook bind script after login form.
@@ -368,16 +328,6 @@ class KFPWOO
 			/** Post authorization */
 			if ($payment_enable && $payment_method === 'post') {
 				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
-			}
-
-			/*
-			* Add Hooks on account login
-			*/
-			if ($login_enable) {
-				// Called when user authenticated
-				$this->loader->add_action('wp_login', $plugin_public, 'kfpwoo_login_user_auth', 10, 2);
-				// Called when user authentication failed
-				$this->loader->add_action('wp_login_failed', $plugin_public, 'kfpwoo_failed_login_attempt');
 			}
 		}
 		session_write_close();

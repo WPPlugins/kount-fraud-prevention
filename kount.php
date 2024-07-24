@@ -4,7 +4,7 @@
  * Plugin Name:       Kount Fraud Prevention
  * Plugin URI:        https://kount.com/partners/woocommerce/
  * Description:       Turn on Kount’s industry-leading fraud protection to immediately reduce chargebacks and manual reviews, while increasing approval rates and revenue—without adding friction.
- * Version:           1.1.4
+ * Version:           1.1.5
  * Author:            Kount Inc.
  * Author URI:        https://kount.com/
  * License:           GPLv3
@@ -42,17 +42,13 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Current plugin version.
  */
-define( 'KFPWOO_VERSION', '1.1.4' );
+define( 'KFPWOO_VERSION', '1.1.5' );
 
 /**
  * Kount Settings name
  */
 define('KFPWOO_SETTINGS','kms');
 
-/**
- * Kount login Challenge status
- */
-define('KFPWOO_CHALLENGE','Challenge');
 /**
  * The code that runs during plugin activation.
  * This action is documented in includes/class-kount-activator.php

@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.5.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -48,13 +48,7 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 
 	-	Account Creation Settings
 		* Account Creation: When enabled, provide a risk assessment for WooCommerce/WordPress Account Creation
-		* Trusted Device: When enabled, call the Trusted Device API after Account Creation
 		* Website ID: The Website ID setup in the AWC
-
-	-	Account Login Settings
-		* Account Login: When enabled, provide a risk assessment for Account Login
-		* Login API Key: The API key created in the API Key Management screen of the AWC
-		* Trusted Device: When enabled, call the Trusted Device API after Account Login
 
 	-	Event Logging
 		* Select logs level: The minimum level to log
@@ -64,9 +58,12 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-	1.1.5
+	* Removed unused features: Removed support for Kount Control.
+	* Resolved issue: Fixed warning related to missing array entry
 -	1.1.4
 	* Resolved issue: Pre-Auth fraud assessments that return Auth=R (review) set the Order Status to On Hold in more situations.
-	* Feature enhancemet: When Kount changes an Order Status, the accompanying Order Notes are prefaced with "[Kount]".
+	* Feature enhancement: When Kount changes an Order Status, the accompanying Order Notes are prefaced with "[Kount]".
 -	1.1.3
 	* Resolved issue: Fixed saving the Kount plugin configuration after enabling Test Mode.
 -	1.1.2

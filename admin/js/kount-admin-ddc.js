@@ -29,7 +29,7 @@
 	 * practising this, we should strive to set a better example in our own work.
 	 */
 
-	 /**Add data evevt on body */
+	 /**Add data event on body */
 	
 	
 	$(window).load(function() {

@@ -124,7 +124,6 @@ class KFPWOO_Download_Log_File{
 			array("Account Information","account-information",''),
 			array("Payment Settings","payment-functionality"),
 			array("Account Creation Settings","account-creation",''),
-			array("Account Login Settings","account-login",''),
 		  	array("Event Logging","event_logging",''),
 		  );
 		  return $section_array;
@@ -232,13 +231,7 @@ $section_array = $download_obj->kfpwoo_section_data();
 													<p class="submit"><input type="button" name="regenerate_btn" id="regenerate_btn" class="button button-primary" value="Regenerate Consumer key & secret key"></p>
 												<?php
 											}
-											if ($row == 3){
-												?>
-													<h4><a href="javascript:void(0);" class="kount_doc_btn" data-type="stepup_challenge"><?php esc_attr_e( 'Documentation for implementing Kount with MFA (Multi-Factor Authorization)', 'WpAdminStyle' ); ?></a></h4>
-													<h4><a href="javascript:void(0);" class="kount_doc_btn" data-type="trusted_device"><?php esc_attr_e( 'Documentation for implementing Trusted device', 'WpAdminStyle' ); ?> </a></h4>
-												<?php
-											}
-											if($row == 4){
+											if($row == 3){
 												?>
 												<table class="form-table" role="presentation">
 													<tbody>

@@ -37,11 +37,12 @@ Class KFPWOO_Constants_ {
      */
     public function kfpwoo_constants_text(){
         $constants=[
-            'PLUGIN_VERSION_VALUE'=>'1.1.4',
+            'PLUGIN_VERSION_VALUE'=>'1.1.5',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
             'DEFAULT_PAYMENT_TYPE' => 'NONE',
+            
             //RIS meta fields
             'KOUNT_RESPONSE'=>'Kount Response',
             'KOUNT_RIS_SCORE'=>__('RIS Score','kount-fraud-prevention'),
@@ -69,6 +70,9 @@ Class KFPWOO_Constants_ {
             'DATA_NOT_FOUND'=>__('Data not found','kount-fraud-prevention'),
             'AUTHORIZATION_FAILED'=>__('Authorization failed.','kount-fraud-prevention'),
             'KOUNT_API_KEY'=>'kountApiKey',
+            'ADMIN_CREATED' => 'adminCreated',
+            'CUSTOMER_IP' => 'customerIp',
+            'NEEDS_PROCESSING' => 'needsProcessing',
 
             /**post auth*/
             'WOO_SITE'=>'wooSite',
@@ -139,22 +143,7 @@ Class KFPWOO_Constants_ {
             'ORDER_PROPERTIES'=>'orderProperties',
 
             //admin configuration
-            'KOUNT_LOGIN_STATUS'=>'kount_login_status',
             'KOUNT_ACCOUNT_STATUS'=>'kount_account_status',
-
-            //login success
-            'CLIENT_ID' =>'clientId',
-            'LOGIN_URL' =>'loginUrl',
-            'SESSION_ID' =>'sessionId',
-            'USER_ID' =>'userId',
-            'AUTH_STATUS' =>'userAuthenticationStatus',
-            'CUSTOMER_USER' =>'username',
-            'CUSTOMER_PASS' =>'userPassword',
-            'CREATION_DATE' =>'userCreationDate',
-            'USER_IP' =>'userIp',
-            'USER_TYPE' =>'userType',
-            //Login failed
-            'FAILED_ATTEMPT'=>'failedAttempt',
 
             //Request parameter
             'API_URL'=>'api_url',
@@ -165,23 +154,11 @@ Class KFPWOO_Constants_ {
             'CALL_FORM'=>'call_from',
 
             //messages
-            'KOUNT_LOGIN_DICISION'=>__('Kount login decision','kount-fraud-prevention'),
-            'KOUNT_LOGIN_RESPONSE_FAILED'=>__('Kount login response not received','kount-fraud-prevention'),
-            'LOGIN_FAILED_RESPONSE'=>__('Kount login failed response','kount-fraud-prevention'),
-            'USER_NOT_AUTHENTICATE' =>  __('User not authenticate.','kount-fraud-prevention'),
             'DEVICE_DATA_COLLECTOR'=>__('Device data collector','kount-fraud-prevention'),
             'DDC_URL'=>__('DDC URL','kount-fraud-prevention'),
             'MISSING_REQUIRED_REQUEST_FILEDS'=>__('Missing required request fields.','kount-fraud-prevention'),
-            'API_REQUEST'=>'API request',
             'API_RESPONSE'=>__('API response','kount-fraud-prevention'),
             'UNKNOWN_ERROR_OCCURED'=>'Unknown error occurred',
-            'STEPUP_REQUEST_PARAMETER'=>__('Missing request parameter. Please pass request parameter in array format.','kount-fraud-prevention'),
-            'LOGIN_FUNC_OFF'=>__('Login functionality is off.','kount-fraud-prevention'),
-            'STEPUP_SUCCESS'=>__('Stepup challenge called successful.','kount-fraud-prevention'),
-            'STEPUP_FAILED'=>__('Stepup challenge failed.','kount-fraud-prevention'),
-            'TRUSTED_ADDED'=>__('Trusted device added successfully','kount-fraud-prevention'),
-            'TRUSTED_NOT_ADDED'=>__('Trusted device not added.','kount-fraud-prevention'),
-            'TRUSTED_OFF'=>__('Trusted device is off.','kount-fraud-prevention'),
             'RIS_RESPONSE_ORDER_ID'=>__('RIS response order id','kount-fraud-prevention'),
             'ORDER_NOT_FOUND'=>__('Order not found.','kount-fraud-prevention'),
             'INVALID_ORDER_ID_ERROR'=>__('Invalid order ID.','kount-fraud-prevention'),
@@ -198,49 +175,25 @@ Class KFPWOO_Constants_ {
             'PRE_AUTH_SUCCESS'=>__('Pre auth call successfully','kount-fraud-prevention'),
             'POST_AUTH_FAILED'=>__('Post auth call failed','kount-fraud-prevention'),
             'PRE_AUTH_FAILED'=>__('Pre auth call failed','kount-fraud-prevention'),
-            'ACCOUNT_CREATION_RESPONSE'=>'Account creation kount response',
             'ACCOUNT_CREATION_STATUS_UPDATED'=>__('Kount account creation status','kount-fraud-prevention'),
             'KOUNT_AUTO_STATUS'=>'Kount RIS auto status',
             'SETTINGS_SAVED_SUCCESSFULLY'=>__('Admin setting saved successfully.','kount-fraud-prevention'),
             'SETTING_UPDATED_SUCCESSFULLY'=>__('Admin setting updated successfully.','kount-fraud-prevention'),
-            'VALIDATION_REQUEST_FAILED'=>__('Validation request failed','kount-fraud-prevention'),
-            'INTERNAL_SERVER_ERROR'=>__('Internal server error','kount-fraud-prevention'),
             'LOG_API_URL'=>__('API URL','kount-fraud-prevention'),
             'LOG_METHOD'=>__('Method','kount-fraud-prevention'),
-            'LOG_PAYLOAD'=>'Payload',
-            'INSTALL_PAYLOAD'=>'Install payload',
             'ENS_ORDER_RESPONSE'=>__('Order response from ENS','kount-fraud-prevention'),
             'ENS_NOTES'=>__('Notes update from ENS','kount-fraud-prevention'),
 
             //logs
-            'LOGIN_LOGS'=>'LOGIN_LOGS',
             'DDC_LOGS'=>'DDC_LOGS',
-            'TRUSTED_DEVICE_LOGS'=>'TRUSTED_DEVICE_LOGS',
-            'STEPUP_LOGS'=>'STEPUP_CHALLENGE_LOGS',
             'ACCOUNT_CREATION_LOGS'=>'ACCOUNT_CREATION_LOGS',
             'API_LOGS'=>'API_LOGS',
             'POST_AUTH_LOGS'=>'POST_AUTH_LOGS',
             'PRE_AUTH_LOGS'=>'PRE_AUTH_LOGS',
             'RIS_RESPONSE_LOGS'=>'RIS_RESPONSE_LOGS',
-            'HEADER_AUTHORIZATION_LOGS'=>'HEADER_AUTHORIZATION_LOGS',
             'INSTALL_LOGS'=>'INSTALL_LOGS',
             'UNINSTALL_LOGS'=>'UNINSTALL_LOGS',
             'ENS_LOGS'=>'ENS_LOGS',
-
-            //login stepup challenge
-            'CHALLENGE_OUTCOME'=>'challengeOutcome',
-            'LOGIN_CORREL_ID'=>'loginDecisionCorrelationId',
-            'CHALLENGE_TYPE'=>'challengeType',
-            'CHALLENGE_STATUS'=>'challengeStatus',
-            'SENT_TIMESTAMP'=>'sentTimestamp',
-            'COMPLETED_TIMESTAMP'=>'completedTimestamp',
-            'FAILURE_TYPE'=>'failureType',
-            'STEPUP_SUCCESS_STATUS'=>'Success',
-            'STEPUP_SUCCESS_FAILED'=>'Failed',
-
-            //trusted device
-            'TRUST_STATE'=>'trustState',
-            'FRIENDLY_NAME'=>'friendlyName',
 
             /** ENS Callback */
             'KFPWOO_SESSION_ID'=>'kountSessionID',
@@ -262,19 +215,11 @@ Class KFPWOO_Constants_ {
             //default response
             'DECISION' => 'decision',
             'DEFAULT_RIS_DECISION' =>'A',
-            'DEFAULT_LOGIN_DECISION'=>'Allow',
-            'DEVICE_ID'=>'deviceId',
-            'FREINDLY_NAME'=>'friendlyName',
-            'MATCHED_TO_DEVICE'=>'matchedToDevice',
-            'USER_PROFILE'=>'userProfile',
             'TRANSACTION_ID'=>'transactionID',
 
             //Account creation
             'ACCEPT_RESPONSE'=>'A',
             'DECLINE_RESPONSE'=>'D',
-            'TRUST_STATUS'=>'TRUSTED',
-
-
         ];
         return $constants;
     }

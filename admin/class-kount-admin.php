@@ -318,7 +318,6 @@ class KFPWOO_Admin
 		return true;
 	}
 
-
 	/**
 	 * kfpwoo_add_custom_column_name
 	 * Adding custom column name in userlist
@@ -327,12 +326,11 @@ class KFPWOO_Admin
 	 */
 	public function kfpwoo_add_custom_column_name($columns)
 	{
-		$columns['kount_login_status_field'] = 'Kount Login Status';
 		$columns['kount_account_status'] = 'Kount Account Status';
 		$columns['nao_tran'] = 'NAO Tran ID';
 		return $columns;
 	}
-
+	
 	/**
 	 * kfpwoo_display_admin_order_kount_meta
 	 * displaying kount ris response details on order page
@@ -364,9 +362,7 @@ class KFPWOO_Admin
 	 */
 	public function kfpwoo_show_custom_column_values($value, $column_name, $user_id)
 	{
-		if ('kount_login_status_field' == $column_name) {
-			return get_user_meta($user_id, 'kount_login_status', true);
-		} else if ('kount_account_status' == $column_name) {
+		if ('kount_account_status' == $column_name) {
 			return get_user_meta($user_id, 'kount_account_status', true);
 		} else if ('nao_tran' == $column_name) {
 			return get_user_meta($user_id, 'nao_tran', true);
@@ -428,16 +424,8 @@ class KFPWOO_Admin
 		$account_section = 'kount_account_creation_section';
 		$this->kfpwoo_add_section($account_section, '', 'account-creation');
 		$this->kfpwoo_add_input('is_account_creation_enable', __('Account Creation', 'kount-fraud-prevention'), 'kfpwoo_enable_account_creation_callback', $account_section, 'account-creation');
-		$this->kfpwoo_add_input('is_trusted_device_enable', __('Trusted Device', 'kount-fraud-prevention'), 'kfpwoo_enable_trusted_device_callback', $account_section, 'account-creation');
 
-		// Account Login Section
-		$login_section = 'kount_account_login_section';
-		$this->kfpwoo_add_section($login_section, '', 'account-login');
-		$this->kfpwoo_add_input('is_login_enable', __('Account Login', 'kount-fraud-prevention'), 'kfpwoo_enable_account_login_callback', $login_section, 'account-login');
-		$this->kfpwoo_add_input('login_api_key', __('Login API Key *', 'kount-fraud-prevention'), 'kfpwoo_login_api_key_callback', $login_section, 'account-login');
-		$this->kfpwoo_add_input('is_trusted_device_login_allow', __('Trusted Device', 'kount-fraud-prevention'), 'kfpwoo_enable_login_trusted_device_callback', $login_section, 'account-login');
-
-		// Account Login Section
+		// Account Logging Section
 		$event_logging_section = 'KFPWOO_Event_logging_section';
 		$this->kfpwoo_add_section($event_logging_section, '', 'event_logging');
 		$this->kfpwoo_add_input('logs_level', __('Select logs level', 'kount-fraud-prevention'), 'kfpwoo_select_log_level_callback', $event_logging_section, 'event_logging');
@@ -537,22 +525,6 @@ class KFPWOO_Admin
 
 		if (isset($input['is_account_creation_enable'])) {
 			$sanitary_values['is_account_creation_enable'] = sanitize_text_field($input['is_account_creation_enable']);
-		}
-
-		if (isset($input['is_trusted_device_enable'])) {
-			$sanitary_values['is_trusted_device_enable'] = sanitize_text_field($input['is_trusted_device_enable']);
-		}
-
-		if (isset($input['is_login_enable'])) {
-			$sanitary_values['is_login_enable'] = sanitize_text_field($input['is_login_enable']);
-		}
-
-		if (isset($input['login_api_key'])) {
-			$sanitary_values['login_api_key'] = sanitize_text_field($input['login_api_key']);
-		}
-
-		if (isset($input['is_trusted_device_login_allow'])) {
-			$sanitary_values['is_trusted_device_login_allow'] = sanitize_text_field($input['is_trusted_device_login_allow']);
 		}
 
 		if (isset($input['is_plugin_enable'])) {
@@ -758,52 +730,6 @@ class KFPWOO_Admin
 			</label><br/><span class="toggle-description">%s</span>',
 			isset(KFPWOO_Merchant_Settings::$is_account_creation_enable) && KFPWOO_Merchant_Settings::$is_account_creation_enable ? 'checked' : '',
 			"When enabled, It will provide a risk assessment for an account creation within Woo/WordPress."
-		);
-	}
-
-
-	public function kfpwoo_enable_trusted_device_callback()
-	{
-		printf(
-			'<label class="switch">
-				<input name="' . KFPWOO_SETTINGS . '[is_trusted_device_enable]" type="checkbox" id="is_trusted_device_enable" value="1" %s>
-				<span class="slider round"></span>
-			</label><br/><span class="toggle-description">%s</span>',
-			isset(KFPWOO_Merchant_Settings::$is_trusted_device_enable) && KFPWOO_Merchant_Settings::$is_trusted_device_enable ? 'checked' : '',
-			"When enabled, Call Trusted Device API after account creation"
-		);
-	}
-
-	public function kfpwoo_enable_account_login_callback()
-	{
-		printf(
-			'<label class="switch">
-				<input name="' . KFPWOO_SETTINGS . '[is_login_enable]" type="checkbox" id="is_login_enable" value="1" %s>
-				<span class="slider round"></span>
-			</label><br/><span class="toggle-description">%s</span>',
-			isset(KFPWOO_Merchant_Settings::$is_login_enable) && KFPWOO_Merchant_Settings::$is_login_enable ? 'checked' : '',
-			"When enabled, It will send login attempt information to Kount Control for a risk assessment."
-		);
-	}
-
-
-	public function kfpwoo_enable_login_trusted_device_callback()
-	{
-		printf(
-			'<label class="switch">
-				<input name="' . KFPWOO_SETTINGS . '[is_trusted_device_login_allow]" type="checkbox" id="is_trusted_device_login_allow" value="1" %s>
-				<span class="slider round"></span>
-			</label><br/><span class="toggle-description">%s</span>',
-			isset(KFPWOO_Merchant_Settings::$is_trusted_device_login_allow) && KFPWOO_Merchant_Settings::$is_trusted_device_login_allow ? 'checked' : '',
-			"When enabled, Call Trusted Device API after login"
-		);
-	}
-
-	public function kfpwoo_login_api_key_callback()
-	{
-		printf(
-			'<input class="regular-text" type="text" name="' . KFPWOO_SETTINGS . '[login_api_key]" id="login_api_key" value="%s">',
-			isset(KFPWOO_Merchant_Settings::$login_api_key) ? esc_attr(KFPWOO_Merchant_Settings::$login_api_key) : ''
 		);
 	}
 

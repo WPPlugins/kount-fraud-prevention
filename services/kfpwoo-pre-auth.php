@@ -31,6 +31,8 @@
  *
  */
 
+require_once 'kfpwoo-api-call.php';
+
 class KFPWOO_Pre_Auth
 {
 
@@ -308,7 +310,8 @@ class KFPWOO_Pre_Auth
             ],
             $this->constants_text['ORDER_PROPERTIES'] => $this->kfpwoo_get_order_properties(),
             $this->constants_text['ADMIN_CREATED'] => $this->order->is_created_via('admin'),
-            $this->constants_text['CUSTOMER_IP'] => $this->order->get_customer_ip_address()
+            $this->constants_text['CUSTOMER_IP'] => $this->order->get_customer_ip_address(),
+            $this->constants_text['NEEDS_PROCESSING'] => $this->order->needs_processing(),
         ];
 
         if ( $this->order->is_created_via( 'admin' )) {

@@ -95,12 +95,15 @@ class KFPWOO_ENS_Updates{
                     $order->update_meta_data($key, $value);
                 }
                 $order->save();
+                self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',"brett debug order was saved ".self::$kount_constants['ENS_ORDER_RESPONSE']." : ".wp_json_encode($order_metadata));
             }
             //add order notes
             if(isset($order_note)){
                 $order->add_order_note($order_note);
+                self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',"brett debug order note added ".self::$kount_constants['ENS_ORDER_RESPONSE']." : ".wp_json_encode($order_metadata));
             }
             $order->update_status($newStatus, '[Kount]');
+            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',"brett debug orderstatus updated ".self::$kount_constants['ENS_ORDER_RESPONSE']." : ".wp_json_encode($order_metadata));
         }
         //WORKFLOW_NOTES_ADD
         else if ($ens_workflow_name === self::$kount_constants['ADD_NOTES_ENS']){

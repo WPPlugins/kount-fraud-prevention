@@ -189,18 +189,6 @@ class KFPWOO_Public {
 		$ddc_service->kfpwoo_device_data_collector_sdk();
 	}
 
-	/* kfpwoo_login_user_auth
-	 * It will call when wp authentication is success
-	 * Call Login Risk Inquiry and send data to kount
-	 * Kount will return login decision
-	 * @param  mixed $user_login
-	 * @return void
-	 */
-	public function kfpwoo_login_user_auth($user){
-		$login_service = $this->kfpwoo_load('KFPWOO_Login_Risk_Inquiry');
-		$login_service->kfpwoo_login_user_auth($user);
-	}
-
 	/** kfpwoo_account_creation
 	 * It will call when user create account
 	 * Call customer assessment and send data to kount
@@ -209,20 +197,6 @@ class KFPWOO_Public {
 	public function kfpwoo_account_creation($user_id){
 		$account_creation = $this->kfpwoo_load('KFPWOO_Account_Creation');
 		$account_creation->kfpwoo_account_creation_ris_inquiry($user_id);
-	}
-
-	/**
-	 * kfpwoo_failed_login_attempt
-	 * It will call when wp authentication is failed
-	 * Will send login failed details to kount
-	 * @return void
-	 */
-	public function kfpwoo_failed_login_attempt(){
-		$login_failed = $this->kfpwoo_load('KFPWOO_Login_Risk_Inquiry');
-		$username = isset($_POST["username"])?sanitize_text_field($_POST["username"]):'';
-		$password = isset($_POST["password"])?sanitize_text_field($_POST["password"]):'';
-		$login_failed->kfpwoo_failed_login_attempt($username, $password);
-
 	}
 
 	/**

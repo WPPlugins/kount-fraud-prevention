@@ -53,13 +53,12 @@ class KFPWOO_Deactivator {
 
 	/**
 	 * kfpwoo_remove_users_columns
-	 * Removing user filed added for login and account creation kount status
+	 * Removing user filed added for account creation kount status
 	 * @param  mixed $column_headers
 	 * @return void
 	 */
 	function kfpwoo_remove_users_columns($column_headers) {
-			unset($column_headers['kount_login_status']);
-			unset($column_headers['kount_account_status']);
+		unset($column_headers['kount_account_status']);
 		return $column_headers;
 	}
 

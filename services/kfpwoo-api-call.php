@@ -66,13 +66,6 @@ class KFPWOO_Call_API {
                     'Content-Type'=>'application/json' //content type
                 );
             }
-            else{
-                //header for login/ events/ trusted device
-                $request_headers = array(
-                    $request["header"]=>$request["api_key"], //Login API key
-                    'Content-Type'=>'application/json' //content type
-                );
-            }
             $args = array(
                 'body'        => $request["payload"],
                 'method'      => $request["method"],
@@ -147,18 +140,6 @@ class KFPWOO_Call_API {
                 $kfpwoo_default_response = (object)[
                     $this->constants_text['DECISION']          =>  $this->constants_text['DEFAULT_RIS_DECISION'],
                     $this->constants_text["TRANSACTION_ID"]    =>  ""
-                ];
-            }
-            /***Default response for login/events/trusted device */
-            else {
-                $kfpwoo_default_response = (object)[
-                    $this->constants_text['DECISION']           =>  $this->constants_text['DEFAULT_LOGIN_DECISION'],
-                    $this->constants_text["DEVICE_ID"]          =>  "",
-                    $this->constants_text["FREINDLY_NAME"]      =>  "",
-                    $this->constants_text["MATCHED_TO_DEVICE"]  =>  "",
-                    $this->constants_text["SESSION_ID"]         =>  "",
-                    $this->constants_text["TRUST_STATE"]        =>  "",
-                    $this->constants_text["USER_PROFILE"]       =>  ""
                 ];
             }
             /**response return */

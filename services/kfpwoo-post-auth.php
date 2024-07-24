@@ -30,7 +30,7 @@
  * @author     Kount Inc. <developer@kount.com>
  *
  */
-require_once plugin_dir_path(dirname(__FILE__)) . "services/kfpwoo-api-call.php";
+require_once 'kfpwoo-api-call.php';;
 
 class KFPWOO_Post_Auth
 {
@@ -334,7 +334,8 @@ class KFPWOO_Post_Auth
             ],
             $this->constants_text['ORDER_PROPERTIES']     => $this->kfpwoo_get_order_properties(),
             $this->constants_text['ADMIN_CREATED'] => $this->order->is_created_via('admin'),
-            $this->constants_text['CUSTOMER_IP'] => $this->order->get_customer_ip_address()
+            $this->constants_text['CUSTOMER_IP'] => $this->order->get_customer_ip_address(),
+            $this->constants_text['NEEDS_PROCESSING']     => $this->order->needs_processing(),
         ];
         if ( $this->order->is_created_via( 'admin' )) {
             $this->event_logging->kfpwoo_error_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, "admin created order: browser_ip_addr: " . $_SERVER['REMOTE_ADDR'] . ", customer_ip_address: " . $this->order->get_customer_ip_address());

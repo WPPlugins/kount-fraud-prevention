@@ -61,20 +61,12 @@ class KFPWOO_Merchant_Settings
     /** 
      * New Account Opening Settings
      */
-    public static $is_trusted_device_enable   = FALSE;
     public static $is_account_creation_enable = FALSE;
 
     /**
      * Order ID for the current created order
      */
     public static $order_id;
-
-    /**
-     * Account Take Over Settings (login)
-     */
-    public static $is_login_enable = FALSE;
-    public static $login_api_key;
-    public static $is_trusted_device_login_allow = FALSE;
 
     /** 
      * Internal Settings
@@ -121,12 +113,6 @@ class KFPWOO_Merchant_Settings
 
         //Account creation
         self::$is_account_creation_enable = (isset($options['is_account_creation_enable']) && $options['is_account_creation_enable'] == 1) ? TRUE : FALSE;
-        self::$is_trusted_device_enable = (isset($options['is_trusted_device_enable']) && $options['is_trusted_device_enable'] == 1) ? TRUE : FALSE;
-
-        //Account Login
-        self::$is_login_enable = (isset($options['is_login_enable']) && $options['is_login_enable'] == 1) ? TRUE : FALSE;
-        self::$login_api_key = isset($options['login_api_key']) ? $options['login_api_key'] : '';
-        self::$is_trusted_device_login_allow = (isset($options['is_trusted_device_login_allow']) && $options['is_trusted_device_login_allow'] == 1) ? TRUE : FALSE;
 
         //Consumer key and secret key
         self::$consumer_key = isset($options['consumer_key']) ? $options['consumer_key'] : hash_hmac('sha256', self::$consumer_key, 'wc-api');
@@ -147,7 +133,7 @@ class KFPWOO_Merchant_Settings
 
         //For ENS Readonly field
         if (self::$is_payment_enable == TRUE) {
-            self::$ens_url = (self::$test_mode_enable ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . '/tpa/ens/platform/WOOCOMMERCE/shop/' . self::$store_uuid;
+            self::$ens_url = (self::$test_mode_enable ? KFPWOO_SECONDARY_ENS_URL : KFPWOO_ENS_URL) . self::$store_uuid;
         }
 
         //Customizable message

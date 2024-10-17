@@ -80,6 +80,7 @@
 		var payment_website = $('#payment_website').val();
 		var kount_merchant_id = $("#kount_merchant_id").val();
 		var api_key = $("#api_key").val();
+		var k360_api_key = $("#k360_api_key").val();
 		var is_payment_enable_= $("#is_payment_enable").is(":checked");
 
 		if(kount_merchant_id == ""){
@@ -90,12 +91,12 @@
 			show_message("Invalid Merchant ID.","block");
 			validation_error= true;
 		}
-		else if(payment_website ==""){
-			show_message("Website ID for payment is required.","block");
+		else if(api_key != "" && payment_website ==""){
+			show_message("Website ID for payment is required when the Command Payment API Key is set.","block");
 			validation_error= true;
 		}
-		else if(api_key ==""){
-			show_message("Payment API key required.","block");
+		else if(api_key == "" && k360_api_key == ""){
+			show_message("Payment API key or Kount 360 API Key required.","block");
 			validation_error= true;
 		}
 		else{
@@ -168,7 +169,6 @@ function disable_plugin(){
 	var is_plugin_enable1 = $('#is_plugin_enable').is(":checked");
 	if(is_plugin_enable1 == false){
 		 $('#is_payment_enable').prop("checked", false);
-		 $('#is_account_creation_enable').prop("checked", false);
 	}
 }
 

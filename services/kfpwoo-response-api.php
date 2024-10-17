@@ -146,20 +146,35 @@ class KFPWOO_Response_API{
      * @return void
      */
     private static function kfpwoo_add_kount_details_for_order($data){
-        $order_metadata = [
-            self::$kount_ris_response_details['KOUNT_RIS_SCORE']            =>  $data['SCOR'],
-            self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE']        =>  $data['OMNISCORE'],
-            self::$kount_ris_response_details['KOUNT_RIS_RESPONSE']         =>  $data['AUTO'],
-            self::$kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON']  =>  $data['REASON_CODE'],
-            self::$kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED']  =>  $data['RULES_TRIGGERED'],
-            self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']       =>  $data['TRAN'],
-            self::$kount_ris_response_details['KOUNT_GEOX']                 =>  $data['GEOX'],
-            self::$kount_ris_response_details['KOUNT_KAPT']                 =>  $data['KAPT'],
-            self::$kount_ris_response_details['KOUNT_CARDS']                =>  $data['CARDS'],
-            self::$kount_ris_response_details['KOUNT_EMAIL']                =>  $data['EMAILS'],
-            self::$kount_ris_response_details['KOUNT_DEVICES']              =>  $data['DEVICES'],
-            self::$kount_ris_response_details["KOUNT_SESSION_ID"]           =>  $data['SESS']
-        ];
+        if (KFPWOO_Merchant_Settings::$isK360) {
+            $order_metadata = [
+                self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE']       => $data['SCOR'],
+                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE']        => $data['AUTO'],
+                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON'] => $data['REASON_CODE'],
+                self::$kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED'] => $data['RULES_TRIGGERED'],
+                self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']      => $data['TRAN'],
+                self::$kount_ris_response_details['KOUNT_KAPT']                => $data['KAPT'],
+                self::$kount_ris_response_details['KOUNT_CARDS']               => $data['CARDS'],
+                self::$kount_ris_response_details['KOUNT_EMAIL']               => $data['EMAILS'],
+                self::$kount_ris_response_details['KOUNT_DEVICES']             => $data['DEVICES']
+            ];
+        } else {
+            $order_metadata = [
+                self::$kount_ris_response_details['KOUNT_RIS_SCORE']           => $data['SCOR'],
+                self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE']       => $data['OMNISCORE'],
+                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE']        => $data['AUTO'],
+                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON'] => $data['REASON_CODE'],
+                self::$kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED'] => $data['RULES_TRIGGERED'],
+                self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']      => $data['TRAN'],
+                self::$kount_ris_response_details['KOUNT_GEOX']                => $data['GEOX'],
+                self::$kount_ris_response_details['KOUNT_KAPT']                => $data['KAPT'],
+                self::$kount_ris_response_details['KOUNT_CARDS']               => $data['CARDS'],
+                self::$kount_ris_response_details['KOUNT_EMAIL']               => $data['EMAILS'],
+                self::$kount_ris_response_details['KOUNT_DEVICES']             => $data['DEVICES'],
+                self::$kount_ris_response_details["KOUNT_SESSION_ID"]          => $data['SESS']
+            ];
+        }
+        
         //updating meta details
         foreach($order_metadata as $key =>$value){
             self::$order->update_meta_data($key, $value);

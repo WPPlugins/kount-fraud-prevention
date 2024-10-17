@@ -37,13 +37,16 @@ Class KFPWOO_Constants_ {
      */
     public function kfpwoo_constants_text(){
         $constants=[
-            'PLUGIN_VERSION_VALUE'=>'1.1.5',
+            'PLUGIN_VERSION_VALUE'=>'2.0.0',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
             'DEFAULT_PAYMENT_TYPE' => 'NONE',
             
             //RIS meta fields
+            'KOUNT_K360_RESPONSE' => 'Response',
+            'KOUNT_K360_RULES_TRIGGERED' => 'Rules Triggered',
+            'KOUNT_K360_OMNISCORE'=> 'Omniscore',
             'KOUNT_RESPONSE'=>'Kount Response',
             'KOUNT_RIS_SCORE'=>__('RIS Score','kount-fraud-prevention'),
             'KOUNT_RIS_OMNISCORE'=>__('RIS Omniscore','kount-fraud-prevention'),
@@ -59,7 +62,6 @@ Class KFPWOO_Constants_ {
             'KOUNT_DEVICES'=>__('Device associated with Persona (DEVICES)','kount-fraud-prevention'),
             'KOUNT_SESSION_ID'=>__('Session ID (SESS)','kount-fraud-prevention'),
             'KOUNT_PAYMENT_SITE_ID'=>'kountPaymentSiteID',
-            'KOUNT_ACCOUNT_SITE_ID'=>'kountAccountSiteID',
             'KOUNT_MERCHANT_ID'=>'kountMerchantID',
             'WOO_CONSUMER_KEY'=>'wooConsumerKey',
             'WOO_CONSUMER_SECRET'=>'wooConsumerSecret',
@@ -69,7 +71,6 @@ Class KFPWOO_Constants_ {
             'ORDER_ID_ERROR'=>__('Order ID required.','kount-fraud-prevention'),
             'DATA_NOT_FOUND'=>__('Data not found','kount-fraud-prevention'),
             'AUTHORIZATION_FAILED'=>__('Authorization failed.','kount-fraud-prevention'),
-            'KOUNT_API_KEY'=>'kountApiKey',
             'ADMIN_CREATED' => 'adminCreated',
             'CUSTOMER_IP' => 'customerIp',
             'NEEDS_PROCESSING' => 'needsProcessing',
@@ -90,7 +91,6 @@ Class KFPWOO_Constants_ {
             'EMAIL_ADDRESS'=>'emailAddress',
             'FIRST_NAME'=>'firstName',
             'LAST_NAME'=>'lastName',
-            'ACCOUNT_CREATION_DATE'=>'accountCreationDate',
             'LINE1'=>'line1',
             'LINE2'=>'line2',
             'CITY'=>'city',
@@ -141,9 +141,7 @@ Class KFPWOO_Constants_ {
             'TRANSACTION_DETAILS'=>'transaction',
             'SHOPPING_CART'=>'shoppingCart',
             'ORDER_PROPERTIES'=>'orderProperties',
-
-            //admin configuration
-            'KOUNT_ACCOUNT_STATUS'=>'kount_account_status',
+            'K360_API_KEY'=>'k360ApiKey',
 
             //Request parameter
             'API_URL'=>'api_url',
@@ -175,7 +173,6 @@ Class KFPWOO_Constants_ {
             'PRE_AUTH_SUCCESS'=>__('Pre auth call successfully','kount-fraud-prevention'),
             'POST_AUTH_FAILED'=>__('Post auth call failed','kount-fraud-prevention'),
             'PRE_AUTH_FAILED'=>__('Pre auth call failed','kount-fraud-prevention'),
-            'ACCOUNT_CREATION_STATUS_UPDATED'=>__('Kount account creation status','kount-fraud-prevention'),
             'KOUNT_AUTO_STATUS'=>'Kount RIS auto status',
             'SETTINGS_SAVED_SUCCESSFULLY'=>__('Admin setting saved successfully.','kount-fraud-prevention'),
             'SETTING_UPDATED_SUCCESSFULLY'=>__('Admin setting updated successfully.','kount-fraud-prevention'),
@@ -186,7 +183,6 @@ Class KFPWOO_Constants_ {
 
             //logs
             'DDC_LOGS'=>'DDC_LOGS',
-            'ACCOUNT_CREATION_LOGS'=>'ACCOUNT_CREATION_LOGS',
             'API_LOGS'=>'API_LOGS',
             'POST_AUTH_LOGS'=>'POST_AUTH_LOGS',
             'PRE_AUTH_LOGS'=>'PRE_AUTH_LOGS',
@@ -216,10 +212,6 @@ Class KFPWOO_Constants_ {
             'DECISION' => 'decision',
             'DEFAULT_RIS_DECISION' =>'A',
             'TRANSACTION_ID'=>'transactionID',
-
-            //Account creation
-            'ACCEPT_RESPONSE'=>'A',
-            'DECLINE_RESPONSE'=>'D',
         ];
         return $constants;
     }

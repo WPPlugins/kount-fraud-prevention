@@ -37,8 +37,8 @@ class KFPWOO_Pre_Auth
 {
 
     private $order, $payment_type, $event_logging, $current_session_id,
-    $call_api_obj, $kount_config, $constants_text, $auth,
-    $ris_response_details, $discount, $coupon_total;
+    $call_api_obj, $kount_config, $constants_text, $ris_response_details,
+    $discount, $coupon_total;
 
     /**
      * __construct
@@ -64,7 +64,7 @@ class KFPWOO_Pre_Auth
         $this->call_api_obj = new KFPWOO_Call_API();
 
         // Current operating context
-        $this->current_session_id = sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']);
+        $this->current_session_id = sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']);
     }
 
     /**
@@ -81,7 +81,7 @@ class KFPWOO_Pre_Auth
             $this->order->save();
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "Assessing order " . strval($order_id));
             $this->kfpwoo_create_json_payload();
-        } 
+        }
     }
 
     /**
@@ -168,7 +168,7 @@ class KFPWOO_Pre_Auth
      * kfpwoo_map_payment_type
      * Return payment type
      * @param  mixed $payment_type
-     * @return void
+     * @return mixed
      */
     public function kfpwoo_map_payment_type($payment_type)
     {
@@ -233,8 +233,10 @@ class KFPWOO_Pre_Auth
     private function kfpwoo_create_json_payload()
     {
         $order_details = $this->order->get_data();
+        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, 'order_data: ' . wp_json_encode($order_details));
         if (is_user_logged_in()) {
             $user_data = get_userdata($this->order->get_user_id());
+            $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, 'user_data: ' . wp_json_encode($user_data));
             $customer_details = (object) [
                 $this->constants_text['CUSTOMER_ID'] => $order_details['customer_id'],
                 $this->constants_text['USER_NAME'] => $user_data->display_name,
@@ -257,6 +259,7 @@ class KFPWOO_Pre_Auth
             $shipping_method = $item->get_method_title();
         }
         $payload = (object) [
+            $this->constants_text['K360_API_KEY'] => KFPWOO_Merchant_Settings::$k360_api_key,
             $this->constants_text['WOO_SITE'] => KFPWOO_Merchant_Settings::$payment_website,
             $this->constants_text['WOO_STORE_ID'] => KFPWOO_Merchant_Settings::$store_uuid,
             $this->constants_text['MODE'] => $this->constants_text['PRE_AUTH_MODE'],
@@ -314,7 +317,7 @@ class KFPWOO_Pre_Auth
             $this->constants_text['NEEDS_PROCESSING'] => $this->order->needs_processing(),
         ];
 
-        if ( $this->order->is_created_via( 'admin' )) {
+        if ($this->order->is_created_via('admin')) {
             $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, "admin created order: browser_ip_addr: " . $_SERVER['REMOTE_ADDR'] . ", customer_ip_address: " . $this->order->get_customer_ip_address());
         }
 
@@ -370,13 +373,13 @@ class KFPWOO_Pre_Auth
      */
     private function kfpwoo_check_auto_status($response)
     {
-        session_start();
         $this->kfpwoo_refresh_order();
         if ($response->decision == 'D') {
             // Kount has declined the order in preauth, let's cancel it, and then redirect the user to the order received URL even though it is declined
             $this->order->update_status('cancelled', '[Kount]');
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' order status changed to Cancelled for order id:' . $this->order->get_id());
-            unset($_SESSION['KFPWOO_SESSION_ID']);
+            unset($_COOKIE['KFPWOO_SESSION_ID']);
+            setcookie('KFPWOO_SESSION_ID', '', -1, '/'); 
             wc_empty_cart();
             $redirect = array(
                 'result' => 'success',
@@ -409,8 +412,8 @@ class KFPWOO_Pre_Auth
         $ris_response = $this->order->get_meta('kount_RIS_response', true);
         $this->event_logging->kfpwoo_debug_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, 'kfpwoo_hold_if_review - ris_response is: ' . $ris_response . ', order_status is changing from ' . $status_from . ' to ' . $status_new);
         if (
-            ($ris_response == 'R' || $ris_response->decision == 'E') 
-            && 
+            ($ris_response == 'R' || $ris_response->decision == 'E')
+            &&
             (
                 (($status_from == "on-hold" || $status_from == "pending") && $status_new == "processing")  // payment is complete and moving to processing
                 ||
@@ -419,6 +422,9 @@ class KFPWOO_Pre_Auth
         ) {
             $this->order->update_status('on-hold', '[Kount] Review required.');
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, 'setting status to on-hold');
+        } 
+        if ($status_new == "failed") {
+            $this->kfpwoo_call_ris_mode_update($order_id, $this->order);
         }
     }
 
@@ -438,8 +444,8 @@ class KFPWOO_Pre_Auth
             return; // because we don't have the info we need on the order to be able to send a MODE=U
         }
         $auth = $this->determineAuto();
-        if ($auth != '') {
-            $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($transaction_id), 'PUT');
+        if ($auth == 'D') {
+            $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($transaction_id, $auth), 'PUT');
         }
     }
 
@@ -477,12 +483,34 @@ class KFPWOO_Pre_Auth
     }
 
     /**
+     * kfpwoo_get_mapped_payment_type
+     * Return payment type
+     * @return string
+     */
+    function kfpwoo_get_mapped_payment_type($payment_type)
+    {
+        $payment_type = strtolower($payment_type);
+        $payment_type = str_replace(' ', '', $payment_type);
+
+        foreach ($this->payment_type as $key => $value) {
+            if ($key == $payment_type) {
+                return $value;
+            }
+        }
+
+        $this->event_logging->kfpwoo_error_logs($this->constants_text['POST_AUTH_LOGS'], $this->current_session_id, "Unknown payment type: " . $payment_type . ". Defaulting to NONE");
+        return $this->constants_text['DEFAULT_PAYMENT_TYPE'];
+    }
+
+
+    /**
      * kfpwoo_payload_after_payment
      * 
      * @param  string $transaction_id
+     * @param  string $auth
      * @return object
      */
-    private function kfpwoo_payload_after_payment($transaction_id)
+    private function kfpwoo_payload_after_payment($transaction_id, $auth)
     {
         $order_id = strval($this->order->get_id());
         $session_id = $this->order->get_meta($this->ris_response_details['KOUNT_SESSION_ID'], true);
@@ -492,13 +520,14 @@ class KFPWOO_Pre_Auth
         }
         $parameters = (object) [
             $this->constants_text['WOO_SITE'] => KFPWOO_Merchant_Settings::$payment_website,
+            $this->constants_text['K360_API_KEY'] => KFPWOO_Merchant_Settings::$k360_api_key,
             $this->constants_text['PLUGIN_VERSION'] => $this->constants_text['PLUGIN_VERSION_VALUE'],
             $this->constants_text['KOUNT_MERCHANT_ID'] => KFPWOO_Merchant_Settings::$merchant_id,
             $this->constants_text['KOUNT_TRANSACTION_ID_PUT'] => $transaction_id,
             $this->constants_text['CART_ID'] => $session_id,
             $this->constants_text['ORDER_NUMBER'] => $order_id,
             $this->constants_text['TRANSACTION_DETAILS'] => (object) [
-                $this->constants_text['STATUS'] => $this->auth,
+                $this->constants_text['STATUS'] => $auth,
             ]
         ];
         $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $this->current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' kount PUT body:' . json_encode($parameters));

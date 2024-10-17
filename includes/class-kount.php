@@ -290,19 +290,10 @@ class KFPWOO
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_styles');
 
 		$payment_enable = KFPWOO_Merchant_Settings::$is_payment_enable;
-		$account_creation_enable = KFPWOO_Merchant_Settings::$is_account_creation_enable;
 		$payment_method = KFPWOO_Merchant_Settings::$payment_method;
 		$is_plugin_enable = KFPWOO_Merchant_Settings::$is_plugin_enable;
 
 		if ($is_plugin_enable) {
-			/*
-			* Add Hooks on user registration
-			* woocommerce_register_form_end hook bind script after login form.
-			*/
-			if ($account_creation_enable) {
-				$this->loader->add_action('woocommerce_register_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_register_form_end', $plugin_public, 'kfpwoo_enqueue_scripts');
-			}
 			/*
 			* Add Hooks on checkout order
 			* woocommerce_before_checkout_form hook bind script before checkout form.
@@ -320,17 +311,13 @@ class KFPWOO
 				$this->loader->add_action('woocommerce_order_payment_status_changed', $plugin_public, 'kfpwoo_process_payment_completed', 11, 2);
 			}
 
-			/** Account creation */
-			if ($account_creation_enable == true) {
-				$this->loader->add_action('user_register', $plugin_public, 'kfpwoo_account_creation', 999, 3);
-			}
-
 			/** Post authorization */
 			if ($payment_enable && $payment_method === 'post') {
 				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
 			}
 		}
-		session_write_close();
+		unset($_COOKIE['KFPWOO_SESSION_ID']);
+		setcookie('KFPWOO_SESSION_ID', '', -1, '/'); 
 	}
 
 	/**

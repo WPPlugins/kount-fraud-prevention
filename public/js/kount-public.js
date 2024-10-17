@@ -32,7 +32,7 @@
 	 /**Add data evevt on body */
 	document.body.setAttribute("data-event","load");
 	
-	$(window).load(function() {
+	$(window).on('load', function() {
 		/***Add class on body**/
 		var kountClassName = 'kaxsdc';
 		$('body').addClass(kountClassName);
@@ -40,7 +40,6 @@
 		/**Client SDK script */
 		var client=new ka.ClientSDK();
 		client.autoLoadEvents();
-
 	}); 
 
 

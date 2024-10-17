@@ -4,7 +4,7 @@
  * Plugin Name:       Kount Fraud Prevention
  * Plugin URI:        https://kount.com/partners/woocommerce/
  * Description:       Turn on Kount’s industry-leading fraud protection to immediately reduce chargebacks and manual reviews, while increasing approval rates and revenue—without adding friction.
- * Version:           1.1.5
+ * Version:           2.0.0
  * Author:            Kount Inc.
  * Author URI:        https://kount.com/
  * License:           GPLv3
@@ -30,10 +30,7 @@
  * along with Kount Fraud Prevention.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-if( !session_start() )
-{
-	session_start();
-}
+
 // If this file is called directly, abort.
 if ( ! defined( 'WPINC' ) ) {
 	die;
@@ -42,7 +39,7 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Current plugin version.
  */
-define( 'KFPWOO_VERSION', '1.1.5' );
+define( 'KFPWOO_VERSION', '2.0.0' );
 
 /**
  * Kount Settings name
@@ -58,17 +55,7 @@ function kfpwoo_activate_kount() {
 	KFPWOO_Activator::kfpwoo_activate();
 }
 
-/**
- * The code that runs during plugin deactivation.
- * This action is documented in includes/class-kount-deactivator.php
- */
-function kfpwoo_deactivate_kount() {
-	require_once plugin_dir_path( __FILE__ ) . 'includes/class-kount-deactivator.php';
-	KFPWOO_Deactivator::kfpwoo_deactivate();
-}
-
 register_activation_hook( __FILE__, 'kfpwoo_activate_kount' );
-register_deactivation_hook( __FILE__, 'kfpwoo_deactivate_kount' );
 
 /**
  * The core plugin class that is used to define internationalization,

@@ -19,10 +19,6 @@ msgstr ""
 msgid "A WooCommerce extension from Kount ."
 msgstr "A WooCommerce extension from Kount ."
 
-#: admin/class-kount-admin.php:228
-msgid "Account Creation"
-msgstr "Account Creation"
-
 #: admin/class-kount-admin.php:236
 msgid "Account Login"
 msgstr "Account Login"

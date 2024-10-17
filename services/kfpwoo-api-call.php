@@ -42,7 +42,7 @@ class KFPWOO_Call_API {
      */
     public function __construct() {
         //current session id
-        $this->current_session_id       =     sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']);
+        $this->current_session_id       =     sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']);
         //logs class object (responsible for logs)
         $this->event_logging            =     new KFPWOO_Event_logging();
         //constants class object (responsible for static text)
@@ -62,8 +62,8 @@ class KFPWOO_Call_API {
                 //header for ris request call
                 $request_headers = array(
                     $request["header"]=> $request["api_key"], //Payment API key
-                    'X-Kount-Hash'=>KFPWOO_Merchant_Settings::$x_kount_hash, //kount token for validate request
-                    'Content-Type'=>'application/json' //content type
+                    'X-Kount-Hash'    => KFPWOO_Merchant_Settings::$x_kount_hash, 
+                    'Content-Type'    =>'application/json'
                 );
             }
             $args = array(

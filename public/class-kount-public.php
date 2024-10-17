@@ -189,16 +189,6 @@ class KFPWOO_Public {
 		$ddc_service->kfpwoo_device_data_collector_sdk();
 	}
 
-	/** kfpwoo_account_creation
-	 * It will call when user create account
-	 * Call customer assessment and send data to kount
-	 * Kount will send account creation status
-	 */
-	public function kfpwoo_account_creation($user_id){
-		$account_creation = $this->kfpwoo_load('KFPWOO_Account_Creation');
-		$account_creation->kfpwoo_account_creation_ris_inquiry($user_id);
-	}
-
 	/**
 	 * kfpwoo_call_ris_request_post_auth
 	 * It will call when payment success for post auth

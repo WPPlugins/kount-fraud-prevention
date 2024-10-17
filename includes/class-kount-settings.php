@@ -55,13 +55,13 @@ class KFPWOO_Merchant_Settings
     public static $payment_website   = 'DEFAULT';
     // URL configured in Agent Web Console for receiving Event Notification System messages
     public static $ens_url;
-    // API Key : created in the API Key Management screen within the Agent Web Console (AWC). This is also used with NAO settings.
+    // API Key : created in the API Key Management screen within the Agent Web Console (AWC).
     public static $api_key;
 
-    /** 
-     * New Account Opening Settings
-     */
-    public static $is_account_creation_enable = FALSE;
+    // K360 API Key : created in the K360 Dashboard under Admin/Developer.  Optional at this time
+    public static $k360_api_key;
+    // using k360
+    public static $isK360; 
 
     /**
      * Order ID for the current created order
@@ -100,19 +100,23 @@ class KFPWOO_Merchant_Settings
         self::$consumer_key = 'ck_' . sha1(rand(0, 1000));
         self::$consumer_secret = 'cs_' . sha1(rand(0, 1000));
         self::$store_uuid = self::kfpwoo_store_uuid();
-        $_SESSION['KFPWOO_SESSION_ID'] = isset($_SESSION['KFPWOO_SESSION_ID']) ? sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']) : self::kfpwoo_session_id();
+        if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
+            $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
+            setcookie('KFPWOO_SESSION_ID', $s);
+            $_COOKIE['KFPWOO_SESSION_ID'] = $s;
+        }
+
         $options = get_option(KFPWOO_SETTINGS);
         self::$merchant_id = isset($options['kount_merchant_id']) ? $options['kount_merchant_id'] : '';
         self::$api_key = isset($options['api_key']) ? $options['api_key'] : '';
+        self::$k360_api_key = isset($options['k360_api_key']) ? $options['k360_api_key'] : '';
+        self::$isK360 = self::$k360_api_key != '';
         self::$is_plugin_enable = (isset($options['is_plugin_enable']) && $options['is_plugin_enable'] == 1) ? TRUE : FALSE;
 
         // Payment Actions
         self::$is_payment_enable = (isset($options['is_payment_enable']) && $options['is_payment_enable'] == 1) ? TRUE : FALSE;
         self::$payment_method = isset($options['payment_method']) ? $options['payment_method'] : '';
         self::$payment_website = isset($options['payment_website']) ? $options['payment_website'] : 'DEFAULT';
-
-        //Account creation
-        self::$is_account_creation_enable = (isset($options['is_account_creation_enable']) && $options['is_account_creation_enable'] == 1) ? TRUE : FALSE;
 
         //Consumer key and secret key
         self::$consumer_key = isset($options['consumer_key']) ? $options['consumer_key'] : hash_hmac('sha256', self::$consumer_key, 'wc-api');

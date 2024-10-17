@@ -88,34 +88,11 @@ class KFPWOO_Admin
 		add_action('admin_menu', array($this, 'kfpwoo_setting_page'));
 		add_action('admin_init', array($this, 'kfpwoo_setting_page_init'));
 
-		/** Adding custom column with userlist */
-		add_filter('manage_users_columns', array($this, 'kfpwoo_add_custom_column_name'));
-
-		/**showing custom column value */
-		add_filter('manage_users_custom_column', array($this, 'kfpwoo_show_custom_column_values'), 10, 3);
-
-		/** Authentication hook */
-		add_filter('authenticate', 'chk_active_user', 100, 2);
-
-		/** Do Not Allow Unauthorized Kount Account Status */
-		function chk_active_user($user, $username)
-		{
-			$user_data = (isset($user->data) ? $user->data : null);
-			$user_id = (isset($user_data->ID) ? $user_data->ID : null);
-			if ($user_id === null)
-				return $user;
-			$user_sts = get_user_meta($user_id, "kount_account_status", true);
-			if ($user_sts === "D") {
-				return new WP_Error('disabled_account', 'Error: This account is disabled.');
-			}
-			return $user;
-		}
-
 		/**adding ENS callback endpoint */
 		add_action('rest_api_init', function () {
 			register_rest_route('kount', 'event_response', [
 				'methods' => 'POST',
-				'callback' => array ($this, 'kfpwoo_ens_updates'),
+				'callback' => array($this, 'kfpwoo_ens_updates'),
 				'permission_callback' => '__return_true'
 			]);
 		});
@@ -124,7 +101,7 @@ class KFPWOO_Admin
 		add_action('rest_api_init', function () {
 			register_rest_route('kount', 'log', [
 				'method' => 'GET',
-				'callback' => array ($this, 'kfpwoo_get_kount_log'),
+				'callback' => array($this, 'kfpwoo_get_kount_log'),
 				'permission_callback' => '__return_true'
 			]);
 		});
@@ -159,6 +136,8 @@ class KFPWOO_Admin
 	 */
 	public function kfpwoo_ens_updates(WP_REST_Request $request)
 	{
+		$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS", '', "ens update: " . wp_json_encode($request->get_body()));
+
 		if (!$this->kfpwoo_validate_authorization_header()) {
 			$this->kfpwoo_handle_ens_update_error($this->site_constants['AUTHORIZATION_FAILED'], 401);
 		}
@@ -189,12 +168,6 @@ class KFPWOO_Admin
 			}
 
 			KFPWOO_ENS_Updates::kfpwoo_update_order($request);
-		} else {
-			$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS", '', "No Order ... NAO (New Account Opening)");
-			if (isset($request['key']['transactionID'])) {
-				$this->event_logging->kfpwoo_debug_logs("ENS_UPDATE_LOGS", '', "NAO Tran ID: " . $request['key']['transactionID']);
-				$this->kfpwoo_update_meta_fields_for_user_matching_nao_trans($request);
-			}
 		}
 
 		return [];
@@ -220,7 +193,7 @@ class KFPWOO_Admin
 		// get the file mime type 
 		$finfo = finfo_open(FILEINFO_MIME_TYPE);
 		$mime_type = finfo_file($finfo, $path);
-	  
+
 		// tell the browser what it's about to receive
 		header("Content-Disposition: attachment; filename=$name;");
 		header("Content-Type: $mime_type");
@@ -228,37 +201,13 @@ class KFPWOO_Admin
 		header("Content-Transfer-Encoding: binary");
 		header('Content-Length: ' . filesize($path));
 		header("Cache-Control: no-cache private");
-	  
+
 		// stream the file without loading it into RAM completely
 		$fp = fopen($path, 'rb');
 		fpassthru($fp);
-	  
+
 		// kill WP
 		exit;
-	  }
-
-	/**
-	 * kfpwoo_update_meta_fields_for_user_matching_nao_trans
-	 * Find user by nao tran, if found update users meta fields with new value
-	 * @param mixed $message
-	 * @param mixed $response_code
-	 * @return void
-	 */
-	public function kfpwoo_update_meta_fields_for_user_matching_nao_trans($request)
-	{
-		if (isset($request['key']['transactionID'])) {
-			$foundUser = get_users(
-				array(
-					'meta_key' => 'nao_tran',
-					'meta_value' => $request['key']['transactionID'],
-					'number' => 1
-				)
-			);
-			if (count($foundUser) == 1) {
-				$this->kfpwoo_update_and_log_meta_field($foundUser[0]->ID, 'kount_account_status', $request['newValue']['value']);
-				$this->kfpwoo_update_and_log_meta_field($foundUser[0]->ID, 'kount_account_creation_status', $request['newValue']['value']);
-			}
-		}
 	}
 
 	/**
@@ -319,18 +268,51 @@ class KFPWOO_Admin
 	}
 
 	/**
-	 * kfpwoo_add_custom_column_name
-	 * Adding custom column name in userlist
-	 * @param  mixed $columns
+	 * kfpwoo_display_ris
+	 * displaying kount ris response details on order page
+	 * @param  mixed $order
 	 * @return void
 	 */
-	public function kfpwoo_add_custom_column_name($columns)
+	private function kfpwoo_display_ris($order): void
 	{
-		$columns['kount_account_status'] = 'Kount Account Status';
-		$columns['nao_tran'] = 'NAO Tran ID';
-		return $columns;
+		echo '<div style="padding-top:20px; clear:both;"><h3>' . esc_attr($this->site_constants['KOUNT_RESPONSE']) . '</h3><p>';
+		foreach ($this->kount_ris_response_details as $key => $value) {
+			if ($key == 'KOUNT_TRANSACTION_ID') {
+				$tran = $order->get_meta($value, true);
+				$awc = $this->site_config['AWC_URL'] . $tran;
+				echo '<strong>' . esc_attr($this->site_constants[$key]) . ' : </strong> <a href="' . $awc . '" target="_blank">' . $tran . '</a> <br />';
+			} else
+				echo '<strong>' . esc_attr($this->site_constants[$key]) . ' : </strong> ' . esc_attr($order->get_meta($value, true)) . '<br />';
+		}
+		echo '</p></div>';
 	}
-	
+
+	/**
+	 * kfpwoo_display_k360
+	 * displaying kount k360 response details on order page
+	 * @param  mixed $order
+	 * @return void
+	 */
+	private function kfpwoo_display_k360($order): void
+	{
+		echo '<div style="padding-top:20px; clear:both;"><h3>' . esc_attr($this->site_constants['KOUNT_RESPONSE']) . '</h3><p>';
+
+		echo '<strong>Omniscore: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_OMNISCORE'], true)) . '<br />';
+		echo '<strong>Response: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_RESPONSE'], true)) . '<br />';
+		echo '<strong>Response Reason: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON'], true)) . '<br />';
+		echo '<strong>Rules Triggered: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED'], true)) . '<br />';
+
+		$tran = $order->get_meta($this->kount_ris_response_details['KOUNT_TRANSACTION_ID'], true);
+		$k360 = $this->site_config['K360_URL'] . $tran;
+		echo '<strong>' . esc_attr($this->site_constants['KOUNT_TRANSACTION_ID']) . ' : </strong> <a href="' . $k360 . '" target="_blank">' . $tran . '</a> <br />';
+		echo '<strong>' . esc_attr($this->site_constants['KOUNT_KAPT']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_KAPT'], true)) . '<br />';
+		echo '<strong>' . esc_attr($this->site_constants['KOUNT_CARDS']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_CARDS'], true)) . '<br />';
+		echo '<strong>' . esc_attr($this->site_constants['KOUNT_EMAIL']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_EMAIL'], true)) . '<br />';
+		echo '<strong>' . esc_attr($this->site_constants['KOUNT_DEVICES']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_DEVICES'], true)) . '<br />';
+
+		echo '</p></div>';
+	}
+
 	/**
 	 * kfpwoo_display_admin_order_kount_meta
 	 * displaying kount ris response details on order page
@@ -339,35 +321,11 @@ class KFPWOO_Admin
 	 */
 	public function kfpwoo_display_admin_order_kount_meta($order)
 	{
-		echo '<div style="padding-top:20px; clear:both;"><h3>' . esc_attr($this->site_constants['KOUNT_RESPONSE']) . '</h3><p>';
-		foreach ($this->kount_ris_response_details as $key => $value) {
-			if ($key == 'KOUNT_TRANSACTION_ID') {
-				$tran = $order->get_meta($value, true);
-				$awc = $this->site_config['AWC_URL'] . '/workflow/detail.html?id=' . $tran;
-				echo '<strong>' . esc_attr($this->site_constants[$key]) . ' : </strong> <a href="' . $awc . '" target="_blank">'.$tran.'</a> <br />';
-			}
-			else
-				echo '<strong>' . esc_attr($this->site_constants[$key]) . ' : </strong> ' . esc_attr($order->get_meta($value, true)) . '<br />';
+		if (KFPWOO_Merchant_Settings::$isK360) {
+			$this->kfpwoo_display_k360($order);
+		} else {
+			$this->kfpwoo_display_ris($order);
 		}
-		echo '</p></div>';
-	}
-
-	/**
-	 * kfpwoo_show_custom_column_values
-	 * Show custom user column value
-	 * @param  mixed $value
-	 * @param  mixed $column_name
-	 * @param  mixed $user_id
-	 * @return void
-	 */
-	public function kfpwoo_show_custom_column_values($value, $column_name, $user_id)
-	{
-		if ('kount_account_status' == $column_name) {
-			return get_user_meta($user_id, 'kount_account_status', true);
-		} else if ('nao_tran' == $column_name) {
-			return get_user_meta($user_id, 'nao_tran', true);
-		}
-		return $value;
 	}
 
 	/**
@@ -387,7 +345,7 @@ class KFPWOO_Admin
 			76 // position
 		);
 	}
-
+	
 	/**
 	 * kfpwoo_setting_page_init
 	 * It will render a page when kount clicked
@@ -406,7 +364,7 @@ class KFPWOO_Admin
 		$account_information = 'kount_account_information';
 		$this->kfpwoo_add_section($account_information, '', 'account-information');
 		$this->kfpwoo_add_input('is_plugin_enable', __('Enable Plugin', 'kount-fraud-prevention'), 'kfpwoo_enable_plugin_callback', $account_information, 'account-information');
-		$this->kfpwoo_add_input('kount_merchant_id', __('Merchant ID *', 'kount-fraud-prevention'), 'kfpwoo_merchant_id_callback', $account_information, 'account-information');
+		$this->kfpwoo_add_input('kount_merchant_id', __('Client/Merchant ID *', 'kount-fraud-prevention'), 'kfpwoo_merchant_id_callback', $account_information, 'account-information');
 		$this->kfpwoo_add_input('test_mode_enable', __('Enable Test Mode', 'kount-fraud-prevention'), 'kfpwoo_enable_test_mode_callback', $account_information, 'account-information');
 
 		// Payment Section
@@ -414,16 +372,11 @@ class KFPWOO_Admin
 		$this->kfpwoo_add_section($payment_section, '', 'payment-functionality');
 		$this->kfpwoo_add_input('is_payment_enable', __('Payment Risk Assessment', 'kount-fraud-prevention'), 'kfpwoo_enable_payment_callback', $payment_section, 'payment-functionality');
 		$this->kfpwoo_add_input('payment_method', __('Payment Workflow Mode', 'kount-fraud-prevention'), 'kfpwoo_select_payment_method_callback', $payment_section, 'payment-functionality');
-		$this->kfpwoo_add_input('api_key', __('API Key *', 'kount-fraud-prevention'), 'kfpwoo_api_key_callback', $payment_section, 'payment-functionality');
+		$this->kfpwoo_add_input('api_key', __('Kount Command API Key', 'kount-fraud-prevention'), 'kfpwoo_api_key_callback', $payment_section, 'payment-functionality');
+		$this->kfpwoo_add_input('k360_api_key', __('Kount 360 API Key', 'kount-fraud-prevention'), 'kfpwoo_k360_api_key_callback', $payment_section, 'payment-functionality');
 		$this->kfpwoo_add_input('ens_url', __('ENS Callback URL', 'kount-fraud-prevention'), 'kfpwoo_ens_url_callback', $payment_section, 'payment-functionality');
 		$this->kfpwoo_add_input('payment_website', __('Website ID *', 'kount-fraud-prevention'), 'kfpwoo_payment_website_callback', $payment_section, 'payment-functionality');
 		$this->kfpwoo_add_input('order_cancellation_message', __('Order Cancellation Message *', 'kount-fraud-prevention'), 'kfpwoo_order_cancellation_message_callback', $payment_section, 'payment-functionality');
-
-
-		// Account Creation Section
-		$account_section = 'kount_account_creation_section';
-		$this->kfpwoo_add_section($account_section, '', 'account-creation');
-		$this->kfpwoo_add_input('is_account_creation_enable', __('Account Creation', 'kount-fraud-prevention'), 'kfpwoo_enable_account_creation_callback', $account_section, 'account-creation');
 
 		// Account Logging Section
 		$event_logging_section = 'KFPWOO_Event_logging_section';
@@ -511,6 +464,10 @@ class KFPWOO_Admin
 			$sanitary_values['api_key'] = sanitize_text_field($input['api_key']);
 		}
 
+		if (isset($input['k360_api_key'])) {
+			$sanitary_values['k360_api_key'] = sanitize_text_field($input['k360_api_key']);
+		}
+
 		if (isset($input['payment_website'])) {
 			$sanitary_values['payment_website'] = sanitize_text_field($input['payment_website']);
 		}
@@ -521,10 +478,6 @@ class KFPWOO_Admin
 
 		if (isset($input['order_cancellation_message'])) {
 			$sanitary_values['order_cancellation_message'] = sanitize_text_field($input['order_cancellation_message']);
-		}
-
-		if (isset($input['is_account_creation_enable'])) {
-			$sanitary_values['is_account_creation_enable'] = sanitize_text_field($input['is_account_creation_enable']);
 		}
 
 		if (isset($input['is_plugin_enable'])) {
@@ -551,29 +504,25 @@ class KFPWOO_Admin
 		$test_changed = (isset($input['test_mode_enable']) xor KFPWOO_Merchant_Settings::$test_mode_enable);
 		if (!$options_data || $test_changed) {
 			$api_method = 'POST';
-			$headers = array(
-				'Authorization' => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
-				'Content-Type' => 'application/json'
-			);
 		} else {
 			$api_method = 'PUT';
-			$headers = array(
-				'X-Kount-Hash' => KFPWOO_Merchant_Settings::$x_kount_hash,
-				'Authorization' => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
-				'Content-Type' => 'application/json'
-			);
 		}
+		$headers = array(
+			'X-Kount-Hash' => KFPWOO_Merchant_Settings::$x_kount_hash,
+			'Authorization' => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
+			'Content-Type' => 'application/json'
+		);
 
- 		$api_url = (isset($input['test_mode_enable']) ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
+		$api_url = (isset($input['test_mode_enable']) ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
 
 		/***configuration payload */
 		$payload = (object) [
 			$this->site_constants['WOO_STORE_ID'] => (isset($sanitary_values["store_uuid"]) ? sanitize_text_field($sanitary_values["store_uuid"]) : ''),
 			$this->site_constants['KOUNT_MERCHANT_ID'] => (isset($sanitary_values["kount_merchant_id"]) ? sanitize_text_field($sanitary_values["kount_merchant_id"]) : ''),
 			$this->site_constants['KOUNT_PAYMENT_SITE_ID'] => (isset($sanitary_values["payment_website"]) ? sanitize_text_field($sanitary_values["payment_website"]) : ''),
-			$this->site_constants['KOUNT_ACCOUNT_SITE_ID'] => (isset($sanitary_values["payment_website"]) ? sanitize_text_field($sanitary_values["payment_website"]) : ''), // account_website is same as payment
 			$this->site_constants['WOO_AUTHENTICATION_TOKEN'] => (isset($sanitary_values["consumer_secret"]) ? sanitize_text_field($sanitary_values["consumer_key"] . $sanitary_values["consumer_secret"]) : ''),
-			$this->site_constants['WOO_API_BASE_URL'] => get_rest_url() . $this->site_config['WOO_API_ENDPOINTS']
+			$this->site_constants['WOO_API_BASE_URL'] => get_rest_url() . $this->site_config['WOO_API_ENDPOINTS'],
+			$this->site_constants['K360_API_KEY'] => (isset($sanitary_values["k360_api_key"]) ? sanitize_text_field($sanitary_values["k360_api_key"]) : ''),
 		];
 		/**Request parameter */
 		$args = array(
@@ -590,6 +539,7 @@ class KFPWOO_Admin
 		try {
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_API_URL'] . " : " . $api_url);
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_METHOD'] . " : " . $api_method);
+			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', 'install payload" : ' . $args['body']);
 			$response = wp_remote_request($api_url, $args);
 			if (is_wp_error($response)) {
 				$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', 'Failure with WP_Error: ' . $response->get_error_message());
@@ -609,7 +559,7 @@ class KFPWOO_Admin
 					return $sanitary_values;
 				}
 			}
-			
+
 			$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', "Saving config to Kount failed.  Latest changes were lost. " . $response . ", http code:" . $httpcode);
 			$this->kfpwoo_install_response("Failure! Settings were not saved.  The last changes were lost.<br><br>HTTP Error: " . $httpcode . "<br><small>" . $response);
 			return $options_data;
@@ -623,7 +573,7 @@ class KFPWOO_Admin
 		printf(
 			'<input class="regular-text" type="text" name="' . KFPWOO_SETTINGS . '[kount_merchant_id]" id="kount_merchant_id" value="%s"><br/><span class="toggle-description">%s</span><input class="regular-text" type="hidden" name="' . KFPWOO_SETTINGS . '[regenerate_keys]" id="regenerate_keys" value="false"><input class="regular-text" type="hidden" name="' . KFPWOO_SETTINGS . '[store_uuid]" id="store_uuid" value="%s">',
 			isset(KFPWOO_Merchant_Settings::$merchant_id) ? esc_attr(KFPWOO_Merchant_Settings::$merchant_id) : '',
-			"The Kount provided six digit ID",
+			"The Kount provided Merchant or K360 Client ID",
 			isset(KFPWOO_Merchant_Settings::$store_uuid) ? esc_attr(KFPWOO_Merchant_Settings::$store_uuid) : ''
 		);
 	}
@@ -637,12 +587,21 @@ class KFPWOO_Admin
 		);
 	}
 
+	public function kfpwoo_k360_api_key_callback()
+	{
+		printf(
+			'<input class="regular-text" type="text" name="' . KFPWOO_SETTINGS . '[k360_api_key]" id="k360_api_key" value="%s"><br /><span class="toggle-description">%s</span>',
+			isset(KFPWOO_Merchant_Settings::$k360_api_key) ? esc_attr(KFPWOO_Merchant_Settings::$k360_api_key) : '',
+			"The K360 API Key created in K360 Dashboard."
+		);
+	}
+
 	public function kfpwoo_payment_website_callback()
 	{
 		printf(
 			'<input class="regular-text" type="text" name="' . KFPWOO_SETTINGS . '[payment_website]" id="payment_website" value="%s"><br /><span class="toggle-description">%s</span>',
 			isset(KFPWOO_Merchant_Settings::$payment_website) ? esc_attr(KFPWOO_Merchant_Settings::$payment_website) : '',
-			"The website setup in Agent Web Console (AWC) or use 'Default'"
+			"The website setup in Agent Web Console (AWC) or use 'Default' (unused for K360)"
 		);
 	}
 
@@ -718,18 +677,6 @@ class KFPWOO_Admin
 			</select>',
 			isset(KFPWOO_Merchant_Settings::$payment_method) && KFPWOO_Merchant_Settings::$payment_method && KFPWOO_Merchant_Settings::$payment_method == "pre" ? 'selected' : '',
 			isset(KFPWOO_Merchant_Settings::$payment_method) && KFPWOO_Merchant_Settings::$payment_method && KFPWOO_Merchant_Settings::$payment_method == "post" ? 'selected' : ''
-		);
-	}
-
-	public function kfpwoo_enable_account_creation_callback()
-	{
-		printf(
-			'<label class="switch">
-				<input name="' . KFPWOO_SETTINGS . '[is_account_creation_enable]" type="checkbox" id="is_account_creation_enable" value="1" %s>
-				<span class="slider round"></span>
-			</label><br/><span class="toggle-description">%s</span>',
-			isset(KFPWOO_Merchant_Settings::$is_account_creation_enable) && KFPWOO_Merchant_Settings::$is_account_creation_enable ? 'checked' : '',
-			"When enabled, It will provide a risk assessment for an account creation within Woo/WordPress."
 		);
 	}
 

@@ -123,7 +123,6 @@ class KFPWOO_Download_Log_File{
 		$section_array = array (
 			array("Account Information","account-information",''),
 			array("Payment Settings","payment-functionality"),
-			array("Account Creation Settings","account-creation",''),
 		  	array("Event Logging","event_logging",''),
 		  );
 		  return $section_array;

@@ -50,7 +50,7 @@ class KFPWOO_Post_Auth
         //logs class object (responsible for logs)
         $this->event_logging        =  new KFPWOO_Event_logging();
         //current session id
-        $this->current_session_id   =  sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']);
+        $this->current_session_id   =  sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']);
         //Http call
         $this->call_api_obj         =  new KFPWOO_Call_API();
         /**Constants */
@@ -277,6 +277,7 @@ class KFPWOO_Post_Auth
         }
 
         $payload = (object)[
+            $this->constants_text['K360_API_KEY']         =>  KFPWOO_Merchant_Settings::$k360_api_key,
             $this->constants_text['WOO_SITE']             =>  KFPWOO_Merchant_Settings::$payment_website,
             $this->constants_text['WOO_STORE_ID']         =>  KFPWOO_Merchant_Settings::$store_uuid,
             $this->constants_text['MODE']                 =>  $this->constants_text['MODE_NAME'],
@@ -388,7 +389,7 @@ class KFPWOO_Post_Auth
             ];
             KFPWOO_Response_API::kfpwoo_update_order($uo);
         }
-        session_start();
-        unset($_SESSION['KFPWOO_SESSION_ID']);
+        unset($_COOKIE['KFPWOO_SESSION_ID']);
+        setcookie('KFPWOO_SESSION_ID', '', -1, '/'); 
     }
 }

@@ -66,10 +66,6 @@ msgstr ""
 msgid "Order Cancellation Message *"
 msgstr ""
 
-#: admin/class-kount-admin.php:413
-msgid "Account Creation"
-msgstr ""
-
 #: admin/class-kount-admin.php:414
 #: admin/class-kount-admin.php:422
 msgid "Trusted Device"
@@ -287,10 +283,6 @@ msgstr ""
 msgid "Pre auth call failed"
 msgstr ""
 
-#: constants/index.php:200
-msgid "Kount account creation status"
-msgstr ""
-
 #: constants/index.php:202
 msgid "Admin setting saved successfully."
 msgstr ""
@@ -336,10 +328,6 @@ msgstr ""
 
 #: includes/class-kount-settings.php:176
 msgid "Order has been cancelled"
-msgstr ""
-
-#: services/kfpwoo-account-creation.php:94
-msgid "Unable to register."
 msgstr ""
 
 #: services/kfpwoo-login-risk-inquiry.php:213

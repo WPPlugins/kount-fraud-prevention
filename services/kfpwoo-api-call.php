@@ -33,7 +33,7 @@
 class KFPWOO_Call_API {
 
     /**public variables */
-    public $current_session_id, $event_logging, $constants_text;
+    public $event_logging, $constants_text;
 
     /**
      * __construct
@@ -41,8 +41,6 @@ class KFPWOO_Call_API {
      * @return void
      */
     public function __construct() {
-        //current session id
-        $this->current_session_id       =     sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']);
         //logs class object (responsible for logs)
         $this->event_logging            =     new KFPWOO_Event_logging();
         //constants class object (responsible for static text)
@@ -56,6 +54,7 @@ class KFPWOO_Call_API {
      * @return mixed
      */
     public function kfpwoo_call_api($request){
+        $current_session_id = sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']);
         //check for empty request parameter
         if(!empty($request)){
             if($request["call_from"] && $request["call_from"]=="RIS"){
@@ -77,15 +76,15 @@ class KFPWOO_Call_API {
                 'cookies'     => array(),
             );
 
-            $this->event_logging->kfpwoo_info_logs($this->constants_text['API_LOGS'],$this->current_session_id,$this->constants_text['LOG_API_URL']." : ".$request["api_url"]);
-            $this->event_logging->kfpwoo_debug_logs($this->constants_text['API_LOGS'],$this->current_session_id,$this->constants_text['LOG_METHOD']." : ".$request["method"]);
+            $this->event_logging->kfpwoo_info_logs($this->constants_text['API_LOGS'],$current_session_id,$this->constants_text['LOG_API_URL']." : ".$request["api_url"]);
+            $this->event_logging->kfpwoo_debug_logs($this->constants_text['API_LOGS'],$current_session_id,$this->constants_text['LOG_METHOD']." : ".$request["method"]);
 
             /** handling response */
             try{
                 for ($i=0; $i<5; $i++){
                     $response    = wp_remote_request($request["api_url"], $args);
                     if (is_wp_error($response)) {
-                        $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, $this->constants_text['API_RESPONSE'] . $this->constants_text['UNKNOWN_ERROR_OCCURED'] . " : WP_Error" . $response->get_error_message());
+                        $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE'] . $this->constants_text['UNKNOWN_ERROR_OCCURED'] . " : WP_Error" . $response->get_error_message());
                         return $this->kfpwoo_default_response($request["call_from"]);
                     }
                     $response_   = json_decode(wp_remote_retrieve_body($response));
@@ -93,35 +92,35 @@ class KFPWOO_Call_API {
                     $httpcode    = wp_remote_retrieve_response_code($response);
                     switch ($httpcode) {
                         case 200:
-                            $this->event_logging->kfpwoo_info_logs($this->constants_text['API_LOGS'], $this->current_session_id, "Httpcode :".$httpcode);
-                            $this->event_logging->kfpwoo_debug_logs($this->constants_text['API_LOGS'], $this->current_session_id, $this->constants_text['API_RESPONSE']." : ".$response_body.", Httpcode :".$httpcode);
+                            $this->event_logging->kfpwoo_info_logs($this->constants_text['API_LOGS'], $current_session_id, "Httpcode :".$httpcode);
+                            $this->event_logging->kfpwoo_debug_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE']." : ".$response_body.", Httpcode :".$httpcode);
                             return $response_;
                         case 409:
-                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, "Request to ".$request["api_url"]." failed");
-                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, $this->constants_text['API_RESPONSE']." : ".$response_body.", Httpcode :".$httpcode);
+                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "Request to ".$request["api_url"]." failed");
+                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE']." : ".$response_body.", Httpcode :".$httpcode);
                             return $response_;
                         case 400:
                         case 404:
                         case 500:
-                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, "Request to ".$request["api_url"]." failed on try " . $i);
-                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, $this->constants_text['API_RESPONSE']." : ".$response_body.", Httpcode :".$httpcode);
+                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "Request to ".$request["api_url"]." failed on try " . $i);
+                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE']." : ".$response_body.", Httpcode :".$httpcode);
                         default:
-                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, "Request to ".$request["api_url"]." failed on try " . $i);
-                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, $this->constants_text['API_RESPONSE'].$this->constants_text['UNKNOWN_ERROR_OCCURED']." : ".$response_body.", Httpcode :".$httpcode);               
+                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "Request to ".$request["api_url"]." failed on try " . $i);
+                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE'].$this->constants_text['UNKNOWN_ERROR_OCCURED']." : ".$response_body.", Httpcode :".$httpcode);               
                     }
                     usleep(200000); // wait 0.2 seconds before a retry
                 }
                 return $this->kfpwoo_default_response($request["call_from"]);
             }
             catch(Exception $e){
-                $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, "Request to ".$request["api_url"]." failed");
-                $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, $e->getMessage());
+                $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "Request to ".$request["api_url"]." failed");
+                $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $e->getMessage());
                 return $this->kfpwoo_default_response($request["call_from"]);
             }
         }
         /**If request parameter is missing */
         else {
-            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $this->current_session_id, $this->constants_text['MISSING_REQUIRED_REQUEST_FILEDS']);
+            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['MISSING_REQUIRED_REQUEST_FILEDS']);
         }
 
     }

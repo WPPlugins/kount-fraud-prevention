@@ -132,10 +132,33 @@ class KFPWOO_Public {
 	 * It will call when user place order for pre auth
 	 * @return void
 	 */
-	public function kfpwoo_call_ris_request_pre_auth($order_id){
+	public function kfpwoo_call_ris_request_pre_auth($order_id, $posted_data, $order ){
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_get_checkout_page_form_data($order_id);
 	}
+
+
+	/**
+	 * kfpwoo_call_ris_request_pre_auth_order_created
+	 * It will call when user place order for pre auth
+	 * @return void
+	 */
+	public function kfpwoo_call_ris_request_pre_auth_order_created($order ){
+		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
+		$pre_auth->kfpwoo_get_checkout_page_form_data($order->id);
+	}
+
+	
+	/**
+	 * kfpwoo_call_ris_request_pre_auth_order_processed_action
+	 * It will call when user place order for pre auth
+	 * @return void
+	 */
+	public function kfpwoo_call_ris_request_pre_auth_order_processed_action($order ){
+		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
+		$pre_auth->kfpwoo_get_checkout_page_form_data($order->id);
+	}
+
 
 	/**
 	 * kfpwoo_process_payment_completed

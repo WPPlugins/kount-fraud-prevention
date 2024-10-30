@@ -70,10 +70,10 @@ class KFPWOO_Device_Data_Collection
         $merchant_id=KFPWOO_Merchant_Settings::$merchant_id;
         //ddc url
         $data_collector_url = $this->kount_config['DDC_URL'];
+        
         //register and enqueue script
         wp_register_script('kount-script', $data_collector_url.'?m='.$merchant_id.'&s='.$current_session_id, array ('jquery'),null, false);
         wp_enqueue_script('kount-script');
-        //logs
         $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DEVICE_DATA_COLLECTOR']." url=".$data_collector_url.'?m='.$merchant_id.'&s='.$current_session_id);
         $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DDC_URL']." : ".$data_collector_url);
     }

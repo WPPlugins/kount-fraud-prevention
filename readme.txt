@@ -3,12 +3,15 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.5.4
-Stable tag: 2.0.0
+Tested up to: 6.6.2
+Stable tag: 2.0.1
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
 == Description ==
+
+Version 2.x supports Kount K360 Payments and no longer uses PHP Sessions!
+
 Kount's Fraud Protection Platform is the industry choice for advanced protection. Recognized as the leader by analysts such as Forrester, Quadrant, 451 Research, and Frost & Sullivan, Kount is advancing protection throughout the customer Journey. Trusted by over 9,000 top brands, Kount's WooCommerce extension immediately delivers accurate, scalable protection.
 
 Stop chargebacks, reduce manual reviews, and accept more orders while reducing customer friction and false positives. Kount's simple extension delivers the full power of Kount's AI-driven fraud prevention solution. Access the most accurate eCommerce fraud protection to immediately improve your profitability. Kount's automated fraud protection has no negative impacts on the merchant's site and won't add friction to the checkout process, with orders being automatically accepted or declined in less than 250 milliseconds to ensure an optimal customer experience.
@@ -55,10 +58,13 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.0.1
+	* Resolved issue: Improve Device Data Collection by using additiona hooks to different actions since some sites did not function.
+	* Resolved issue: Fixed Device Data Collection on some sites by changing the lifecycle of the Cookie that stores the RIS SESS value.
+	* Resolved issue: Restored the Download button to the UI for Kount logs.
 -   2.0.0
 	* K360 support
-	* updated javascript to be compatible with jquery 3.x
-	* using cookies as opposed to a PHP SESSION
+	* updated javascript to be compatible with jquery 3.x 
 	* discontinued the unused New Account Opening feature
 -	1.1.5
 	* Removed unused features: Removed support for Kount Control.

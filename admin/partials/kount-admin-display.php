@@ -230,7 +230,7 @@ $section_array = $download_obj->kfpwoo_section_data();
 													<p class="submit"><input type="button" name="regenerate_btn" id="regenerate_btn" class="button button-primary" value="Regenerate Consumer key & secret key"></p>
 												<?php
 											}
-											if($row == 3){
+											if($row == 2){
 												?>
 												<table class="form-table" role="presentation">
 													<tbody>

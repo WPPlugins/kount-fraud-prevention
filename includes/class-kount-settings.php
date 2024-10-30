@@ -102,7 +102,9 @@ class KFPWOO_Merchant_Settings
         self::$store_uuid = self::kfpwoo_store_uuid();
         if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
             $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
+            // have the client set a cookie
             setcookie('KFPWOO_SESSION_ID', $s);
+            // set the super global for this running processes
             $_COOKIE['KFPWOO_SESSION_ID'] = $s;
         }
 

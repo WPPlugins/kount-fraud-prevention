@@ -37,7 +37,7 @@ Class KFPWOO_Constants_ {
      */
     public function kfpwoo_constants_text(){
         $constants=[
-            'PLUGIN_VERSION_VALUE'=>'2.0.1',
+            'PLUGIN_VERSION_VALUE'=>'2.0.2',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
@@ -91,6 +91,7 @@ Class KFPWOO_Constants_ {
             'EMAIL_ADDRESS'=>'emailAddress',
             'FIRST_NAME'=>'firstName',
             'LAST_NAME'=>'lastName',
+            'ACCOUNT_CREATION_DATE'=>'accountCreationDate',
             'LINE1'=>'line1',
             'LINE2'=>'line2',
             'CITY'=>'city',

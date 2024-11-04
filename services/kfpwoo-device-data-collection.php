@@ -40,15 +40,16 @@ class KFPWOO_Device_Data_Collection
      * It will all automatically when the call load
      * @return void
      */
-    public function __construct(){
+    public function __construct()
+    {
         //configuration settings
-        $config                         =     new KFPWOO_Config_;
-        $this->kount_config             =     $config->config_();
+        $config = new KFPWOO_Config_;
+        $this->kount_config = $config->config_();
         //constants class object (responsible for static text)
-        $costants_obj                   =     new KFPWOO_Constants_();
-        $this->constants_text           =     $costants_obj->kfpwoo_constants_text();
+        $costants_obj = new KFPWOO_Constants_();
+        $this->constants_text = $costants_obj->kfpwoo_constants_text();
         //logs class object (responsible for logs)
-        $this->event_logging            =     new KFPWOO_Event_logging;
+        $this->event_logging = new KFPWOO_Event_logging;
     }
 
     /**
@@ -65,16 +66,16 @@ class KFPWOO_Device_Data_Collection
             $_COOKIE['KFPWOO_SESSION_ID'] = $s;
         }
 
-        $current_session_id = sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']);
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
         //merchant id
-        $merchant_id=KFPWOO_Merchant_Settings::$merchant_id;
+        $merchant_id = KFPWOO_Merchant_Settings::$merchant_id;
         //ddc url
         $data_collector_url = $this->kount_config['DDC_URL'];
-        
+
         //register and enqueue script
-        wp_register_script('kount-script', $data_collector_url.'?m='.$merchant_id.'&s='.$current_session_id, array ('jquery'),null, false);
+        wp_register_script('kount-script', $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id, array('jquery'), null, false);
         wp_enqueue_script('kount-script');
-        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DEVICE_DATA_COLLECTOR']." url=".$data_collector_url.'?m='.$merchant_id.'&s='.$current_session_id);
-        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DDC_URL']." : ".$data_collector_url);
+        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DEVICE_DATA_COLLECTOR'] . " url=" . $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id);
+        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DDC_URL'] . " : " . $data_collector_url);
     }
 }

@@ -37,12 +37,12 @@ Class KFPWOO_Constants_ {
      */
     public function kfpwoo_constants_text(){
         $constants=[
-            'PLUGIN_VERSION_VALUE'=>'2.0.2',
+            'PLUGIN_VERSION_VALUE'=>'2.0.3',
             'NO_EMAIL_KOUNT'=>'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
             'DEFAULT_PAYMENT_TYPE' => 'NONE',
-            
+
             //RIS meta fields
             'KOUNT_K360_RESPONSE' => 'Response',
             'KOUNT_K360_RULES_TRIGGERED' => 'Rules Triggered',
@@ -61,6 +61,7 @@ Class KFPWOO_Constants_ {
             'KOUNT_EMAIL'=>__('Emails associated with Persona (EMAILS)','kount-fraud-prevention'),
             'KOUNT_DEVICES'=>__('Device associated with Persona (DEVICES)','kount-fraud-prevention'),
             'KOUNT_SESSION_ID'=>__('Session ID (SESS)','kount-fraud-prevention'),
+            'KOUNT_TRIGGERED_RULES'=>__('Triggered Rules','kount-fraud-prevention'),
             'KOUNT_PAYMENT_SITE_ID'=>'kountPaymentSiteID',
             'KOUNT_MERCHANT_ID'=>'kountMerchantID',
             'WOO_CONSUMER_KEY'=>'wooConsumerKey',
@@ -289,7 +290,8 @@ Class KFPWOO_Constants_ {
             'KOUNT_CARDS' => 'kount_CARDS',
             'KOUNT_EMAIL' => 'kount_EMAIL',
             'KOUNT_DEVICES' => 'kount_DEVICES',
-            'KOUNT_SESSION_ID' => 'kount_SESSION_ID'
+            'KOUNT_SESSION_ID' => 'kount_SESSION_ID',
+            'KOUNT_TRIGGERED_RULES' => 'kount_TRIGGERED_RULES'
         ];
         return $kount_response_details;
     }

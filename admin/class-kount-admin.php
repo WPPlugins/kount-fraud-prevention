@@ -190,7 +190,7 @@ class KFPWOO_Admin
 		$path = $logging->kfpwoo_get_log_filename() . '-' . $request->get_param("date");
 		$name = basename($path);
 
-		// get the file mime type 
+		// get the file mime type
 		$finfo = finfo_open(FILEINFO_MIME_TYPE);
 		$mime_type = finfo_file($finfo, $path);
 
@@ -299,8 +299,6 @@ class KFPWOO_Admin
 
 		echo '<strong>Omniscore: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_OMNISCORE'], true)) . '<br />';
 		echo '<strong>Response: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_RESPONSE'], true)) . '<br />';
-		echo '<strong>Response Reason: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON'], true)) . '<br />';
-		echo '<strong>Rules Triggered: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED'], true)) . '<br />';
 
 		$tran = $order->get_meta($this->kount_ris_response_details['KOUNT_TRANSACTION_ID'], true);
 		$k360 = $this->site_config['K360_URL'] . $tran;
@@ -310,6 +308,7 @@ class KFPWOO_Admin
 		echo '<strong>' . esc_attr($this->site_constants['KOUNT_EMAIL']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_EMAIL'], true)) . '<br />';
 		echo '<strong>' . esc_attr($this->site_constants['KOUNT_DEVICES']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_DEVICES'], true)) . '<br />';
 
+		echo '<strong>Triggered Rules: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_TRIGGERED_RULES'], true)) . '<br />';
 		echo '</p></div>';
 	}
 
@@ -345,7 +344,7 @@ class KFPWOO_Admin
 			76 // position
 		);
 	}
-	
+
 	/**
 	 * kfpwoo_setting_page_init
 	 * It will render a page when kount clicked

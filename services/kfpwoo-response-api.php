@@ -58,7 +58,7 @@ class KFPWOO_Response_API{
             self::$event_logging->kfpwoo_error_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['ORDER_NOT_FOUND']);
             return;
         }
-        self::$order = wc_get_order($order_id); 
+        self::$order = wc_get_order($order_id);
         if (!self::$order) {
             self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"", "wc_get_order returned false for order_id " . $order_id);
             return;
@@ -141,7 +141,7 @@ class KFPWOO_Response_API{
 
     /**
      * kfpwoo_add_kount_details_for_order
-     * It will add RIS meta details on order
+     * It will add meta details on order, which is slightly different for RIS and K360.
      * @param  mixed $response
      * @return void
      */
@@ -150,13 +150,12 @@ class KFPWOO_Response_API{
             $order_metadata = [
                 self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE']       => $data['SCOR'],
                 self::$kount_ris_response_details['KOUNT_RIS_RESPONSE']        => $data['AUTO'],
-                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON'] => $data['REASON_CODE'],
-                self::$kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED'] => $data['RULES_TRIGGERED'],
                 self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']      => $data['TRAN'],
                 self::$kount_ris_response_details['KOUNT_KAPT']                => $data['KAPT'],
                 self::$kount_ris_response_details['KOUNT_CARDS']               => $data['CARDS'],
                 self::$kount_ris_response_details['KOUNT_EMAIL']               => $data['EMAILS'],
-                self::$kount_ris_response_details['KOUNT_DEVICES']             => $data['DEVICES']
+                self::$kount_ris_response_details['KOUNT_DEVICES']             => $data['DEVICES'],
+                self::$kount_ris_response_details['KOUNT_TRIGGERED_RULES']     => $data['TRIGGERED_RULES']
             ];
         } else {
             $order_metadata = [
@@ -171,10 +170,11 @@ class KFPWOO_Response_API{
                 self::$kount_ris_response_details['KOUNT_CARDS']               => $data['CARDS'],
                 self::$kount_ris_response_details['KOUNT_EMAIL']               => $data['EMAILS'],
                 self::$kount_ris_response_details['KOUNT_DEVICES']             => $data['DEVICES'],
-                self::$kount_ris_response_details["KOUNT_SESSION_ID"]          => $data['SESS']
+                self::$kount_ris_response_details["KOUNT_SESSION_ID"]          => $data['SESS'],
+                self::$kount_ris_response_details['KOUNT_TRIGGERED_RULES']     => $data['TRIGGERED_RULES']
             ];
         }
-        
+
         //updating meta details
         foreach($order_metadata as $key =>$value){
             self::$order->update_meta_data($key, $value);

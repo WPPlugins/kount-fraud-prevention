@@ -3,8 +3,8 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.6.2
-Stable tag: 2.0.2
+Tested up to: 6.7
+Stable tag: 2.0.3
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -58,6 +58,8 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.0.3
+    * Displaying Triggered Rules in the Admin order details. Removed some unnecessary fields for K360 order details.
 -   2.0.2
     * Resolved issue: Fixed several PHP warning logs related to array access.
 -   2.0.1
@@ -66,7 +68,7 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 	* Resolved issue: Restored the Download button to the UI for Kount logs.
 -   2.0.0
 	* K360 support
-	* updated javascript to be compatible with jquery 3.x 
+	* updated javascript to be compatible with jquery 3.x
 	* discontinued the unused New Account Opening feature
 -	1.1.5
 	* Removed unused features: Removed support for Kount Control.
@@ -77,7 +79,7 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 -	1.1.3
 	* Resolved issue: Fixed saving the Kount plugin configuration after enabling Test Mode.
 -	1.1.2
-	* Resolved issue: Upon an environment error where the cartID is missing, submit a fraud assessment.  Then, store and reuse the Kount Command SESS value. 
+	* Resolved issue: Upon an environment error where the cartID is missing, submit a fraud assessment.  Then, store and reuse the Kount Command SESS value.
 -	1.1.1
 	* Resolved issue: Handle Woo Commerce order API failures
 	* Retry http requests of Kount services in the case communication fails.
@@ -85,17 +87,17 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 	* Support for WooCommerce High-Performance Order Storage (HPOS) has been added.
 	* The Kount Transaction ID displayed with a WooCommerce Order is now a hyperlink. This link launches Kount transaction details in the Agent Web Console (AWC)
 -	1.0.20
-	* Feature enhancement: Pre-Auth requests are processed synchronously.  The reply includes the full set of assessment fields, which are 
+	* Feature enhancement: Pre-Auth requests are processed synchronously.  The reply includes the full set of assessment fields, which are
 	  stored in the order data.
 -	1.0.19
 	* Resolved issue: Handle error cases where Woo Commerce framework passes error objects and nil values to the Kount Plugin.
--   1.0.18    
+-   1.0.18   
 	* Resolved issue: Validate the $order parameter passed from WooCommerce filter "woocommerce_thankyou_order_received_text" is not null.
 -	1.0.17
 	* Feature enhancement: Increased the HTTP client timeout from 5 to 35 seconds when making web requests to Kount.
 -	1.0.16
-	* Resolved issue: Prior to this update, if you didn't select Save Changes during configuration of Kount and then removed the plugin, 
-	* some app related data could have remained in WordPress. Now when you uninstall Kount, the app is successfully removed, including 
+	* Resolved issue: Prior to this update, if you didn't select Save Changes during configuration of Kount and then removed the plugin,
+	* some app related data could have remained in WordPress. Now when you uninstall Kount, the app is successfully removed, including
 	* all related files.
 	* Resolved issue: The payment type is now sent without conditional modifications.
 -	1.0.15
@@ -105,7 +107,7 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 -	1.0.13
 	* Feature enhancement: My Account Login page now prevents logins for accounts that are designated as Declined
 	* Resolved issue: Replaced the Website ID configuration from Account Creation Settings with configured value from Payment Settings
-	* Resolved issue: Removed x-correlation-id header from http request  
+	* Resolved issue: Removed x-correlation-id header from http request
 	* Resolved issue: Fixed an issue where the configuration value “Test Mode” was being disabled
 	* Resolved issue: Fixed an issue where the configuration data from the previously removed Kount plugin was not deleted; now when the plugin is deleted, the configuration data is also deleted
 -	1.0.12

@@ -391,6 +391,7 @@ class KFPWOO_Post_Auth
                 'CARDS' => $response->CARDS,
                 'EMAILS' => $response->EMAILS,
                 'DEVICES' => $response->DEVICES,
+                'TRIGGERED_RULES' => $response->TRIGGERED_RULES,
             ];
             KFPWOO_Response_API::kfpwoo_update_order($uo);
         }

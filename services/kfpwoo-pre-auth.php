@@ -343,6 +343,7 @@ class KFPWOO_Pre_Auth
             'CARDS' => $response->CARDS,
             'EMAILS' => $response->EMAILS,
             'DEVICES' => $response->DEVICES,
+            'TRIGGERED_RULES' => $response->TRIGGERED_RULES,
         ];
         KFPWOO_Response_API::kfpwoo_update_order($uo);
         $this->kfpwoo_check_auto_status($response);
@@ -460,8 +461,8 @@ class KFPWOO_Pre_Auth
     }
 
     /**
-     * determine RIS Auth 422   based on order status 
-     * @return string 
+     * determine RIS Auth 422   based on order status
+     * @return string
      */
     private function determineAuto()
     {
@@ -517,7 +518,7 @@ class KFPWOO_Pre_Auth
 
     /**
      * kfpwoo_payload_after_payment
-     * 
+     *
      * @param  string $transaction_id
      * @param  string $auth
      * @return object

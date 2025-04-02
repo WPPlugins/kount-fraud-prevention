@@ -38,10 +38,10 @@ if (!function_exists('k_getenv_docker')) {
 define('KFPWOO_REQUEST_ROUTER_URL',           k_getenv_docker('KOUNT_REQUEST_ROUTER',           'https://api.kount.com'));
 define('KFPWOO_DDC_URL',                      k_getenv_docker('KOUNT_DDC_URL',                  'https://ssl.kaptcha.com/collect/sdk'));
 define('KFPWOO_AWC_URL',                      k_getenv_docker('KOUNT_AWC_URL',                  'https://portal.kount.net/workflow/detail.html?id='));
-define('KFPWOO_K360_URL',                     k_getenv_docker('KOUNT_K360_URL',                 'https://app.kount.com/event-analysis-v2/order/'));
+define('KFPWOO_K360_URL',                     k_getenv_docker('KOUNT_K360_URL',                 'https://app.kount.com/event-analysis/order/'));
 define('KFPWOO_ENS_URL',                      k_getenv_docker('KOUNT_ENS_URL',                  'https://ens-orchestrator.prod06.prd.eds.us-west-2.aws.efx/ens/platform/woocommerce/shop/'));
 define('KFPWOO_SECONDARY_REQUEST_ROUTER_URL', k_getenv_docker('KOUNT_SECONDARY_REQUEST_ROUTER', 'https://api-sandbox.kount.com'));
 define('KFPWOO_SECONDARY_DDC_URL',            k_getenv_docker('KOUNT_SECONDARY_DDC_URL',        'https://tst.kaptcha.com/collect/sdk'));
 define('KFPWOO_SECONDARY_AWC_URL',            k_getenv_docker('KOUNT_SECONDARY_AWC_URL',        'https://portal.test.kount.net/workflow/detail.html?id='));
-define('KFPWOO_SECONDARY_K360_URL',           k_getenv_docker('KOUNT_SECONDARY_K360_URL',       'https://app.kount.com/event-analysis-v2/order/'));
+define('KFPWOO_SECONDARY_K360_URL',           k_getenv_docker('KOUNT_SECONDARY_K360_URL',       'https://app-sandbox.kount.com/event-analysis/order/'));
 define('KFPWOO_SECONDARY_ENS_URL',            k_getenv_docker('KOUNT_ENS_URL',                  'https://ens-orchestrator.sandbox13.uat.eds.us-west-2.aws.efx/ens/platform/woocommerce/shop/'));

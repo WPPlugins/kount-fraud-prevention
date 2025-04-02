@@ -69,7 +69,6 @@ class KFPWOO_Public {
 
 		$this->plugin_name = $plugin_name;
 		$this->version = $version;
-
 	}
 
 	/**
@@ -114,12 +113,18 @@ class KFPWOO_Public {
 		 * class.
 		 */
 
-		wp_enqueue_script( $this->plugin_name, plugin_dir_url( __FILE__ ) . 'js/kount-public.js', array( 'jquery' ), $this->version, false );
+		wp_enqueue_script(
+			$this->plugin_name,
+			plugin_dir_url(__FILE__) . 'js/kount-public.js', 
+			array('jquery'), 
+			$this->version, 
+			false
+		);
 	}
 
 	/**
 	 * Load Services as required
-	*/
+	 */
 	private function kfpwoo_load($services){
 		$classFileName = strtolower(str_replace('_','-', $services));
 		require_once plugin_dir_path( dirname( __FILE__ ) ).'/services/' . $classFileName . '.php';
@@ -148,7 +153,7 @@ class KFPWOO_Public {
 		$pre_auth->kfpwoo_get_checkout_page_form_data($order->id);
 	}
 
-	
+
 	/**
 	 * kfpwoo_call_ris_request_pre_auth_order_processed_action
 	 * It will call when user place order for pre auth

@@ -39,7 +39,7 @@ class KFPWOO_Post_Auth
     /**public variable*/
     public $order;
     /**Private variables*/
-    private $call_api_obj, $event_logging, $coupon_total, $payment_status, $constants_text, $payment_type, $order_status, $kount_auto_status, $kount_ris_response_details, $site_config, $discount;
+    private $call_api_obj, $event_logging, $coupon_total, $constants_text, $payment_type, $order_status, $kount_auto_status, $kount_ris_response_details, $site_config, $discount;
 
     /**
      * __construct
@@ -54,12 +54,12 @@ class KFPWOO_Post_Auth
         //Http call
         $this->call_api_obj = new KFPWOO_Call_API();
         /**Constants */
-        $costants_obj = new KFPWOO_Constants_();
-        $this->constants_text = $costants_obj->kfpwoo_constants_text();
-        $this->payment_type = $costants_obj->kfpwoo_payment_type();
-        $this->order_status = $costants_obj->kfpwoo_order_status();
-        $this->kount_auto_status = $costants_obj->kfpwoo_auto_status();
-        $this->kount_ris_response_details = $costants_obj->kfpwoo_ris_response_details();
+        $constants_obj = new KFPWOO_Constants_();
+        $this->constants_text = $constants_obj->kfpwoo_constants_text();
+        $this->payment_type = $constants_obj->kfpwoo_payment_type();
+        $this->order_status = $constants_obj->kfpwoo_order_status();
+        $this->kount_auto_status = $constants_obj->kfpwoo_auto_status();
+        $this->kount_ris_response_details = $constants_obj->kfpwoo_ris_response_details();
         /**configuration */
         $config_obj = new KFPWOO_Config_();
         $this->site_config = $config_obj->config_();
@@ -78,7 +78,6 @@ class KFPWOO_Post_Auth
         if (!$this->order->get_meta('kount_ris_is_assessment_sent', true)) {
             $this->order->update_meta_data('kount_ris_is_assessment_sent', true);
             $this->order->save();
-            $this->payment_status = $this->constants_text['PAYMENT_SUCCESS_STATUS'];
             $this->kfpwoo_http_request();
             $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
             $this->event_logging->kfpwoo_info_logs($this->constants_text['POST_AUTH_LOGS'], $current_session_id, $this->constants_text['PAYMENT_STATUS'] . " : " . $this->constants_text['PAYMENT_SUCCESS_STATUS']);
@@ -261,21 +260,11 @@ class KFPWOO_Post_Auth
             $shipping_method = $item->get_method_title();
         }
 
-        if ($this->payment_status == $this->constants_text['PAYMENT_SUCCESS_STATUS']) {
-            $trans_status = 'A';
-            $payment_type = $this->order->get_payment_method_title();
-            $payment_type = $this->kfpwoo_get_mapped_payment_type($payment_type);
-        } else if ($this->payment_status == $this->constants_text['PAYMENT_FAILED_STATUS']) {
-            $trans_status = 'D';
-            $payment_type = $this->order->get_payment_method_title();
-            $payment_type = $this->kfpwoo_get_mapped_payment_type($payment_type);
-        } else {
-            $trans_status = 'E';
-            $payment_type = $this->constants_text['DEFAULT_PAYMENT_TYPE'];
-        }
+        $trans_status = 'A'; // marked as success since payment succeeded (i.e. the thank you page was reached and this function was called)
+        $payment_type = $this->order->get_payment_method_title();
+        $payment_type = $this->kfpwoo_get_mapped_payment_type($payment_type);
 
         if ($order_details['total'] == 0) {
-            $trans_status = 'A';
             $payment_type = $this->constants_text['DEFAULT_PAYMENT_TYPE'];
         }
 

@@ -62,7 +62,7 @@ class KFPWOO_Device_Data_Collection
     {
         if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
             $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
-            setcookie('KFPWOO_SESSION_ID', $s);
+            setcookie('KFPWOO_SESSION_ID', $s,0 , "/");
             $_COOKIE['KFPWOO_SESSION_ID'] = $s;
         }
 
@@ -73,8 +73,18 @@ class KFPWOO_Device_Data_Collection
         $data_collector_url = $this->kount_config['DDC_URL'];
 
         //register and enqueue script
-        wp_register_script('kount-script', $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id, array('jquery'), null, false);
-        wp_enqueue_script('kount-script');
+        if (!wp_script_is('kount-script', 'enqueued')) {
+            wp_register_script('kount-script', $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id, array('jquery'), null, false);
+            wp_enqueue_script('kount-script');
+
+            $this->event_logging->kfpwoo_debug_logs(
+                "kfpwoo_device_data_collector_sdk",
+                "",
+                "!wp_script_is('kount-script', 'enqueued')"
+            );
+        }
+
+
         $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DEVICE_DATA_COLLECTOR'] . " url=" . $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id);
         $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DDC_URL'] . " : " . $data_collector_url);
     }

@@ -559,8 +559,12 @@ class KFPWOO_Admin
 				}
 			}
 
-			$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', "Saving config to Kount failed.  Latest changes were lost. " . $response . ", http code:" . $httpcode);
-			$this->kfpwoo_install_response("Failure! Settings were not saved.  The last changes were lost.<br><br>HTTP Error: " . $httpcode . "<br><small>" . $response);
+			if (is_wp_error($response)) {
+				$this->event_logging->kfpwoo_info_logs('Failure! Settings save failed.', '', __("WP_Error: " . $response->get_error_message()));
+			} else {
+				$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', "Saving config to Kount failed.  Latest changes were lost. " . wp_json_encode($response) . ", http code:" . $httpcode);
+				$this->kfpwoo_install_response("Failure! Settings were not saved.  The last changes were lost.<br><br>HTTP Error: " . $httpcode . "<br><small>" . $response);
+			}
 			return $options_data;
 		} catch (Exception $e) {
 			$this->kfpwoo_install_response(__($e->getMessage(), 'kount-fraud-prevention'));

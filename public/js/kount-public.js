@@ -31,7 +31,7 @@
 
 	 /**Add data evevt on body */
 	document.body.setAttribute("data-event","load");
-	
+
 	$(window).on('load', function() {
 		/***Add class on body**/
 		var kountClassName = 'kaxsdc';

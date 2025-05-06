@@ -29,10 +29,10 @@
 	 * practising this, we should strive to set a better example in our own work.
 	 */
 
-	 /**Add data evevt on body */
-	document.body.setAttribute("data-event","load");
-
 	$(window).on('load', function() {
+		/**Add data event on body */
+		document.body.setAttribute("data-event","load");
+
 		/***Add class on body**/
 		var kountClassName = 'kaxsdc';
 		$('body').addClass(kountClassName);

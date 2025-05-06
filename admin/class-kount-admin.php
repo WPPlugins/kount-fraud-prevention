@@ -346,42 +346,90 @@ class KFPWOO_Admin
 	}
 
 	/**
-	 * kfpwoo_setting_page_init
-	 * It will render a page when kount clicked
+	 * kfpwoo_init_settings_k360
+	 * It will render the settings page with K360 settings when Kount clicked in the WordPress Admin menu.
 	 * @return void
 	 */
-	public function kfpwoo_setting_page_init()
+	public function kfpwoo_init_settings_k360()
 	{
-
-		register_setting(
-			'kfpwoo_option_group', // option_group
-			KFPWOO_SETTINGS, // option_name
-			array($this, 'kfpwoo_sanitize') // sanitize_callback
-		);
-
-		// Account Section
+		// Settings Section
 		$account_information = 'kount_account_information';
-		$this->kfpwoo_add_section($account_information, '', 'account-information');
-		$this->kfpwoo_add_input('is_plugin_enable', __('Enable Plugin', 'kount-fraud-prevention'), 'kfpwoo_enable_plugin_callback', $account_information, 'account-information');
-		$this->kfpwoo_add_input('kount_merchant_id', __('Client/Merchant ID *', 'kount-fraud-prevention'), 'kfpwoo_merchant_id_callback', $account_information, 'account-information');
-		$this->kfpwoo_add_input('test_mode_enable', __('Enable Test Mode', 'kount-fraud-prevention'), 'kfpwoo_enable_test_mode_callback', $account_information, 'account-information');
+		$this->kfpwoo_add_section($account_information, '', 'kount-settings');
+		// things that might change go before the test mode toggle
+		$this->kfpwoo_add_input('kount_merchant_id', __('Client ID', 'kount-fraud-prevention'), 'kfpwoo_client_id_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('k360_api_key', __('Kount 360 API Key', 'kount-fraud-prevention'), 'kfpwoo_k360_api_key_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('test_mode_enable', __('Enable Test Mode', 'kount-fraud-prevention'), 'kfpwoo_enable_test_mode_callback_360', $account_information, 'kount-settings');
 
-		// Payment Section
-		$payment_section = 'kount_payment_section';
-		$this->kfpwoo_add_section($payment_section, '', 'payment-functionality');
-		$this->kfpwoo_add_input('is_payment_enable', __('Payment Risk Assessment', 'kount-fraud-prevention'), 'kfpwoo_enable_payment_callback', $payment_section, 'payment-functionality');
-		$this->kfpwoo_add_input('payment_method', __('Payment Workflow Mode', 'kount-fraud-prevention'), 'kfpwoo_select_payment_method_callback', $payment_section, 'payment-functionality');
-		$this->kfpwoo_add_input('api_key', __('Kount Command API Key', 'kount-fraud-prevention'), 'kfpwoo_api_key_callback', $payment_section, 'payment-functionality');
-		$this->kfpwoo_add_input('k360_api_key', __('Kount 360 API Key', 'kount-fraud-prevention'), 'kfpwoo_k360_api_key_callback', $payment_section, 'payment-functionality');
-		$this->kfpwoo_add_input('ens_url', __('ENS Callback URL', 'kount-fraud-prevention'), 'kfpwoo_ens_url_callback', $payment_section, 'payment-functionality');
-		$this->kfpwoo_add_input('payment_website', __('Website ID *', 'kount-fraud-prevention'), 'kfpwoo_payment_website_callback', $payment_section, 'payment-functionality');
-		$this->kfpwoo_add_input('order_cancellation_message', __('Order Cancellation Message *', 'kount-fraud-prevention'), 'kfpwoo_order_cancellation_message_callback', $payment_section, 'payment-functionality');
+		// unchanging items go after the test mode
+		$this->kfpwoo_add_input('payment_method', __('Payment Workflow Mode', 'kount-fraud-prevention'), 'kfpwoo_select_payment_method_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('order_cancellation_message', __('Order Cancellation Message', 'kount-fraud-prevention'), 'kfpwoo_order_cancellation_message_callback', $account_information, 'kount-settings');
 
 		// Account Logging Section
 		$event_logging_section = 'KFPWOO_Event_logging_section';
 		$this->kfpwoo_add_section($event_logging_section, '', 'event_logging');
 		$this->kfpwoo_add_input('logs_level', __('Select logs level', 'kount-fraud-prevention'), 'kfpwoo_select_log_level_callback', $event_logging_section, 'event_logging');
 		$this->kfpwoo_add_input('delete_logs_in', __('Logs delete duration (in days)', 'kount-fraud-prevention'), 'kfpwoo_delete_logs_in_callback', $event_logging_section, 'event_logging');
+	}
+
+	/**
+	 * kfpwoo_init_settings_ris
+	 * It will render the settings page with RIS settings when kount clicked
+	 * @return void
+	 */
+	public function kfpwoo_init_settings_ris()
+	{
+		// Account Section
+		$account_information = 'kount_account_information';
+		$this->kfpwoo_add_section($account_information, '', 'kount-settings');
+		// things that might change go before the test mode toggle
+		$this->kfpwoo_add_input('kount_merchant_id', __('Merchant ID', 'kount-fraud-prevention'), 'kfpwoo_merchant_id_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('api_key', __('Kount Command API Key', 'kount-fraud-prevention'), 'kfpwoo_api_key_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('payment_website', __('Website ID', 'kount-fraud-prevention'), 'kfpwoo_payment_website_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('test_mode_enable', __('Enable Test Mode', 'kount-fraud-prevention'), 'kfpwoo_enable_test_mode_callback_ris', $account_information, 'kount-settings');
+
+		// unchanging items go after the test mode
+		$this->kfpwoo_add_input('payment_method', __('Payment Workflow Mode', 'kount-fraud-prevention'), 'kfpwoo_select_payment_method_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('ens_url', __('ENS Callback URL', 'kount-fraud-prevention'), 'kfpwoo_ens_url_callback', $account_information, 'kount-settings');
+		$this->kfpwoo_add_input('order_cancellation_message', __('Order Cancellation Message', 'kount-fraud-prevention'), 'kfpwoo_order_cancellation_message_callback', $account_information, 'kount-settings');
+
+		// Account Logging Section
+		$event_logging_section = 'KFPWOO_Event_logging_section';
+		$this->kfpwoo_add_section($event_logging_section, '', 'event_logging');
+		$this->kfpwoo_add_input('logs_level', __('Select logs level', 'kount-fraud-prevention'), 'kfpwoo_select_log_level_callback', $event_logging_section, 'event_logging');
+		$this->kfpwoo_add_input('delete_logs_in', __('Logs delete duration (in days)', 'kount-fraud-prevention'), 'kfpwoo_delete_logs_in_callback', $event_logging_section, 'event_logging');
+	}
+
+	/**
+	 * kfpwoo_setting_page_init
+	 * It will render the appropriate settings page with RIS settings when kount clicked.
+	 * NOTE: the Kount interface is enabled or disabled in the Plugins menu with the "Deactivate" choice.
+	 * @return void
+	 */
+	public function kfpwoo_setting_page_init()
+	{
+		register_setting(
+			'kfpwoo_option_group', // option_group
+			KFPWOO_SETTINGS, // option_name
+			array('sanitize_callback' => array($this, 'kfpwoo_sanitize')) // sanitize_callback
+		);
+
+		// DEBUG
+		$class = new ReflectionClass('KFPWOO_Merchant_Settings');
+		$staticProperties = $class->getStaticProperties();
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - init: " . print_r($staticProperties, true));
+		// END DEBUG
+
+		// if no api key is set up, show K360
+		$isK360 = KFPWOO_Merchant_Settings::$api_key == "" &&
+					(KFPWOO_Merchant_Settings::$k360_api_key == "" ||
+					 KFPWOO_Merchant_Settings::$k360_api_key != "" &&
+					 strtoupper(KFPWOO_Merchant_Settings::$k360_api_key) !="USE RIS");
+
+		if ($isK360) {
+			$this->kfpwoo_init_settings_k360();
+		} else {
+			$this->kfpwoo_init_settings_ris();
+		}
 	}
 
 	/**
@@ -433,13 +481,30 @@ class KFPWOO_Admin
 	public function kfpwoo_sanitize($input)
 	{
 		$sanitary_values = array();
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - sanitize: " . print_r($input, true));
 
-		if (isset($input['is_payment_enable'])) {
-			$sanitary_values['is_payment_enable'] = sanitize_text_field($input['is_payment_enable']);
+		// if being told to "USE RIS" this is handled now - it should then display RIS settings and k360_api_key will no longer be an input
+		if (isset($input['k360_api_key']) && strtoupper($input['k360_api_key']) === "USE RIS") {
+			return $input;
 		}
+
+		// check for the case of migrating to K360
+		$siteTest = strtoupper($input['payment_website']);
+		$siteIsMigration = $siteTest == "MIGRATE TO K360" || $siteTest == "UPGRADE TO K360";
+		if ($siteIsMigration) {
+			// the k360 api key is coming in via the api_key
+			$input['k360_api_key'] = $input['api_key'];
+			unset($input['api_key']);
+		}
+
+		// now, if they are using the k360 api key, they should be committed to k360
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - after use ris check");
+
 		if (isset($input['payment_method'])) {
 			$sanitary_values['payment_method'] = sanitize_text_field($input['payment_method']);
 		}
+
+		// ris only
 		if (isset($input['kount_merchant_id'])) {
 			$sanitary_values['kount_merchant_id'] = sanitize_text_field($input['kount_merchant_id']);
 		}
@@ -479,10 +544,6 @@ class KFPWOO_Admin
 			$sanitary_values['order_cancellation_message'] = sanitize_text_field($input['order_cancellation_message']);
 		}
 
-		if (isset($input['is_plugin_enable'])) {
-			$sanitary_values['is_plugin_enable'] = sanitize_text_field($input['is_plugin_enable']);
-		}
-
 		if (isset($input['test_mode_enable'])) {
 			$sanitary_values['test_mode_enable'] = sanitize_text_field($input['test_mode_enable']);
 		}
@@ -499,18 +560,66 @@ class KFPWOO_Admin
 			$sanitary_values['delete_logs_in'] = sanitize_text_field($input['delete_logs_in']);
 		}
 
+		// now, if they are using the k360 api key, they should be committed to k360
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - here 1: " . print_r($sanitary_values, true));
+
 		$options_data = get_option(KFPWOO_SETTINGS);
+
+		// now, if they are using the k360 api key, they should be committed to k360
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - here 2: " . print_r($options_data, true));
+
+		// if there are saved options and k360_api_key is 'USE RIS', pretend nothing is saved
+		// NOTE: IF migrating to K360, want to act like an install because it generates the Event Webhook
+		if (is_array($options_data) &&
+				array_key_exists("k360_api_key", $options_data) &&
+				strtoupper($options_data["k360_api_key"]) == "USE RIS") {
+			// save the options in case of an error being returned
+			$saved_options_data = $options_data;
+
+			unset($options_data);
+
+			if (!$siteIsMigration) {
+				// make sure the server knows to use ris
+				$sanitary_values['k360_api_key'] = "use ris";
+			}
+		}
+
 		$test_changed = (isset($input['test_mode_enable']) xor KFPWOO_Merchant_Settings::$test_mode_enable);
 		if (!$options_data || $test_changed) {
 			$api_method = 'POST';
 		} else {
 			$api_method = 'PUT';
 		}
+
+		// now, if they are using the k360 api key, they should be committed to k360
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - here 3: $api_method");
+
+		// since k360 is the default only supply the Command api key if no k360 key
+		// NOTE: sending on "use ris" because the server side is also set to default to k360
+		if (isset($sanitary_values["k360_api_key"]) &&
+				(strlen($sanitary_values["k360_api_key"]) > 0) &&
+				($sanitary_values['k360_api_key'] != "use ris")) {
+			$apiKey360 = $sanitary_values["k360_api_key"];
+			$apiKey = "";
+		} else {
+			$apiKey360 = "use ris";
+			$apiKey =  (isset($sanitary_values['api_key']) ? $sanitary_values['api_key'] : "");
+
+		}
+
+		// now, if they are using the k360 api key, they should be committed to k360
 		$headers = array(
 			'X-Kount-Hash' => KFPWOO_Merchant_Settings::$x_kount_hash,
-			'Authorization' => 'Bearer ' . (isset($input['api_key']) ? $input['api_key'] : ''),
 			'Content-Type' => 'application/json'
 		);
+
+		// only include API key if it is a Command site
+		if (strlen($apiKey) > 0) {
+			$headers["Authorization"] = "Bearer " . $apiKey;
+		}
+
+		// now, if they are using the k360 api key, they should be committed to k360
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - headers: " . print_r($headers, true));
 
 		$api_url = (isset($input['test_mode_enable']) ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
 
@@ -521,13 +630,13 @@ class KFPWOO_Admin
 			$this->site_constants['KOUNT_PAYMENT_SITE_ID'] => (isset($sanitary_values["payment_website"]) ? sanitize_text_field($sanitary_values["payment_website"]) : ''),
 			$this->site_constants['WOO_AUTHENTICATION_TOKEN'] => (isset($sanitary_values["consumer_secret"]) ? sanitize_text_field($sanitary_values["consumer_key"] . $sanitary_values["consumer_secret"]) : ''),
 			$this->site_constants['WOO_API_BASE_URL'] => get_rest_url() . $this->site_config['WOO_API_ENDPOINTS'],
-			$this->site_constants['K360_API_KEY'] => (isset($sanitary_values["k360_api_key"]) ? sanitize_text_field($sanitary_values["k360_api_key"]) : ''),
+			$this->site_constants['K360_API_KEY'] => $apiKey360,
 		];
 		/**Request parameter */
 		$args = array(
 			'body' => wp_json_encode($payload),
 			'method' => $api_method,
-			'timeout' => '5',
+			'timeout' => '20',
 			'redirection' => '5',
 			'httpversion' => '1.0',
 			'blocking' => true,
@@ -538,7 +647,7 @@ class KFPWOO_Admin
 		try {
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_API_URL'] . " : " . $api_url);
 			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_METHOD'] . " : " . $api_method);
-			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', 'install payload" : ' . $args['body']);
+			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', 'install args" : ' . print_r($args, true));
 			$response = wp_remote_request($api_url, $args);
 			if (is_wp_error($response)) {
 				$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', 'Failure with WP_Error: ' . $response->get_error_message());
@@ -555,8 +664,19 @@ class KFPWOO_Admin
 						$sanitary_values['x_kount_hash'] = KFPWOO_Merchant_Settings::$x_kount_hash;
 						$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['SETTING_UPDATED_SUCCESSFULLY'] . ", Httpcode : " . $httpcode);
 					}
+
+					// if we successfully saved the migration information, clear out the payment site id so it doesn't cause future issues
+					if ($siteIsMigration) {
+						$sanitary_values['payment_website'] = "";
+					}
+
 					return $sanitary_values;
 				}
+			}
+
+			// since we have an error state, return the previous options data, if we were trying to do a migration to k360
+			if (isset($saved_options_data)) {
+				$options_data = $saved_options_data;
 			}
 
 			if (is_wp_error($response)) {
@@ -565,18 +685,31 @@ class KFPWOO_Admin
 				$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', "Saving config to Kount failed.  Latest changes were lost. " . wp_json_encode($response) . ", http code:" . $httpcode);
 				$this->kfpwoo_install_response("Failure! Settings were not saved.  The last changes were lost.<br><br>HTTP Error: " . $httpcode . "<br><small>" . $response);
 			}
+
 			return $options_data;
 		} catch (Exception $e) {
 			$this->kfpwoo_install_response(__($e->getMessage(), 'kount-fraud-prevention'));
 		}
 	}
 
+	// Only used to render the field for calling Command/RIS
 	public function kfpwoo_merchant_id_callback()
 	{
 		printf(
 			'<input class="regular-text" type="text" name="' . KFPWOO_SETTINGS . '[kount_merchant_id]" id="kount_merchant_id" value="%s"><br/><span class="toggle-description">%s</span><input class="regular-text" type="hidden" name="' . KFPWOO_SETTINGS . '[regenerate_keys]" id="regenerate_keys" value="false"><input class="regular-text" type="hidden" name="' . KFPWOO_SETTINGS . '[store_uuid]" id="store_uuid" value="%s">',
 			isset(KFPWOO_Merchant_Settings::$merchant_id) ? esc_attr(KFPWOO_Merchant_Settings::$merchant_id) : '',
-			"The Kount provided Merchant or K360 Client ID",
+			"The Kount provided Merchant ID",
+			isset(KFPWOO_Merchant_Settings::$store_uuid) ? esc_attr(KFPWOO_Merchant_Settings::$store_uuid) : ''
+		);
+	}
+
+	// Only used to render the field for calling K360
+	public function kfpwoo_client_id_callback()
+	{
+		printf(
+			'<input class="regular-text" type="text" name="' . KFPWOO_SETTINGS . '[kount_merchant_id]" id="kount_merchant_id" value="%s"><br/><span class="toggle-description">%s</span><input class="regular-text" type="hidden" name="' . KFPWOO_SETTINGS . '[regenerate_keys]" id="regenerate_keys" value="false"><input class="regular-text" type="hidden" name="' . KFPWOO_SETTINGS . '[store_uuid]" id="store_uuid" value="%s">',
+			isset(KFPWOO_Merchant_Settings::$merchant_id) ? esc_attr(KFPWOO_Merchant_Settings::$merchant_id) : '',
+			"The Kount provided Client ID",
 			isset(KFPWOO_Merchant_Settings::$store_uuid) ? esc_attr(KFPWOO_Merchant_Settings::$store_uuid) : ''
 		);
 	}
@@ -599,12 +732,13 @@ class KFPWOO_Admin
 		);
 	}
 
+	// This is unused for K360
 	public function kfpwoo_payment_website_callback()
 	{
 		printf(
 			'<input class="regular-text" type="text" name="' . KFPWOO_SETTINGS . '[payment_website]" id="payment_website" value="%s"><br /><span class="toggle-description">%s</span>',
 			isset(KFPWOO_Merchant_Settings::$payment_website) ? esc_attr(KFPWOO_Merchant_Settings::$payment_website) : '',
-			"The website setup in Agent Web Console (AWC) or use 'Default' (unused for K360)"
+			"The website setup in Agent Web Console (AWC) or use 'Default'"
 		);
 	}
 
@@ -626,37 +760,21 @@ class KFPWOO_Admin
 		);
 	}
 
-
-	public function kfpwoo_enable_payment_callback()
-	{
-		printf(
-			'<label class="switch">
-				<input name="' . KFPWOO_SETTINGS . '[is_payment_enable]" type="checkbox" id="is_payment_enable" value="1" %s>
-				<span class="slider round"></span>
-			</label><br/><span class="toggle-description">%s</span>',
-			isset(KFPWOO_Merchant_Settings::$is_payment_enable) && KFPWOO_Merchant_Settings::$is_payment_enable ? 'checked' : '',
-			"When enabled, It will call to Kount to assess the payment risk."
-		);
-	}
-
-	public function kfpwoo_enable_plugin_callback()
-	{
-		printf(
-			'<label class="switch">
-				<input name="' . KFPWOO_SETTINGS . '[is_plugin_enable]" type="checkbox" id="is_plugin_enable" value="1" %s>
-				<span class="slider round"></span>
-			</label><br/><span class="toggle-description">%s</span>',
-			isset(KFPWOO_Merchant_Settings::$is_plugin_enable) && KFPWOO_Merchant_Settings::$is_plugin_enable ? 'checked' : '',
-			"When enabled, It will call to Kount to assess the payment risk."
-		);
-	}
-
-	public function kfpwoo_enable_test_mode_callback()
+	public function kfpwoo_enable_test_mode_callback_360()
 	{
 		$this->kfpwoo_show_boolean(
 			'test_mode_enable',
 			KFPWOO_Merchant_Settings::$test_mode_enable,
-			'When enabled, the test environment of Kount will be used. Note: adjust API Keys (and Website ID if necessary) when toggling this.'
+			'When enabled, the test environment of Kount will be used. Note: adjust API Key when toggling this.'
+		);
+	}
+
+	public function kfpwoo_enable_test_mode_callback_ris()
+	{
+		$this->kfpwoo_show_boolean(
+			'test_mode_enable',
+			KFPWOO_Merchant_Settings::$test_mode_enable,
+			'When enabled, the test environment of Kount will be used. Note: adjust API Key and Website ID when toggling this.'
 		);
 	}
 

@@ -121,8 +121,7 @@ class KFPWOO_Download_Log_File{
 
 	public function kfpwoo_section_data(){
 		$section_array = array (
-			array("Account Information","account-information",''),
-			array("Payment Settings","payment-functionality"),
+			array("Kount Settings","kount-settings",''),
 		  	array("Event Logging","event_logging",''),
 		  );
 		  return $section_array;
@@ -210,15 +209,13 @@ $section_array = $download_obj->kfpwoo_section_data();
 						<?php
 							for ($row = 0; $row < count($section_array); $row++) {
 									?>
-									<div class="setttings-section">
-										<div class="collapsible">
-											<div class="left-col">
-												<h2><?php esc_attr_e( $section_array[$row][0], 'WpAdminStyle' ); ?></h2>
-											</div><!-- .left-col-->
-											<div class="right-col" style="text-align: right;">
-											<img src="<?php echo esc_url(plugins_url( '/assets/images/expand_icon.svg', dirname(__FILE__)));?>" />
-											</div><!-- .right-col-->
-										</div>
+									<div class="settings-section">
+										<div class="left-col">
+											<h2><?php esc_attr_e( $section_array[$row][0], 'WpAdminStyle' ); ?></h2>
+										</div><!-- .left-col-->
+										<div class="right-col" style="text-align: right;">
+										&nbsp;
+										</div><!-- .right-col-->
 										<div class="content" align="right">
 											<div class="inside-div"><?php
 												settings_fields( 'kfpwoo_option_group' );
@@ -227,10 +224,19 @@ $section_array = $download_obj->kfpwoo_section_data();
 											<?php
 											if($row == 0){
 												?>
-													<p class="submit"><input type="button" name="regenerate_btn" id="regenerate_btn" class="button button-primary" value="Regenerate Consumer key & secret key"></p>
-												<?php
+												<table class="form-table" role="presentation">
+													<tbody>
+														<tr>
+															<th>&nbsp;</th>
+															<td>
+																<input type="button" name="regenerate_btn" id="regenerate_btn" class="button regenerate-button" value="Regenerate Consumer key & Secret key">
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											<?php
 											}
-											if($row == 2){
+											if($row == 1){
 												?>
 												<table class="form-table" role="presentation">
 													<tbody>
@@ -254,16 +260,16 @@ $section_array = $download_obj->kfpwoo_section_data();
 											</div><!-- inside-div-->
 									</div><!-- .collapsible-->
 									<hr />
-								</div><!-- .setttings-section -->
+								</div><!-- .settings-section -->
 								<?php
 							}
 						?>
-						<div class="setttings-section">
+						<div class="settings-section">
 							<div class="submit-button" align="right" style="display:none;"><?php submit_button();?></div>
 							<div class="submit-button" align="right">
 								<p class="submit"><input type="button" name="submit_btn" id="submit_btn" class="button button-primary" value="Save Changes"></p>
 							</div><!--Custom .submit-button -->
-						</div> <!-- .setttings-section -->
+						</div> <!-- .settings-section -->
 					</div>
 					<!-- .postbox -->
 

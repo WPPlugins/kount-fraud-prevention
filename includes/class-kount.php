@@ -288,43 +288,34 @@ class KFPWOO
 
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_styles');
 
-		$payment_enable = KFPWOO_Merchant_Settings::$is_payment_enable;
 		$payment_method = KFPWOO_Merchant_Settings::$payment_method;
-		$is_plugin_enable = KFPWOO_Merchant_Settings::$is_plugin_enable;
-		if ($is_plugin_enable) {
-			/*
-			 * Add Hooks on checkout order
-			 * woocommerce_before_checkout_form hook bind script before checkout form.
-			 */
-			if ($payment_enable) {
-				// adding several hooks since they do not always work
-				$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_enqueue_scripts');
-				$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_enqueue_scripts');
-				$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_enqueue_scripts');
-				$this->loader->add_action("woocommerce_cart_loaded_from_session",$plugin_public,"kfpwoo_device_data_collector_sdk");
-				$this->loader->add_action("woocommerce_cart_loaded_from_session",$plugin_public,"kfpwoo_enqueue_scripts");
-				$this->loader->add_action("woocommerce_cart_updated",$plugin_public,"kfpwoo_device_data_collector_sdk");
-				$this->loader->add_action("woocommerce_cart_updated",$plugin_public,"kfpwoo_enqueue_scripts");
-			}
 
-			/** Pre authorization */
-			if ($payment_enable && $payment_method === 'pre') {
-				// adding several hooks since they do not always work
-				$this->loader->add_action('woocommerce_checkout_order_created', $plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_created', 1, 1);
-				$this->loader->add_action('woocommerce_store_api_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_processed_action', 1, 1);
-				$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 1, 3);
-				add_filter('woocommerce_thankyou_order_received_text', array($plugin_public, 'kfpwoo_cancelled_order_message_pre_auth'), 12, 2);
-				$this->loader->add_action('woocommerce_order_status_changed', $plugin_public, 'kfpwoo_order_status_changed', 11, 3);
-				$this->loader->add_action('woocommerce_order_payment_status_changed', $plugin_public, 'kfpwoo_process_payment_completed', 11, 2);
-			}
+		/*
+		* Add Hooks on checkout order
+		* woocommerce_before_checkout_form hook bind script before checkout form.
+		*/
+		// adding several hooks since they do not always work
+		$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+		$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_enqueue_scripts');
+		$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+		$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_enqueue_scripts');
+		$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+		$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_enqueue_scripts');
 
-			/** Post authorization */
-			if ($payment_enable && $payment_method === 'post') {
-				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
-			}
+		/** Pre authorization */
+		if ($payment_method === 'pre') {
+			// adding several hooks since they do not always work
+			$this->loader->add_action( 'woocommerce_checkout_order_created',$plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_created', 1, 1 );
+			$this->loader->add_action( 'woocommerce_store_api_checkout_order_processed', $plugin_public,'kfpwoo_call_ris_request_pre_auth_order_processed_action', 1, 1 );
+			$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 1, 3);
+			add_filter('woocommerce_thankyou_order_received_text', array($plugin_public, 'kfpwoo_cancelled_order_message_pre_auth'), 12, 2);
+			$this->loader->add_action('woocommerce_order_status_changed', $plugin_public, 'kfpwoo_order_status_changed', 11, 3);
+			$this->loader->add_action('woocommerce_order_payment_status_changed', $plugin_public, 'kfpwoo_process_payment_completed', 11, 2);
+		}
+
+		/** Post authorization */
+		if ($payment_method === 'post') {
+			$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
 		}
 	}
 

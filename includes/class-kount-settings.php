@@ -41,8 +41,7 @@ class KFPWOO_Merchant_Settings
     /**
      * Merchant Account Settings
      */
-    public static $is_plugin_enable;
-    // Kount provided six digit ID
+    // Kount provided six digit merchant ID (RIS) or client ID (K360)
     public static $merchant_id;
     // When enabled we will send to sandbox environment
     public static $test_mode_enable = FALSE;
@@ -50,7 +49,6 @@ class KFPWOO_Merchant_Settings
     /**
      * Payment Settings
      */
-    public static $is_payment_enable = FALSE;
     public static $payment_method    = "pre";
     public static $payment_website   = 'DEFAULT';
     // URL configured in Agent Web Console for receiving Event Notification System messages
@@ -61,14 +59,14 @@ class KFPWOO_Merchant_Settings
     // K360 API Key : created in the K360 Dashboard under Admin/Developer.  Optional at this time
     public static $k360_api_key;
     // using k360
-    public static $isK360; 
+    public static $isK360;
 
     /**
      * Order ID for the current created order
      */
     public static $order_id;
 
-    /** 
+    /**
      * Internal Settings
      */
     public static $consumer_key;
@@ -112,11 +110,9 @@ class KFPWOO_Merchant_Settings
         self::$merchant_id = isset($options['kount_merchant_id']) ? $options['kount_merchant_id'] : '';
         self::$api_key = isset($options['api_key']) ? $options['api_key'] : '';
         self::$k360_api_key = isset($options['k360_api_key']) ? $options['k360_api_key'] : '';
-        self::$isK360 = self::$k360_api_key != '';
-        self::$is_plugin_enable = (isset($options['is_plugin_enable']) && $options['is_plugin_enable'] == 1) ? TRUE : FALSE;
+        self::$isK360 = self::$k360_api_key != '' && strtoupper(self::$k360_api_key) != "USE RIS";
 
         // Payment Actions
-        self::$is_payment_enable = (isset($options['is_payment_enable']) && $options['is_payment_enable'] == 1) ? TRUE : FALSE;
         self::$payment_method = isset($options['payment_method']) ? $options['payment_method'] : '';
         self::$payment_website = isset($options['payment_website']) ? $options['payment_website'] : 'DEFAULT';
 
@@ -138,9 +134,7 @@ class KFPWOO_Merchant_Settings
         self::$test_mode_enable = (isset($options['test_mode_enable']) && $options['test_mode_enable'] == 1) ? TRUE : FALSE;
 
         //For ENS Readonly field
-        if (self::$is_payment_enable == TRUE) {
-            self::$ens_url = (self::$test_mode_enable ? KFPWOO_SECONDARY_ENS_URL : KFPWOO_ENS_URL) . self::$store_uuid;
-        }
+        self::$ens_url = (self::$test_mode_enable ? KFPWOO_SECONDARY_ENS_URL : KFPWOO_ENS_URL) . self::$store_uuid;
 
         //Customizable message
         self::$order_cancellation_message = isset($options['order_cancellation_message']) ? $options['order_cancellation_message'] : __('Order has been cancelled', 'kount-fraud-prevention');

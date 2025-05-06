@@ -3,8 +3,8 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.7.3
-Stable tag: 2.0.4
+Tested up to: 6.8
+Stable tag: 2.1.0
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -41,7 +41,7 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 		* Enable Plugin: When enabled, provide risk assessments from Kount
 		* Client/Merchant ID: When using Command, input the Kount provided 6-digit ID.  When using K360, this value must contain the Client ID provided by Kount.
 		* Test Mode Enable: When enabled, all risk assessments and device data collection will operate against Kount's test environments. NOTE: API Keys and Website IDs should be changed to match the test environment.
-		
+
 	-	Payment Settings
 		* Payment Workflow Mode: This can be either Pre Authorization or Post Authorization
 		* API Key: The API key created in the API Key Management screen of the Agent Web Console (AWC)
@@ -58,6 +58,8 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.1.0
+    * K360 is the initial default setup configuration
 -	2.0.4
 	* Resolved issue: Improve Device Data Collection by adding hooks icreasing compatibility with certain themes.
 -   2.0.3

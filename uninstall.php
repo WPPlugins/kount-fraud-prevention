@@ -67,7 +67,7 @@ $api_url = $site_config['RIS_URL'] . $site_config['INSTALL_ENDPOINT'];
 /**Request parameter */
 $args = array(
 	'method' => 'DELETE',
-	'timeout' => '5',
+	'timeout' => '10',
 	'redirection' => '5',
 	'httpversion' => '1.0',
 	'blocking' => true,

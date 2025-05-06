@@ -56,9 +56,8 @@
 		filename =	$(this).val();
 		$("#download_btn").attr("href",page_url+"&download_file="+filename);
 	})
-	
+
 	/** Validation for admin configuration */
-	var validation_error= false;
 	$("#setting-notice").css("display","none");
 
 	/**Calling onchange event on input field */
@@ -67,62 +66,71 @@
 		$(this).val(value);
 	});
 
-	/**Off all functionality if plugin is disabled */
-	$('#is_plugin_enable').change(function(){
-		disable_plugin();
-	});
-
 	/**Submit button click */
 	$("#submit_btn").click(function(){
-		disable_plugin();
-
 		/**Getting the toggles value */
 		var payment_website = $('#payment_website').val();
 		var kount_merchant_id = $("#kount_merchant_id").val();
 		var api_key = $("#api_key").val();
 		var k360_api_key = $("#k360_api_key").val();
-		var is_payment_enable_= $("#is_payment_enable").is(":checked");
 
-		if(kount_merchant_id == ""){
-			show_message("Merchant ID required.","block");
-			validation_error= true;
-		}
-		else if(kount_merchant_id.length < 6){
-			show_message("Invalid Merchant ID.","block");
-			validation_error= true;
-		}
-		else if(api_key != "" && payment_website ==""){
-			show_message("Website ID for payment is required when the Command Payment API Key is set.","block");
-			validation_error= true;
-		}
-		else if(api_key == "" && k360_api_key == ""){
-			show_message("Payment API key or Kount 360 API Key required.","block");
-			validation_error= true;
-		}
-		else{
-			validation_error= false;
-		}
+		// assume all is good
+		var validation_error= false;
 
-		if(is_payment_enable_ == true && validation_error== false){
-			var order_cancellation_message = $("#order_cancellation_message").val();
-			if(order_cancellation_message ==""){
-				show_message("Order Cancellation Message required.","block");
+		if (kount_merchant_id !== undefined) {
+			if(kount_merchant_id == ""){
+				if (k360_api_key !== undefined && k360_api_key.toUpperCase() !== "USE RIS") {
+					show_message("Client ID required.","block");
+					validation_error= true;
+				}
+			}
+			else if(kount_merchant_id.length < 6){
+				show_message("Invalid Merchant ID.","block");
 				validation_error= true;
 			}
-			else{
-				show_message("","none");
+		}
+
+		if (validation_error == false) {
+			if (api_key === undefined) {
+				api_key = "";
+			}
+			if (k360_api_key === undefined) {
+				k360_api_key = "";
+			}
+
+			if (api_key != "" && payment_website == "") {
+				show_message("Website ID is required when the Command API Key is set.","block");
+				validation_error= true;
+			}
+			else if (api_key == "" && k360_api_key == "") {
+				show_message("API key required.","block");
+				validation_error= true;
+			}
+			else {
 				validation_error= false;
+			}
+		}
+
+		if ((api_key != "" || k360_api_key != "") && validation_error == false) {
+			var order_cancellation_message = $("#order_cancellation_message").val();
+			if (order_cancellation_message == "") {
+				show_message("Order Cancellation Message required.","block");
+				validation_error = true;
+			}
+			else {
+				show_message("","none");
+				validation_error = false;
 			}
 		}
 
 		var days_number = Number($("#delete_logs_in").val());
-		if(days_number != "" && validation_error == false){
-			if (/^[0-9]{1,3}$/.test(days_number)) { 
+		if(days_number != "" && validation_error == false) {
+			if (/^[0-9]{1,3}$/.test(days_number)) {
 				show_message("","none");
 				validation_error= false;
 			}
 			else{
-				show_message("Max 3 digits are allowed in logs deletion days.","block");
+				show_message("Max 3 digits are allowed in Logs Delete Duration (days).","block");
 				validation_error= true;
 			}
 		}
@@ -159,18 +167,10 @@
 	}
 
 	/**Notice close button action */
-	$(document).on('click', '#setting-notice .notice-dismiss', function(){ 
+	$(document).on('click', '#setting-notice .notice-dismiss', function(){
 		$("#setting-notice").remove();
 	});
 });
-
-/**Disable plugin*/
-function disable_plugin(){
-	var is_plugin_enable1 = $('#is_plugin_enable').is(":checked");
-	if(is_plugin_enable1 == false){
-		 $('#is_payment_enable').prop("checked", false);
-	}
-}
 
 /**show error message*/
 function show_message(msg, display_error, regenerate){

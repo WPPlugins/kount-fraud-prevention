@@ -419,11 +419,19 @@ class KFPWOO_Admin
 		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - init: " . print_r($staticProperties, true));
 		// END DEBUG
 
-		// if no api key is set up, show K360
-		$isK360 = KFPWOO_Merchant_Settings::$api_key == "" &&
-					(KFPWOO_Merchant_Settings::$k360_api_key == "" ||
-					 KFPWOO_Merchant_Settings::$k360_api_key != "" &&
-					 strtoupper(KFPWOO_Merchant_Settings::$k360_api_key) !="USE RIS");
+		// default to the k360 screen, unless forced to use RIS, or currently using only RIS
+		$isK360 = true;
+		if ((strtoupper(KFPWOO_Merchant_Settings::$k360_api_key) == "USE RIS") ||
+			(KFPWOO_Merchant_Settings::$api_key != "" &&
+			 KFPWOO_Merchant_Settings::$k360_api_key == "")) {
+			$isK360 = false;
+		}
+
+		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - isK360: " .
+				"k360 api key - " . KFPWOO_Merchant_Settings::$k360_api_key .
+				", api key - " . KFPWOO_Merchant_Settings::$api_key .
+				", isK360 - " . ($isK360 ? "true" : "false")
+			);
 
 		if ($isK360) {
 			$this->kfpwoo_init_settings_k360();
@@ -489,7 +497,7 @@ class KFPWOO_Admin
 		}
 
 		// check for the case of migrating to K360
-		$siteTest = strtoupper($input['payment_website']);
+		$siteTest = strtoupper($input['payment_website'] ?? "");
 		$siteIsMigration = $siteTest == "MIGRATE TO K360" || $siteTest == "UPGRADE TO K360";
 		if ($siteIsMigration) {
 			// the k360 api key is coming in via the api_key

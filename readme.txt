@@ -3,8 +3,8 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.8
-Stable tag: 2.1.0
+Tested up to: 6.8.1
+Stable tag: 2.1.1
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -58,19 +58,21 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
--   2.1.0
-    * K360 is the initial default setup configuration
+-	2.1.1
+	* Resolved issue: Handle Admin screen case where both Command and K360 configurations have previously been used.
+-	2.1.0
+	* K360 is the initial default setup configuration
 -	2.0.4
-	* Resolved issue: Improve Device Data Collection by adding hooks icreasing compatibility with certain themes.
--   2.0.3
-    * Displaying Triggered Rules in the Admin order details. Removed some unnecessary fields for K360 order details.
--   2.0.2
-    * Resolved issue: Fixed several PHP warning logs related to array access.
--   2.0.1
-	* Resolved issue: Improve Device Data Collection by using additiona hooks to different actions since some sites did not function.
+	* Resolved issue: Improve Device Data Collection by adding hooks increasing compatibility with certain themes.
+-	2.0.3
+	* Displaying Triggered Rules in the Admin order details. Removed some unnecessary fields for K360 order details.
+-	2.0.2
+	* Resolved issue: Fixed several PHP warning logs related to array access.
+-	2.0.1
+	* Resolved issue: Improve Device Data Collection by using additional hooks to different actions since some sites did not function.
 	* Resolved issue: Fixed Device Data Collection on some sites by changing the lifecycle of the Cookie that stores the RIS SESS value.
 	* Resolved issue: Restored the Download button to the UI for Kount logs.
--   2.0.0
+-	2.0.0
 	* K360 support
 	* updated javascript to be compatible with jquery 3.x
 	* discontinued the unused New Account Opening feature

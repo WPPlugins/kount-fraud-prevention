@@ -4,7 +4,7 @@
  * Plugin Name:       Kount Fraud Prevention
  * Plugin URI:        https://kount.com/partners/woocommerce-fraud-prevention-plugin
  * Description:       Turn on Kount’s industry-leading fraud protection to immediately reduce chargebacks and manual reviews, while increasing approval rates and revenue—without adding friction.
- * Version:           2.1.1
+ * Version:           2.1.2
  * Author:            Kount Inc.
  * Author URI:        https://kount.com/
  * License:           GPLv3
@@ -39,7 +39,7 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Current plugin version.
  */
-define( 'KFPWOO_VERSION', '2.1.1' );
+define( 'KFPWOO_VERSION', '2.1.2' );
 
 /**
  * Kount Settings name
@@ -79,15 +79,17 @@ function run_kfpwoo() {
 
 }
 run_kfpwoo();
-add_action( 'wp_print_scripts', 'kfpwoo_list_scripts' );
+
+// Commented out because it is too verbose for regular use 2025/06/19
+// add_action( 'wp_print_scripts', 'kfpwoo_list_scripts' );
 
 function kfpwoo_list_scripts() {
     $event_logging = new KFPWOO_Event_logging();
     global $wp;
     global $wp_scripts;
     foreach( $wp_scripts->queue as $handle ) {
-    // Print all script names
-    // $event_logging->kfpwoo_debug_logs("SCRIPTS_LOGS", "", "Script Name: ".$handle);
+        // Print all script names
+        // $event_logging->kfpwoo_debug_logs("SCRIPTS_LOGS", "", "Script Name: ".$handle);
         if($handle === "kount" || $handle === "kount-script") {
             $event_logging->kfpwoo_debug_logs("SCRIPTS_LOGS", "", "Kount Script src: ".$handle." : ".$wp_scripts->registered[$handle]->src);
         }

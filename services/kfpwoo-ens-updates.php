@@ -69,7 +69,7 @@ class KFPWOO_ENS_Updates{
                 return;
             }
             $order_metadata = [];
-            $newStatus = 'on-hold';
+            $newStatus = '';
             //if new kount order status is approve and order status was processing then order note will add
             if($new_value == 'A' && $order->has_status(array('processing', 'on-hold'))){
                 $newStatus = 'processing';
@@ -100,7 +100,12 @@ class KFPWOO_ENS_Updates{
             if(isset($order_note)){
                 $order->add_order_note($order_note);
             }
-            $order->update_status($newStatus, '[Kount]');
+            if ($newStatus == '') {
+                self::$event_logging->kfpwoo_warning_logs(self::$kount_constants['ENS_LOGS'], '', "Order status update skipped because of old order status " . $order_id);
+            }
+            else {
+                $order->update_status($newStatus, '[Kount]');
+            }
         }
         //WORKFLOW_NOTES_ADD
         else if ($ens_workflow_name === self::$kount_constants['ADD_NOTES_ENS']){

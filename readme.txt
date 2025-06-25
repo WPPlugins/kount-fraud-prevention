@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.8.1
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -58,6 +58,11 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.1.2
+    * Resolved issue: Orders in Cancelled or Completed state could be later placed in On-Hold state by Kount. The Kount fraud assessment
+	  had suggested a review, which had not been performed until after the order was transitioned to Cancelled or Completed.  The subseqent 
+	  review resulted to the order state being set to On-Hold.
+    * Removed some debug logs
 -	2.1.1
 	* Resolved issue: Handle Admin screen case where both Command and K360 configurations have previously been used.
 -	2.1.0

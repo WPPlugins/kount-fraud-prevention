@@ -77,11 +77,12 @@ class KFPWOO_Device_Data_Collection
             wp_register_script('kount-script', $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id, array('jquery'), null, false);
             wp_enqueue_script('kount-script');
 
-            $this->event_logging->kfpwoo_debug_logs(
-                "kfpwoo_device_data_collector_sdk",
-                "",
-                "!wp_script_is('kount-script', 'enqueued')"
-            );
+            // Commented out because it is too verbose for regular use 2025/06/19
+            // $this->event_logging->kfpwoo_debug_logs(
+            //     "kfpwoo_device_data_collector_sdk",
+            //     "",
+            //     "!wp_script_is('kount-script', 'enqueued')"
+            // );
         }
 
 

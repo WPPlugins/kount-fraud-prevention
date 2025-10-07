@@ -265,7 +265,6 @@ class KFPWOO
 	 */
 	private function kfpwoo_define_admin_hooks()
 	{
-
 		$plugin_admin = new KFPWOO_Admin($this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version());
 
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'kfpwoo_enqueue_styles');
@@ -291,26 +290,30 @@ class KFPWOO
 		$payment_method = KFPWOO_Merchant_Settings::$payment_method;
 
 		/*
-		* Add Hooks on checkout order
-		* woocommerce_before_checkout_form hook bind script before checkout form.
-		*/
-		// adding several hooks since they do not always work
-		$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-		$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_enqueue_scripts');
-		$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-		$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_enqueue_scripts');
-		$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-		$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_enqueue_scripts');
+		 * Add Hooks on checkout order
+		 * woocommerce_before_checkout_form hook bind script before checkout form.
+		 */
 
 		/** Pre authorization */
 		if ($payment_method === 'pre') {
-			// adding several hooks since they do not always work
-			$this->loader->add_action( 'woocommerce_checkout_order_created',$plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_created', 1, 1 );
-			$this->loader->add_action( 'woocommerce_store_api_checkout_order_processed', $plugin_public,'kfpwoo_call_ris_request_pre_auth_order_processed_action', 1, 1 );
-			$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 1, 3);
+			// Hooks that work for BOTH classic and block checkouts
 			add_filter('woocommerce_thankyou_order_received_text', array($plugin_public, 'kfpwoo_cancelled_order_message_pre_auth'), 12, 2);
+			add_filter( 'woocommerce_new_order_note_data', array($plugin_public, 'kfpwoo_new_order_note_data'), 10, 2 );
+
 			$this->loader->add_action('woocommerce_order_status_changed', $plugin_public, 'kfpwoo_order_status_changed', 11, 3);
 			$this->loader->add_action('woocommerce_order_payment_status_changed', $plugin_public, 'kfpwoo_process_payment_completed', 11, 2);
+
+			// These hooks are for the NEW Block Checkout
+			$this->loader->add_action('woocommerce_store_api_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_processed_action', 1, 1);
+			$this->loader->add_action('woocommerce_blocks_checkout_before_render', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+			$this->loader->add_action( 'woocommerce_order_status_pending_to_cancelled', $plugin_public, 'kfpwoo_order_status_pending_to_cancelled', 10, 1 );
+
+			// These hooks are for the OLD Classic Shortcode Checkout
+			$this->loader->add_action('woocommerce_checkout_order_created', $plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_created', 1, 1);
+			$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 1, 3);
+			$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+			$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+			$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 		}
 
 		/** Post authorization */

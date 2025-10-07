@@ -376,11 +376,13 @@ class KFPWOO_Pre_Auth
      * Update order status based on auto field value
      * @param  mixed $response
      * @return void
+     * @throws Exception
      */
     private function kfpwoo_check_auto_status($response)
     {
         $this->kfpwoo_refresh_order();
         $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+
         if ($response->decision == 'D') {
             // Kount has declined the order in preauth, let's cancel it, and then redirect the user to the order received URL even though it is declined
             $this->order->update_status('cancelled', '[Kount]');
@@ -388,11 +390,27 @@ class KFPWOO_Pre_Auth
             unset($_COOKIE['KFPWOO_SESSION_ID']);
             setcookie('KFPWOO_SESSION_ID', '', -1, '/');
             wc_empty_cart();
-            $redirect = array(
-                'result' => 'success',
-                'redirect' => $this->order->get_checkout_order_received_url()
-            );
-            wp_send_json($redirect);
+
+            // if using the block checkout, throw an exception with the cancellation message; otherwise let the short-code logic handle the flow.
+            if (wc()->is_store_api_request()) {
+                // Note: Don't add a notice through wp_add_notice() because that won't show up until the next screen;
+                // the block checkout stays on the checkout sreen.
+                $text = KFPWOO_Merchant_Settings::$order_cancellation_message;
+
+                // if the string interpolation target exists, put the order number into the cancellation string
+                $order_id = $this->order?->get_id();
+                $order_id = $order_id ?: "Unknown";
+                $text = str_replace("{{ORDER_NUM}}", $order_id, $text);
+
+                throw new Exception($text ?: "Order $order_id has been cancelled");
+            } else {
+                // this will send an ajax redirect and die
+                $redirect = array(
+                    'result' => 'success',
+                    'redirect' => $this->order->get_checkout_order_received_url()
+                );
+                wp_send_json($redirect);
+            }
         }
 
         $order_status = $this->order->get_status();
@@ -445,7 +463,18 @@ class KFPWOO_Pre_Auth
      */
     public function kfpwoo_call_ris_mode_update($order_id, $order)
     {
+        // Check if $order is a valid WC_Order object
+        if (!is_a($order, 'WC_Order')) {
+            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "Invalid order object passed to kfpwoo_call_ris_mode_update for order_id: " . strval($order_id));
+            return;
+        }
+
         $this->order = $order;
+        if (!$this->order->get_meta('kount_ris_is_assessment_sent', true)) {
+            // we never sent the assessment, but still awaiting a response
+            return;
+        }
         $transaction_id = $this->order->get_meta($this->ris_response_details['KOUNT_TRANSACTION_ID'], true);
         if (!$transaction_id) {
             $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
@@ -547,4 +576,5 @@ class KFPWOO_Pre_Auth
         $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' kount PUT body:' . json_encode($parameters));
         return $parameters;
     }
+
 }

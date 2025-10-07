@@ -413,12 +413,6 @@ class KFPWOO_Admin
 			array('sanitize_callback' => array($this, 'kfpwoo_sanitize')) // sanitize_callback
 		);
 
-		// DEBUG
-		$class = new ReflectionClass('KFPWOO_Merchant_Settings');
-		$staticProperties = $class->getStaticProperties();
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - init: " . print_r($staticProperties, true));
-		// END DEBUG
-
 		// default to the k360 screen, unless forced to use RIS, or currently using only RIS
 		$isK360 = true;
 		if ((strtoupper(KFPWOO_Merchant_Settings::$k360_api_key) == "USE RIS") ||
@@ -426,12 +420,6 @@ class KFPWOO_Admin
 			 KFPWOO_Merchant_Settings::$k360_api_key == "")) {
 			$isK360 = false;
 		}
-
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - isK360: " .
-				"k360 api key - " . KFPWOO_Merchant_Settings::$k360_api_key .
-				", api key - " . KFPWOO_Merchant_Settings::$api_key .
-				", isK360 - " . ($isK360 ? "true" : "false")
-			);
 
 		if ($isK360) {
 			$this->kfpwoo_init_settings_k360();
@@ -489,7 +477,6 @@ class KFPWOO_Admin
 	public function kfpwoo_sanitize($input)
 	{
 		$sanitary_values = array();
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - sanitize: " . print_r($input, true));
 
 		// if being told to "USE RIS" this is handled now - it should then display RIS settings and k360_api_key will no longer be an input
 		if (isset($input['k360_api_key']) && strtoupper($input['k360_api_key']) === "USE RIS") {
@@ -504,9 +491,6 @@ class KFPWOO_Admin
 			$input['k360_api_key'] = $input['api_key'];
 			unset($input['api_key']);
 		}
-
-		// now, if they are using the k360 api key, they should be committed to k360
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - after use ris check");
 
 		if (isset($input['payment_method'])) {
 			$sanitary_values['payment_method'] = sanitize_text_field($input['payment_method']);
@@ -568,13 +552,7 @@ class KFPWOO_Admin
 			$sanitary_values['delete_logs_in'] = sanitize_text_field($input['delete_logs_in']);
 		}
 
-		// now, if they are using the k360 api key, they should be committed to k360
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - here 1: " . print_r($sanitary_values, true));
-
 		$options_data = get_option(KFPWOO_SETTINGS);
-
-		// now, if they are using the k360 api key, they should be committed to k360
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - here 2: " . print_r($options_data, true));
 
 		// if there are saved options and k360_api_key is 'USE RIS', pretend nothing is saved
 		// NOTE: IF migrating to K360, want to act like an install because it generates the Event Webhook
@@ -593,14 +571,11 @@ class KFPWOO_Admin
 		}
 
 		$test_changed = (isset($input['test_mode_enable']) xor KFPWOO_Merchant_Settings::$test_mode_enable);
-		if (!$options_data || $test_changed) {
+		if (!isset($options_data) || !$options_data || $test_changed) {
 			$api_method = 'POST';
 		} else {
 			$api_method = 'PUT';
 		}
-
-		// now, if they are using the k360 api key, they should be committed to k360
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - here 3: $api_method");
 
 		// since k360 is the default only supply the Command api key if no k360 key
 		// NOTE: sending on "use ris" because the server side is also set to default to k360
@@ -626,9 +601,6 @@ class KFPWOO_Admin
 			$headers["Authorization"] = "Bearer " . $apiKey;
 		}
 
-		// now, if they are using the k360 api key, they should be committed to k360
-		$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', "Dev log - headers: " . print_r($headers, true));
-
 		$api_url = (isset($input['test_mode_enable']) ? KFPWOO_SECONDARY_REQUEST_ROUTER_URL : KFPWOO_REQUEST_ROUTER_URL) . $this->site_config['INSTALL_ENDPOINT'];
 
 		/***configuration payload */
@@ -653,9 +625,10 @@ class KFPWOO_Admin
 		);
 		/**Handle response */
 		try {
-			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_API_URL'] . " : " . $api_url);
-			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $this->site_constants['LOG_METHOD'] . " : " . $api_method);
-			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', 'install args" : ' . print_r($args, true));
+			$logString = $this->site_constants['LOG_API_URL'] . " : " . $api_url;
+			$logString .= ", " . $this->site_constants['LOG_METHOD'] . " : " . $api_method;
+			$logString .= ", " . 'install args" : ' . print_r($args, true);
+			$this->event_logging->kfpwoo_debug_logs($this->site_constants['INSTALL_LOGS'], '', $logString);
 			$response = wp_remote_request($api_url, $args);
 			if (is_wp_error($response)) {
 				$this->event_logging->kfpwoo_info_logs($this->site_constants['INSTALL_LOGS'], '', 'Failure with WP_Error: ' . $response->get_error_message());

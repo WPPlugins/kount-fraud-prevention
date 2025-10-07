@@ -58,6 +58,8 @@ class KFPWOO_Public {
 	 */
 	private $version;
 
+	private $event_logging;
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
@@ -69,6 +71,7 @@ class KFPWOO_Public {
 
 		$this->plugin_name = $plugin_name;
 		$this->version = $version;
+		$this->event_logging = new KFPWOO_Event_logging();
 	}
 
 	/**
@@ -115,9 +118,9 @@ class KFPWOO_Public {
 
 		wp_enqueue_script(
 			$this->plugin_name,
-			plugin_dir_url(__FILE__) . 'js/kount-public.js', 
-			array('jquery'), 
-			$this->version, 
+			plugin_dir_url(__FILE__) . 'js/kount-public.js',
+			array('jquery'),
+			$this->version,
 			false
 		);
 	}
@@ -138,10 +141,10 @@ class KFPWOO_Public {
 	 * @return void
 	 */
 	public function kfpwoo_call_ris_request_pre_auth($order_id, $posted_data, $order ){
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_get_checkout_page_form_data($order_id);
 	}
-
 
 	/**
 	 * kfpwoo_call_ris_request_pre_auth_order_created
@@ -149,10 +152,10 @@ class KFPWOO_Public {
 	 * @return void
 	 */
 	public function kfpwoo_call_ris_request_pre_auth_order_created($order ){
+	    $this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth_order_created called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
-		$pre_auth->kfpwoo_get_checkout_page_form_data($order->id);
+		$pre_auth->kfpwoo_get_checkout_page_form_data($order->get_id());
 	}
-
 
 	/**
 	 * kfpwoo_call_ris_request_pre_auth_order_processed_action
@@ -160,8 +163,9 @@ class KFPWOO_Public {
 	 * @return void
 	 */
 	public function kfpwoo_call_ris_request_pre_auth_order_processed_action($order ){
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth_order_processed_action called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
-		$pre_auth->kfpwoo_get_checkout_page_form_data($order->id);
+		$pre_auth->kfpwoo_get_checkout_page_form_data($order->get_id());
 	}
 
 
@@ -173,6 +177,7 @@ class KFPWOO_Public {
 	 * @return void
 	 */
 	public function kfpwoo_process_payment_completed($order_id, $order){
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_process_payment_completed called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_call_ris_mode_update($order_id, $order);
 	}
@@ -186,6 +191,7 @@ class KFPWOO_Public {
 	 * @return void
 	 */
 	public function kfpwoo_order_status_changed($order_id, $status_from, $status_new){
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_order_status_changed from {$status_from} to {$status_new} called for order ".$order_id);
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_hold_if_review($order_id, $status_from, $status_new);
 	}
@@ -205,6 +211,72 @@ class KFPWOO_Public {
 			}
 		}
 		return $text;
+	}
+
+	/**
+	 * kfpwoo_new_order_note_data
+	 * If a decline exception message, don't add it to the order notes (it already is added elsewhere). Order status would be "cancelled" and
+	 * the passed in note will have "Error during status transition" in it.
+	 * @param  array $note_data
+	 * @param  array $args
+	 * @return $note_data or null
+	 */
+	function kfpwoo_new_order_note_data( $note_data, $args ) {
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_new_order_note_data called. order: " . print_r( $args, true ) . " note_data: " . print_r($note_data, true));
+
+		$order_id = $args["order_id"];
+		$commentAuthor = $note_data["comment_author"];
+
+		// Check if the request is from the block checkout and an exception was thrown.
+		if (is_admin() || $args["is_customer_note"] || !$order_id || $commentAuthor != "WooCommerce") {
+			return $note_data;
+		}
+
+		$order = wc_get_order( $order_id ); // Get the order object
+		$status = $order->get_status();
+
+		if ($status == "cancelled") {
+			// This is in the note if the plugin threw an Exception to return the cancellation message
+			$declineMessageToFilter = 'Error during status transition.';
+
+			// Check if the note content contains the specific error message
+			if (strpos( $note_data['comment_content'], $declineMessageToFilter ) !== false) {
+				// Return a null so the note isn't saved
+				return null;
+			}
+		}
+
+		// Nope, not our note
+		return $note_data;
+	}
+
+	/**
+	 * kfpwoo_order_status_pending_to_cancelled
+	 * Hook to be able to let the user know the order was cancelled if it was declined. Only do this for the
+	 * block checkout (aka StoreAPI).
+	 * @param  string $order_id
+	 * @return void
+     * @throws Exception
+	 */
+	public function kfpwoo_order_status_pending_to_cancelled($order_id){
+
+		$order = wc_get_order( $order_id ); // Get the order object
+		$status = $order->get_status();
+
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_order_status_pending_to_cancelled called. order_id: $order_id, status: $status");
+
+		if ($status == "cancelled") {
+			// if using the block checkout, throw an exception with the cancellation message; otherwise let the short-code logic handle the flow.
+			if (wc()->is_store_api_request()) {
+				// Note: Don't add a notice because that won't show up until the next screen; the block checkout stays on the checkout sreen.
+				$text = KFPWOO_Merchant_Settings::$order_cancellation_message;
+
+                // if the string interpolation target exists, put the order number into the cancellation string
+                $text = str_replace("{{ORDER_NUM}}", $order_id, $text);
+
+                throw new Exception($text ?: "Order $order_id has been cancelled");
+			}
+		}
 	}
 
 	/**

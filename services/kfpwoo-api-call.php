@@ -79,8 +79,9 @@ class KFPWOO_Call_API
                 'cookies' => array(),
             );
 
-            $this->event_logging->kfpwoo_info_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['LOG_API_URL'] . " : " . $request["api_url"]);
-            $this->event_logging->kfpwoo_debug_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['LOG_METHOD'] . " : " . $request["method"]);
+            $logString = $this->constants_text['LOG_API_URL'] . " : " . $request["api_url"];
+            $logString .= ", " . $this->constants_text['LOG_METHOD'] . " : " . $request["method"];
+            $this->event_logging->kfpwoo_debug_logs($this->constants_text['API_LOGS'], $current_session_id, $logString);
 
             /** handling response */
             try {

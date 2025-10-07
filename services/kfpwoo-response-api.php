@@ -70,7 +70,7 @@ class KFPWOO_Response_API{
         }
 
         //event logs
-        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_RESPONSE_ORDER_ID'].": ". $order_id);
+        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","kfpwoo_update_order " . self::$constants_text['RIS_RESPONSE_ORDER_ID'].": ". $order_id);
 
         //reason code
         $reason_code_message = $request['REASON_CODE'] != '' ? ' with Reason Code: '.$request['REASON_CODE'] : '';
@@ -181,6 +181,6 @@ class KFPWOO_Response_API{
         }
         self::$order->save();
         //logs
-        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"",self::$constants_text['RIS_DETAILS_UPDATE'] . " : ".$data['ORDR'] ." : ".json_encode($order_metadata));
+        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'],"","kfpwoo_add_kount_details_for_order" . self::$constants_text['RIS_DETAILS_UPDATE'] . " : ".$data['ORDR'] ." : ".json_encode($order_metadata));
     }
 }

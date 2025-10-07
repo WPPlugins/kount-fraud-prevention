@@ -85,8 +85,6 @@ class KFPWOO_Device_Data_Collection
             // );
         }
 
-
         $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DEVICE_DATA_COLLECTOR'] . " url=" . $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id);
-        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DDC_URL'] . " : " . $data_collector_url);
     }
 }

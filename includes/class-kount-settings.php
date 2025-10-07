@@ -60,7 +60,7 @@ class KFPWOO_Merchant_Settings
     public static $k360_api_key;
     // using k360
     public static $isK360;
-
+  
     /**
      * Order ID for the current created order
      */

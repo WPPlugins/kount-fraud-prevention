@@ -391,6 +391,15 @@ class KFPWOO_Pre_Auth
             setcookie('KFPWOO_SESSION_ID', '', -1, '/');
             wc_empty_cart();
 
+            $return_url = $this->order->get_checkout_order_received_url();
+            $redirect = array(
+                'result' => 'success',
+                'redirect' => $return_url,
+                'payment_result' => [
+                    'payment_status' => 'success',
+                    'redirect_url'   => $return_url
+                ]
+            );
             // if using the block checkout, throw an exception with the cancellation message; otherwise let the short-code logic handle the flow.
             if (wc()->is_store_api_request()) {
                 // Note: Don't add a notice through wp_add_notice() because that won't show up until the next screen;
@@ -401,14 +410,9 @@ class KFPWOO_Pre_Auth
                 $order_id = $this->order?->get_id();
                 $order_id = $order_id ?: "Unknown";
                 $text = str_replace("{{ORDER_NUM}}", $order_id, $text);
-
-                throw new Exception($text ?: "Order $order_id has been cancelled");
+                wp_send_json($redirect);
             } else {
                 // this will send an ajax redirect and die
-                $redirect = array(
-                    'result' => 'success',
-                    'redirect' => $this->order->get_checkout_order_received_url()
-                );
                 wp_send_json($redirect);
             }
         }

@@ -315,7 +315,6 @@ class KFPWOO
 			$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 			$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 		}
-
 		/** Post authorization */
 		if ($payment_method === 'post') {
 			$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');

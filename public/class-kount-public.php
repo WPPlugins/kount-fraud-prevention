@@ -152,7 +152,7 @@ class KFPWOO_Public {
 	 * @return void
 	 */
 	public function kfpwoo_call_ris_request_pre_auth_order_created($order ){
-	    $this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth_order_created called for order ".$order->get_id());
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth_order_created called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_get_checkout_page_form_data($order->get_id());
 	}
@@ -208,6 +208,7 @@ class KFPWOO_Public {
 			$decision = $order->get_meta('kount_RIS_response', true);
 			if($decision === 'D'){
 				$text = KFPWOO_Merchant_Settings::$order_cancellation_message;
+				$text = str_replace("{{ORDER_NUM}}", $order->get_id(), $text);
 			}
 		}
 		return $text;
@@ -298,4 +299,5 @@ class KFPWOO_Public {
 		$post_auth = $this->kfpwoo_load('KFPWOO_Post_Auth');
 		$post_auth->kfpwoo_post_auth_payment_success($order_id);
 	}
+
 }

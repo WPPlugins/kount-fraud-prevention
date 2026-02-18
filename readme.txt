@@ -4,7 +4,7 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Tested up to: 6.8.1
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -58,6 +58,8 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.2.1
+    * When pre-authorization is enabled cancelled orders will show a thank you page to the customer
 -   2.2.0
     * Support Block checkout
 	* Resolved issue: handle missing order on some events

@@ -101,7 +101,7 @@ class KFPWOO_Merchant_Settings
         if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
             $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
             // have the client set a cookie
-            setcookie('KFPWOO_SESSION_ID', $s,0 , "/");
+            setcookie('KFPWOO_SESSION_ID', $s, 0, "/", COOKIE_DOMAIN, true, true);
             // set the super global for this running processes
             $_COOKIE['KFPWOO_SESSION_ID'] = $s;
         }

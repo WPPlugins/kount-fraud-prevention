@@ -88,6 +88,9 @@ class KFPWOO_ENS_Updates{
                     self::$ris_meta_constant['KOUNT_TRANSACTION_ID'] => $transaction_id
                 ];
             }
+            $newStatus = apply_filters('kfpwoo_ens_update_order_status', $newStatus, $order, $request);
+            $order_note = apply_filters('kfpwoo_ens_update_order_note', isset($order_note) ? $order_note : '', $order, $request);
+            $order_metadata = apply_filters('kfpwoo_ens_update_order_metadata', $order_metadata, $order, $request);
             //update order meta
             self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',self::$kount_constants['ENS_ORDER_RESPONSE']." : ".wp_json_encode($order_metadata));
             if(isset($order_metadata)){

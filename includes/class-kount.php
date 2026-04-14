@@ -159,6 +159,7 @@ class KFPWOO
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'public/class-kount-public.php';
 
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-api-call.php';
 		$this->loader = new KFPWOO_Loader();
 	}
 
@@ -294,6 +295,9 @@ class KFPWOO
 		 * woocommerce_before_checkout_form hook bind script before checkout form.
 		 */
 
+		$api_call = new KFPWOO_Call_API();
+		add_action('kfpwoo_retry_api_call', array($api_call,'kfpwoo_retry_api_call'));
+		
 		/** Pre authorization */
 		if ($payment_method === 'pre') {
 			// Hooks that work for BOTH classic and block checkouts

@@ -350,7 +350,7 @@ class KFPWOO_Pre_Auth
         $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $_COOKIE['KFPWOO_SESSION_ID'], 'unsetting cookie');
         // any need for session value will come from the order data
         unset($_COOKIE['KFPWOO_SESSION_ID']);
-        setcookie('KFPWOO_SESSION_ID', '', -1, '/');
+        setcookie('KFPWOO_SESSION_ID', '', -1, '/', (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
     }
 
     /**
@@ -388,7 +388,7 @@ class KFPWOO_Pre_Auth
             $this->order->update_status('cancelled', '[Kount]');
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' order status changed to Cancelled for order id:' . $this->order->get_id());
             unset($_COOKIE['KFPWOO_SESSION_ID']);
-            setcookie('KFPWOO_SESSION_ID', '', -1, '/');
+            setcookie('KFPWOO_SESSION_ID', '', -1, '/', (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
             wc_empty_cart();
 
             $return_url = $this->order->get_checkout_order_received_url();

@@ -387,6 +387,6 @@ class KFPWOO_Post_Auth
 
         $this->event_logging->kfpwoo_info_logs($this->constants_text['POST_AUTH_LOGS'], $_COOKIE['KFPWOO_SESSION_ID'], 'unsetting the cookie');
         unset($_COOKIE['KFPWOO_SESSION_ID']);
-        setcookie('KFPWOO_SESSION_ID', '', -1, '/');
+        setcookie('KFPWOO_SESSION_ID', '', -1, '/', (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
     }
 }

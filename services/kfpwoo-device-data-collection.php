@@ -62,7 +62,7 @@ class KFPWOO_Device_Data_Collection
     {
         if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
             $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
-            setcookie('KFPWOO_SESSION_ID', $s, 0, "/", COOKIE_DOMAIN, true, true);
+            setcookie('KFPWOO_SESSION_ID', $s, 0, "/", (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
             $_COOKIE['KFPWOO_SESSION_ID'] = $s;
         }
 

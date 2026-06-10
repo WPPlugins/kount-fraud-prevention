@@ -98,13 +98,6 @@ class KFPWOO_Merchant_Settings
         self::$consumer_key = 'ck_' . sha1(rand(0, 1000));
         self::$consumer_secret = 'cs_' . sha1(rand(0, 1000));
         self::$store_uuid = self::kfpwoo_store_uuid();
-        if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
-            $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
-            // have the client set a cookie
-            setcookie('KFPWOO_SESSION_ID', $s, 0, "/", (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
-            // set the super global for this running processes
-            $_COOKIE['KFPWOO_SESSION_ID'] = $s;
-        }
 
         $options = get_option(KFPWOO_SETTINGS);
         self::$merchant_id = isset($options['kount_merchant_id']) ? $options['kount_merchant_id'] : '';

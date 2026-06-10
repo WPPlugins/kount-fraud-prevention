@@ -4,13 +4,14 @@
  * Plugin Name:       Kount Fraud Prevention
  * Plugin URI:        https://kount.com/partners/woocommerce-fraud-prevention-plugin
  * Description:       Turn on Kount’s industry-leading fraud protection to immediately reduce chargebacks and manual reviews, while increasing approval rates and revenue—without adding friction.
- * Version:           2.3.1
+ * Version:           2.3.2
  * Author:            Kount Inc.
  * Author URI:        https://kount.com/
  * License:           GPLv3
  * License URI:       https://www.gnu.org/licenses/gpl-3.0.html
  * Text Domain:       kount
  * Domain Path:       /languages
+ * WC tested up to:   9.8
  *
  * Copyright (c) 2021 Kount, Inc.
 
@@ -39,7 +40,7 @@ if ( ! defined( 'WPINC' ) ) {
 /**
  * Current plugin version.
  */
-define( 'KFPWOO_VERSION', '2.3.1' );
+define( 'KFPWOO_VERSION', '2.3.2' );
 
 /**
  * Kount Settings name
@@ -56,6 +57,15 @@ function kfpwoo_activate_kount() {
 }
 
 register_activation_hook( __FILE__, 'kfpwoo_activate_kount' );
+
+/**
+ * Declare HPOS compatibility.
+ */
+add_action( 'before_woocommerce_init', function() {
+	if ( class_exists( \Automattic\WooCommerce\Utilities\FeaturesUtil::class ) ) {
+		\Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility( 'custom_order_tables', __FILE__, true );
+	}
+} );
 
 /**
  * The core plugin class that is used to define internationalization,

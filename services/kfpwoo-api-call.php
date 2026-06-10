@@ -230,12 +230,20 @@ class KFPWOO_Call_API
         if (isset($request['payload'])) {
             $request['payload'] = json_decode($request['payload'], true);
         }
-        update_post_meta($order_id, '_kfpwoo_retry_request', $request);
+        $order = wc_get_order($order_id);
+        if ($order) {
+            $order->update_meta_data('_kfpwoo_retry_request', $request);
+            $order->save();
+        }
     }
 
     private function kfpwoo_get_request($order_id)
     {
-        $stored_request = get_post_meta($order_id, '_kfpwoo_retry_request', true);
+        $order = wc_get_order($order_id);
+        if (!$order) {
+            return '';
+        }
+        $stored_request = $order->get_meta('_kfpwoo_retry_request', true);
         if (!$stored_request) {
             return '';
         }
@@ -249,6 +257,10 @@ class KFPWOO_Call_API
 
     private function kfpwoo_delete_request($order_id)
     {
-        delete_post_meta($order_id, '_kfpwoo_retry_request');
+        $order = wc_get_order($order_id);
+        if ($order) {
+            $order->delete_meta_data('_kfpwoo_retry_request');
+            $order->save();
+        }
     }
 }

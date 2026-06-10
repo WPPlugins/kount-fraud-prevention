@@ -287,6 +287,7 @@ class KFPWOO
 		$plugin_public = new KFPWOO_Public($this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version());
 
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_styles');
+		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_ddc_lazy');
 
 		$payment_method = KFPWOO_Merchant_Settings::$payment_method;
 

@@ -134,6 +134,33 @@ class KFPWOO_Public {
 		return new $services();
 	}
 
+	/**
+	 * kfpwoo_enqueue_ddc_lazy
+	 * Enqueue client-side DDC script on product pages so that Express Payments
+	 * (Apple Pay, Google Pay) have device data collection without requiring a
+	 * server-side Set-Cookie header (preserves page cacheability).
+	 * @return void
+	 */
+	public function kfpwoo_enqueue_ddc_lazy(){
+		if ( ! function_exists('is_product') || ! is_product() ) {
+			return;
+		}
+		$config = new KFPWOO_Config_;
+		$kount_config = $config->config_();
+
+		wp_enqueue_script(
+			'kount-ddc-lazy',
+			plugin_dir_url(__FILE__) . 'js/kount-ddc-lazy.js',
+			array(),
+			$this->version,
+			false
+		);
+		wp_localize_script('kount-ddc-lazy', 'kountDdcParams', array(
+			'ddcUrl'     => $kount_config['DDC_URL'],
+			'merchantId' => KFPWOO_Merchant_Settings::$merchant_id,
+		));
+	}
+
 
 	/**
 	 * kfpwoo_call_ris_request_pre_auth

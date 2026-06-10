@@ -177,6 +177,14 @@ class KFPWOO_Response_API{
 
         //updating meta details
         foreach($order_metadata as $key =>$value){
+            // Re-encode TRIGGERED_RULES with literal characters to avoid
+            // unicode escapes (\u003e, \u003c) that break HPOS sync.
+            if ($key === self::$kount_ris_response_details['KOUNT_TRIGGERED_RULES'] && !empty($value)) {
+                $decoded = is_string($value) ? json_decode($value, true) : $value;
+                if (json_last_error() === JSON_ERROR_NONE && $decoded !== null) {
+                    $value = wp_json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                }
+            }
             self::$order->update_meta_data($key, $value);
         }
         self::$order->save();

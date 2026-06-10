@@ -61,8 +61,20 @@ class KFPWOO_Device_Data_Collection
     public function kfpwoo_device_data_collector_sdk()
     {
         if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
+            // a note on security and the usage of FALSE for httponly.   A customer once complained that the session cookie was not secured.
+            //
+            // Why httponly: false is safe (and why it was true)
+            // Why it was true: Blanket security hygiene. The developer applied the rule "cookies should be httponly" to protect against XSS cookie theft. This is correct for authentication tokens and session credentials.
+            //
+            // Why false is safe here: KFPWOO_SESSION_ID is not a security credential. It's a random disposable correlation ID that links a device fingerprint to an order assessment. Consider:
+
+            // Already exposed in HTML: The session ID is embedded in the DDC script URL rendered in the page source (<script src="...?s=SESSION_ID">). Any JS on the page can already read it from the DOM.
+            // No privilege escalation: Knowing someone's session ID grants zero access to their account, cart, or payment data.
+            // Single-use and ephemeral: It's a session cookie that gets explicitly deleted after order processing (line 353 of pre-auth).
+            // Required by the fix: The client-side DDC on product pages must read/write this cookie to avoid generating duplicates when a user navigates between product and checkout pages.
+            // The XSS threat model for this cookie: an attacker who can execute JS on your page could... learn a random 32-character string that tells Kount which device fingerprint belongs to which pending order. That's not exploitable.
             $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
-            setcookie('KFPWOO_SESSION_ID', $s, 0, "/", (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
+            setcookie('KFPWOO_SESSION_ID', $s, 0, "/", (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, false);
             $_COOKIE['KFPWOO_SESSION_ID'] = $s;
         }
 

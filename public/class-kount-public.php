@@ -136,13 +136,27 @@ class KFPWOO_Public {
 
 	/**
 	 * kfpwoo_enqueue_ddc_lazy
-	 * Enqueue client-side DDC script on product pages so that Express Payments
-	 * (Apple Pay, Google Pay) have device data collection without requiring a
-	 * server-side Set-Cookie header (preserves page cacheability).
+	 * Enqueue the client-side DDC script on the front-end commerce pages where a
+	 * shopper may begin or complete a purchase (product, shop/archive listings,
+	 * cart, and checkout) - including via Express Payments (Apple Pay, Google Pay).
+	 * The script injects the Kount collector directly into the DOM, so device data
+	 * collection works without a server-side Set-Cookie header (preserving page
+	 * cacheability) and without relying on WordPress's script-enqueue pipeline,
+	 * which optimization/caching layers can strip from the checkout page.
 	 * @return void
 	 */
 	public function kfpwoo_enqueue_ddc_lazy(){
-		if ( ! function_exists('is_product') || ! is_product() ) {
+		// function_exists('is_product') doubles as a guard that WooCommerce is loaded.
+		if ( ! function_exists('is_product') ) {
+			return;
+		}
+		$is_commerce_page = is_product()
+			|| is_shop()
+			|| is_product_category()
+			|| is_product_tag()
+			|| is_cart()
+			|| is_checkout();
+		if ( ! $is_commerce_page ) {
 			return;
 		}
 		$config = new KFPWOO_Config_;

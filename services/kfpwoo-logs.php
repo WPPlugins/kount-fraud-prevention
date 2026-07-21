@@ -32,7 +32,6 @@
 require plugin_dir_path( dirname( __FILE__ ) ) . '/vendor/autoload.php';
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\RotatingFileHandler;
-use Monolog\Handler\FirePHPHandler;
 use Monolog\Logger;
 
 class KFPWOO_Event_logging {
@@ -70,7 +69,6 @@ class KFPWOO_Event_logging {
         $this->logger = new Logger($channel_name);
         //Rotation logs
         $this->logger->pushHandler(new RotatingFileHandler($this->upload_dir.'/kount_logs.log', Logger::DEBUG));
-        $this->logger->pushHandler(new FirePHPHandler());
         //event logs
         $this->logger->debug(($session_ID != ""? ('Session ID: '.$session_ID.', Message : '.$msg) : ('Message : '.$msg)));
     }
@@ -90,7 +88,6 @@ class KFPWOO_Event_logging {
         $this->logger = new Logger($channel_name);
         //Rotation logs
         $this->logger->pushHandler(new RotatingFileHandler($this->upload_dir.'/kount_logs.log', Logger::INFO));
-        $this->logger->pushHandler(new FirePHPHandler());
         //event logs
         $this->logger->info(($session_ID != ""? ('Session ID : '.$session_ID.', Message : '.$msg) : ('Message : '.$msg)));
    }
@@ -110,7 +107,6 @@ class KFPWOO_Event_logging {
         $this->logger = new Logger($channel_name);
         //Rotation logs
         $this->logger->pushHandler(new RotatingFileHandler($this->upload_dir.'/kount_logs.log', Logger::ERROR));
-        $this->logger->pushHandler(new FirePHPHandler());
         //event logs
         $this->logger->error(($session_ID != ""? ('Session ID: '.$session_ID.', Message : '.$msg) : ('Message : '.$msg)));
    }
@@ -130,7 +126,6 @@ class KFPWOO_Event_logging {
        $this->logger = new Logger($channel_name);
        //Rotation logs
        $this->logger->pushHandler(new RotatingFileHandler($this->upload_dir.'/kount_logs.log', Logger::WARNING));
-       $this->logger->pushHandler(new FirePHPHandler());
        //event logs
        $this->logger->warning(($session_ID != ""? ('Session ID: '.$session_ID.', Message : '.$msg) : ('Message : '.$msg)));
    }

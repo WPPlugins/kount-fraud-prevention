@@ -95,8 +95,8 @@ class KFPWOO_Merchant_Settings
      */
     public static function kfpwoo_load()
     {
-        self::$consumer_key = 'ck_' . sha1(rand(0, 1000));
-        self::$consumer_secret = 'cs_' . sha1(rand(0, 1000));
+        self::$consumer_key = 'ck_' . bin2hex(random_bytes(32));
+        self::$consumer_secret = 'cs_' . bin2hex(random_bytes(32));
         self::$store_uuid = self::kfpwoo_store_uuid();
 
         $options = get_option(KFPWOO_SETTINGS);

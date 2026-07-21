@@ -97,12 +97,14 @@ class KFPWOO_Admin
 			]);
 		});
 
-		/**adding ENS callback endpoint */
+		/**adding log retrieval endpoint - restricted to authenticated admin users */
 		add_action('rest_api_init', function () {
 			register_rest_route('kount', 'log', [
 				'method' => 'GET',
 				'callback' => array($this, 'kfpwoo_get_kount_log'),
-				'permission_callback' => '__return_true'
+				'permission_callback' => function () {
+					return current_user_can('manage_woocommerce');
+				}
 			]);
 		});
 
@@ -140,15 +142,19 @@ class KFPWOO_Admin
 
 		if (!$this->kfpwoo_validate_authorization_header()) {
 			$this->kfpwoo_handle_ens_update_error($this->site_constants['AUTHORIZATION_FAILED'], 401);
+			return;
 		}
 		if (is_null($request) || empty($request->get_body())) {
 			$this->kfpwoo_handle_ens_update_error($this->site_constants['DATA_NOT_FOUND'], 400);
+			return;
 		}
 		if (!isset($request['name'])) {
 			$this->kfpwoo_handle_ens_update_error($this->site_constants['ENS_WORKFLOW_MODE_REQUIRED'], 400);
+			return;
 		}
 		if ($request['name'] != $this->site_constants['EDIT_ENS_UPDATE'] && $request['name'] != $this->site_constants['ADD_NOTES_ENS']) {
 			$this->kfpwoo_handle_ens_update_error($this->site_constants['INVALID_ENS_WORKFLOW_MODE'] . " : " . $request['name'], 404);
+			return;
 		}
 
 		if (isset($request['key']) && isset($request['key']['orderNumber'])) {
@@ -156,15 +162,18 @@ class KFPWOO_Admin
 			$order = wc_get_order($order_id);
 			if (!$order) {
 				$this->kfpwoo_handle_ens_update_error($this->site_constants['INVALID_ORDER_ID_ERROR'] . " : Failed to get order " . $order_id, 404);
+				return;
 			}
 			if (!isset($request['key']['transactionID'])) {
 				$this->kfpwoo_handle_ens_update_error($this->site_constants['TRANSACTION_ID_NOT_FOUND'] . " : Missing transaction ID for order " . $order_id, 400);
+				return;
 			}
 
 			$kount_trans_id = $order->get_meta('kount_transaction_id', true);
 			$request_kount_trans_id = $request['key']['transactionID'];
 			if ($kount_trans_id != $request_kount_trans_id) {
 				$this->kfpwoo_handle_ens_update_error($this->site_constants['INVALID_KOUNT_TRANSACTION_ID'] . " : " . $request_kount_trans_id . " does not match RIS transaction: " . $kount_trans_id . " for order: " . $order_id, 409);
+				return;
 			}
 
 			KFPWOO_ENS_Updates::kfpwoo_update_order($request);
@@ -183,27 +192,46 @@ class KFPWOO_Admin
 	{
 		if (!$this->kfpwoo_validate_authorization_header()) {
 			$this->kfpwoo_handle_ens_update_error($this->site_constants['AUTHORIZATION_FAILED'], 401);
+			return;
 		}
 
 		$response = new WP_REST_Response;
 		$logging = new KFPWOO_Event_logging();
-		$path = $logging->kfpwoo_get_log_filename() . '-' . $request->get_param("date");
-		$name = basename($path);
+
+		// Sanitize the date parameter to prevent path traversal
+		$date_param = $request->get_param("date");
+		if (empty($date_param) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_param)) {
+			$this->kfpwoo_handle_ens_update_error('Invalid date format. Expected YYYY-MM-DD.', 400);
+			return;
+		}
+
+		$base_path = $logging->kfpwoo_get_log_filename();
+		$path = $base_path . '-' . $date_param;
+
+		// Verify the resolved path is within the expected log directory
+		$real_path = realpath($path);
+		$log_dir = realpath(dirname($base_path));
+		if ($real_path === false || $log_dir === false || strpos($real_path, $log_dir) !== 0) {
+			$this->kfpwoo_handle_ens_update_error('Log file not found.', 404);
+			return;
+		}
+
+		$name = basename($real_path);
 
 		// get the file mime type
 		$finfo = finfo_open(FILEINFO_MIME_TYPE);
-		$mime_type = finfo_file($finfo, $path);
+		$mime_type = finfo_file($finfo, $real_path);
 
 		// tell the browser what it's about to receive
 		header("Content-Disposition: attachment; filename=$name;");
 		header("Content-Type: $mime_type");
 		header("Content-Description: File Transfer");
 		header("Content-Transfer-Encoding: binary");
-		header('Content-Length: ' . filesize($path));
+		header('Content-Length: ' . filesize($real_path));
 		header("Cache-Control: no-cache private");
 
 		// stream the file without loading it into RAM completely
-		$fp = fopen($path, 'rb');
+		$fp = fopen($real_path, 'rb');
 		fpassthru($fp);
 
 		// kill WP
@@ -250,21 +278,46 @@ class KFPWOO_Admin
 	/**
 	 * kfpwoo_validate_authorization_header
 	 * Validate RIS endpoints header
+	 * Uses server-agnostic header retrieval (works on Apache, nginx, and others)
+	 * Uses timing-safe comparison to prevent timing attacks
 	 * @return bool
 	 */
 	public function kfpwoo_validate_authorization_header()
 	{
-		$headers = array_change_key_case(apache_request_headers());
+		$headers = $this->kfpwoo_get_request_headers();
 		if (!isset($headers['authorization'])) {
 			return false;
 		}
 
 		$wc_header = 'Bearer ' . base64_encode(KFPWOO_Merchant_Settings::$consumer_key . KFPWOO_Merchant_Settings::$consumer_secret);
-		if ($headers['authorization'] != $wc_header) {
+		if (!hash_equals($wc_header, $headers['authorization'])) {
 			return false;
 		}
 
 		return true;
+	}
+
+	/**
+	 * kfpwoo_get_request_headers
+	 * Retrieve request headers in a server-agnostic manner.
+	 * Works on Apache, nginx, and other web servers.
+	 * @return array lowercase-keyed headers
+	 */
+	private function kfpwoo_get_request_headers()
+	{
+		if (function_exists('apache_request_headers')) {
+			return array_change_key_case(apache_request_headers());
+		}
+
+		// Fallback for nginx and other servers: read from $_SERVER
+		$headers = [];
+		foreach ($_SERVER as $key => $value) {
+			if (strpos($key, 'HTTP_') === 0) {
+				$header_name = strtolower(str_replace('_', '-', substr($key, 5)));
+				$headers[$header_name] = $value;
+			}
+		}
+		return $headers;
 	}
 
 	/**
@@ -509,8 +562,8 @@ class KFPWOO_Admin
 			$updated_date = new DateTime();
 			$last_updated_date = $updated_date->format('Y-m-d\TH:i:s.') . substr($updated_date->format('u'), 0, 3) . 'Z';
 			$sanitary_values['last_regenerate_keys_datetime'] = $last_updated_date;
-			$sanitary_values['consumer_key'] = hash_hmac('sha256', 'ck_' . sha1(rand()), 'wc-api');
-			$sanitary_values['consumer_secret'] = 'cs_' . sha1(rand());
+			$sanitary_values['consumer_key'] = hash_hmac('sha256', 'ck_' . bin2hex(random_bytes(32)), 'wc-api');
+			$sanitary_values['consumer_secret'] = 'cs_' . bin2hex(random_bytes(32));
 		} else {
 			$sanitary_values['consumer_key'] = KFPWOO_Merchant_Settings::$consumer_key;
 			$sanitary_values['consumer_secret'] = KFPWOO_Merchant_Settings::$consumer_secret;

@@ -160,6 +160,14 @@ class KFPWOO
 		require_once plugin_dir_path(dirname(__FILE__)) . 'public/class-kount-public.php';
 
 		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-api-call.php';
+
+		/**
+		 * The class responsible for capturing and normalising gateway address /
+		 * card verification results (AVS and CVV). Loaded eagerly because its
+		 * capture hook has to be registered before the gateway processes payment.
+		 */
+		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-kount-gateway-verification.php';
+
 		$this->loader = new KFPWOO_Loader();
 	}
 
@@ -298,7 +306,22 @@ class KFPWOO
 
 		$api_call = new KFPWOO_Call_API();
 		add_action('kfpwoo_retry_api_call', array($api_call,'kfpwoo_retry_api_call'));
-		
+
+		/**
+		 * Capture AVS / CVV results from the Braintree gateway.
+		 *
+		 * Registered for both pre and post authorization because both flows
+		 * report verification results: post-auth on the assessment itself, and
+		 * pre-auth on the subsequent MODE=U update.
+		 *
+		 * `wc_braintree_save_order_meta` is provided by "Payment Plugins
+		 * Braintree For WooCommerce" 3.2.11 and later. On stores without that
+		 * plugin (or running an older release) the action never fires, no
+		 * verification meta is written, and both flows fall back to the RIS
+		 * "unavailable" code.
+		 */
+		$this->loader->add_action('wc_braintree_save_order_meta', 'KFPWOO_Gateway_Verification', 'kfpwoo_capture_braintree_verification', 10, 2);
+
 		/** Pre authorization */
 		if ($payment_method === 'pre') {
 			// Hooks that work for BOTH classic and block checkouts

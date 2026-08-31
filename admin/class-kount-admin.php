@@ -66,6 +66,18 @@ class KFPWOO_Admin
 	private $kount_settings, $site_config, $site_constants, $event_logging, $kount_ris_response_details;
 
 	/**
+	 * The admin_menu hook suffix for the Kount settings page.
+	 *
+	 * Captured from add_menu_page() so the admin assets can be limited to that
+	 * single screen rather than being loaded on every admin page.
+	 *
+	 * @since    2.3.4
+	 * @access   private
+	 * @var      string|false    $settings_page_hook
+	 */
+	private $settings_page_hook = false;
+
+	/**
 	 * Initialize the class and set its properties.
 	 *
 	 * @since    1.0.0
@@ -360,6 +372,7 @@ class KFPWOO_Admin
 		echo '<strong>' . esc_attr($this->site_constants['KOUNT_CARDS']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_CARDS'], true)) . '<br />';
 		echo '<strong>' . esc_attr($this->site_constants['KOUNT_EMAIL']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_EMAIL'], true)) . '<br />';
 		echo '<strong>' . esc_attr($this->site_constants['KOUNT_DEVICES']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_DEVICES'], true)) . '<br />';
+		echo '<strong>' . esc_attr($this->site_constants['KOUNT_SESSION_ID']) . ' : </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_SESSION_ID'], true)) . '<br />';
 
 		echo '<strong>Triggered Rules: </strong> ' . esc_attr($order->get_meta($this->kount_ris_response_details['KOUNT_TRIGGERED_RULES'], true)) . '<br />';
 		echo '</p></div>';
@@ -387,7 +400,7 @@ class KFPWOO_Admin
 	 */
 	public function kfpwoo_setting_page()
 	{
-		add_menu_page(
+		$this->settings_page_hook = add_menu_page(
 			'Kount', // page_title
 			'Kount', // menu_title
 			'manage_options', // capability
@@ -396,6 +409,33 @@ class KFPWOO_Admin
 			'dashicons-hammer', // icon_url
 			76 // position
 		);
+	}
+
+	/**
+	 * kfpwoo_is_settings_screen
+	 * Determine whether the screen currently being rendered is the Kount settings page.
+	 * Used to keep the admin stylesheet and script off every other admin screen,
+	 * where they have no purpose and can collide with core or third-party markup.
+	 *
+	 * @param  string $hook_suffix  The current admin page, as passed to admin_enqueue_scripts.
+	 * @return bool
+	 *
+	 * @since 2.3.4
+	 */
+	private function kfpwoo_is_settings_screen($hook_suffix)
+	{
+		if ($this->settings_page_hook && $hook_suffix === $this->settings_page_hook) {
+			return true;
+		}
+
+		// Fallback for the case where admin_menu has not populated the hook
+		// suffix (for example when another plugin enqueues unusually early).
+		// Read-only screen check, so no nonce verification is required.
+		if (!isset($_GET['page'])) {
+			return false;
+		}
+
+		return sanitize_key(wp_unslash($_GET['page'])) === 'kount';
 	}
 
 	/**
@@ -468,9 +508,11 @@ class KFPWOO_Admin
 
 		// default to the k360 screen, unless forced to use RIS, or currently using only RIS
 		$isK360 = true;
-		if ((strtoupper(KFPWOO_Merchant_Settings::$k360_api_key) == "USE RIS") ||
+		if (
+			(strtoupper(KFPWOO_Merchant_Settings::$k360_api_key) == "USE RIS") ||
 			(KFPWOO_Merchant_Settings::$api_key != "" &&
-			 KFPWOO_Merchant_Settings::$k360_api_key == "")) {
+				KFPWOO_Merchant_Settings::$k360_api_key == "")
+		) {
 			$isK360 = false;
 		}
 
@@ -609,9 +651,11 @@ class KFPWOO_Admin
 
 		// if there are saved options and k360_api_key is 'USE RIS', pretend nothing is saved
 		// NOTE: IF migrating to K360, want to act like an install because it generates the Event Webhook
-		if (is_array($options_data) &&
-				array_key_exists("k360_api_key", $options_data) &&
-				strtoupper($options_data["k360_api_key"]) == "USE RIS") {
+		if (
+			is_array($options_data) &&
+			array_key_exists("k360_api_key", $options_data) &&
+			strtoupper($options_data["k360_api_key"]) == "USE RIS"
+		) {
 			// save the options in case of an error being returned
 			$saved_options_data = $options_data;
 
@@ -632,14 +676,16 @@ class KFPWOO_Admin
 
 		// since k360 is the default only supply the Command api key if no k360 key
 		// NOTE: sending on "use ris" because the server side is also set to default to k360
-		if (isset($sanitary_values["k360_api_key"]) &&
-				(strlen($sanitary_values["k360_api_key"]) > 0) &&
-				($sanitary_values['k360_api_key'] != "use ris")) {
+		if (
+			isset($sanitary_values["k360_api_key"]) &&
+			(strlen($sanitary_values["k360_api_key"]) > 0) &&
+			($sanitary_values['k360_api_key'] != "use ris")
+		) {
 			$apiKey360 = $sanitary_values["k360_api_key"];
 			$apiKey = "";
 		} else {
 			$apiKey360 = "use ris";
-			$apiKey =  (isset($sanitary_values['api_key']) ? $sanitary_values['api_key'] : "");
+			$apiKey = (isset($sanitary_values['api_key']) ? $sanitary_values['api_key'] : "");
 
 		}
 
@@ -870,22 +916,16 @@ class KFPWOO_Admin
 	/**
 	 * Register the stylesheets for the admin area.
 	 *
+	 * Loaded only on the Kount settings screen. 
+	 *
+	 * @param  string $hook_suffix  The current admin page.
 	 * @since    1.0.0
 	 */
-	public function kfpwoo_enqueue_styles()
+	public function kfpwoo_enqueue_styles($hook_suffix = '')
 	{
-
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in KFPWOO_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The KFPWOO_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
+		if (!$this->kfpwoo_is_settings_screen($hook_suffix)) {
+			return;
+		}
 
 		wp_enqueue_style($this->plugin_name, plugin_dir_url(__FILE__) . 'css/kount-admin.css', array(), $this->version, 'all');
 	}
@@ -893,28 +933,25 @@ class KFPWOO_Admin
 	/**
 	 * Register the JavaScript for the admin area.
 	 *
+	 * Loaded only on the Kount settings screen. This script binds to element
+	 * IDs that exist only on that page.
+	 *
+	 * @param  string $hook_suffix  The current admin page.
 	 * @since    1.0.0
 	 */
-	public function kfpwoo_enqueue_scripts()
+	public function kfpwoo_enqueue_scripts($hook_suffix = '')
 	{
-
-		/**
-		 * This function is provided for demonstration purposes only.
-		 *
-		 * An instance of this class should be passed to the run() function
-		 * defined in KFPWOO_Loader as all of the hooks are defined
-		 * in that particular class.
-		 *
-		 * The KFPWOO_Loader will then create the relationship
-		 * between the defined hooks and the functions defined in this
-		 * class.
-		 */
+		if (!$this->kfpwoo_is_settings_screen($hook_suffix)) {
+			return;
+		}
 
 		wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/kount-admin.js', array('jquery'), $this->version, false);
 	}
 
 	public function kfpwoo_enqueue_ddc_scripts()
 	{
+		// Runs on login_init only, so it does not collide with the settings-page
+		// script registered above under the same handle.
 		wp_enqueue_script($this->plugin_name, plugin_dir_url(__FILE__) . 'js/kount-admin-ddc.js', array('jquery'), $this->version, false);
 	}
 

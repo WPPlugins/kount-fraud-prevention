@@ -59,7 +59,9 @@ class KFPWOO_Call_API
     {
 
         $data = json_decode($request["payload"], true);
-        $current_session_id = $data['cartID'];
+        // cartID is the DDC session id and is legitimately absent when no device
+        // data could be collected
+        $current_session_id = is_array($data) && isset($data['cartID']) ? $data['cartID'] : "";
         //check for empty request parameter
         if (!empty($request)) {
             if ($request["call_from"] && $request["call_from"] == "RIS") {
@@ -165,13 +167,15 @@ class KFPWOO_Call_API
         $r = json_decode($request, true);
         $request = json_encode($r);
         $r = (array) $r;
+        $payload = isset($r['payload']) ? json_decode($r['payload'], true) : null;
+        $session_id = is_array($payload) && isset($payload['cartID']) ? $payload['cartID'] : "";
         $response = $this->kfpwoo_call_api($r);
         if (!$response) {
             return;
         }
         $uo = [
                 'ORDR' => $order_number,
-                'SESS' => $current_session_id,
+                'SESS' => $session_id,
                 'AUTO' => $response->decision,
                 'TRAN' => $response->transactionID,
                 'SCOR' => $response->SCOR,

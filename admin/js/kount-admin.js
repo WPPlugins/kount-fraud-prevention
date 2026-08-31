@@ -149,22 +149,31 @@
 
 	/**Get the model */
 	var kount_modal = document.getElementById("kountModal");
+
+	// Every handler below guards on kount_modal, so the script stays inert if
+	// the modal markup is absent.
 	// When the user clicks on the button, open the modal
 	$(".kount_doc_btn").click(function() {
-		kount_modal.style.display = "block";
+		if (kount_modal) {
+			kount_modal.style.display = "block";
+		}
 	});
 
 	// When the user clicks on <span> (x), close the modal
 	$(document).on('click',".close_kount_modal",function() {
-		kount_modal.style.display = "none";
-	});
-
-	// When the user clicks anywhere outside of the modal, close it
-	window.onclick = function(event) {
-		if (event.target == kount_modal) {
+		if (kount_modal) {
 			kount_modal.style.display = "none";
 		}
-	}
+	});
+
+	// When the user clicks anywhere outside of the modal, close it.
+	// Bound as a listener rather than assigned to window.onclick, which would
+	// replace any handler registered by core or another plugin.
+	$(document).on('click', function(event) {
+		if (kount_modal && event.target === kount_modal) {
+			kount_modal.style.display = "none";
+		}
+	});
 
 	/**Notice close button action */
 	$(document).on('click', '#setting-notice .notice-dismiss', function(){

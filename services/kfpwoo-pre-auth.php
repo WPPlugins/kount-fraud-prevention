@@ -333,7 +333,7 @@ class KFPWOO_Pre_Auth
             'ORDR' => $this->order->get_id(),
             'AUTO' => $response->decision,
             'TRAN' => $response->transactionID,
-            'SESS' => $response->SESS,
+            'SESS' => !empty($response->SESS) ? $response->SESS : $current_session_id,
             'SCOR' => $response->SCOR,
             'OMNISCORE' => $response->OMNISCORE,
             'REASON_CODE' => $response->REASON_CODE,
@@ -562,8 +562,8 @@ class KFPWOO_Pre_Auth
         $session_id = $this->order->get_meta($this->ris_response_details['KOUNT_SESSION_ID'], true);
         $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
         if (!$session_id) {
-            $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "no session id found for order " . $order_id);
-            $session_id = $current_session_id;
+            $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "no session id found for order " . $order_id . ", sending an empty cartID rather than substituting the current session");
+            $session_id = "";
         }
         $parameters = (object) [
             $this->constants_text['WOO_SITE'] => KFPWOO_Merchant_Settings::$payment_website,
@@ -575,6 +575,9 @@ class KFPWOO_Pre_Auth
             $this->constants_text['ORDER_NUMBER'] => $order_id,
             $this->constants_text['TRANSACTION_DETAILS'] => (object) [
                 $this->constants_text['STATUS'] => $auth,
+                $this->constants_text['AVS_CODE'] => KFPWOO_Gateway_Verification::kfpwoo_get_avs_code($this->order),
+                $this->constants_text['AVSZ_CODE'] => KFPWOO_Gateway_Verification::kfpwoo_get_avsz_code($this->order),
+                $this->constants_text['CVV_CODE'] => KFPWOO_Gateway_Verification::kfpwoo_get_cvv_code($this->order),
             ]
         ];
         $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' kount PUT body:' . json_encode($parameters));

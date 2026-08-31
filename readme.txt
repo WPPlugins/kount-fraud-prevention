@@ -3,8 +3,12 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 7.0.2
-Stable tag: 2.3.3
+Requires at least: 5.0
+Tested up to: 7.1
+Requires PHP: 7.4
+WC requires at least: 8.0
+WC tested up to: 9.8
+Stable tag: 2.3.4
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
@@ -58,6 +62,15 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.3.4
+    * Tested with WordPress 7.1.
+    * Declared the minimum supported WordPress, PHP, and WooCommerce versions in the plugin metadata.
+    * Admin stylesheet and script are now loaded only on the Kount settings screen instead of on every
+      admin page.
+	* No longer sending fabricated device session (SESS) values. If Device Collections failed, the device session value will remain empty.
+	* If using Payment Plugins Braintree (3.2.11+), AVS and CVV results are collected from the gateway and
+	  reported to Kount - on the Post Auth assessment, and on the Pre Auth MODE=U update. The street address
+	  and postal code AVS results are reported separately.
 -   2.3.3
     * Extended cache-safe client-side Device Data Collection to shop, category, tag, cart, and checkout pages so DDC no longer depends on 
 	  the server-side script enqueue, which optimization/caching layers can strip from the checkout page.

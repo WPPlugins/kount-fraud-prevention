@@ -30,10 +30,10 @@
  * This class closes that gap. It subscribes to the Braintree gateway's
  * `wc_braintree_save_order_meta` action (available since Braintree plugin
  * 3.2.11) and persists the verification codes on the order, then exposes
- * read helpers that normalise them into the single-character values RIS
+ * read helpers that normalise them into the single-character values Kount
  * accepts for AVST/CVVR.
  *
- * Everything here degrades to the RIS "unavailable" code ('X') when Braintree
+ * Everything here degrades to the Kount "unavailable" code ('X') when Braintree
  * is not installed, is an older release, or did not return a result. No
  * Braintree class, constant or function is referenced at load time, so the
  * plugin behaves identically on stores without Braintree.
@@ -120,7 +120,7 @@ class KFPWOO_Gateway_Verification
          */
 
         $event_logging = new KFPWOO_Event_logging();
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
         $event_logging->kfpwoo_info_logs(
             $constants_text['GATEWAY_VERIFICATION_LOGS'],
             $current_session_id,
@@ -131,10 +131,10 @@ class KFPWOO_Gateway_Verification
     /**
      * kfpwoo_get_avs_code
      *
-     * Resolve the RIS AVST value for an order, i.e. the street address
+     * Resolve the Kount AVST value for an order, i.e. the street address
      * verification result.
      *
-     * RIS accepts only 'M', 'N' or 'X'. Braintree reports street address and
+     * Kount accepts only 'M', 'N' or 'X'. Braintree reports street address and
      * postal code independently and the orchestrator contract
      * (tpa-woo-commerce-orchestrator v2) now carries both separately, so this
      * returns the street result alone. The postal result is reported by
@@ -171,7 +171,7 @@ class KFPWOO_Gateway_Verification
     /**
      * kfpwoo_get_avsz_code
      *
-     * Resolve the RIS AVSZ value for an order, i.e. the postal code
+     * Resolve the Kount AVSZ value for an order, i.e. the postal code
      * verification result.
      *
      * Braintree reports this independently of the street address result, and
@@ -204,7 +204,7 @@ class KFPWOO_Gateway_Verification
      * kfpwoo_get_avs_component
      *
      * Read a single Braintree AVS response code out of the order meta and
-     * reduce it to a value RIS accepts. Orders placed through another gateway,
+     * reduce it to a value Kount accepts. Orders placed through another gateway,
      * or through a Braintree plugin older than 3.2.11, have no meta and yield
      * the 'X' default.
      *
@@ -224,8 +224,8 @@ class KFPWOO_Gateway_Verification
     /**
      * kfpwoo_get_cvv_code
      *
-     * Resolve the RIS CVVR value for an order. Braintree's cvvResponseCode is
-     * already a single character; only 'M' and 'N' are meaningful to RIS and
+     * Resolve the Kount CVVR value for an order. Braintree's cvvResponseCode is
+     * already a single character; only 'M' and 'N' are meaningful to Kount and
      * everything else degrades to 'X'.
      *
      * @param  WC_Order|null $order
@@ -294,7 +294,7 @@ class KFPWOO_Gateway_Verification
     /**
      * kfpwoo_normalise_response_code
      *
-     * Reduce a raw gateway response code to a value RIS accepts.
+     * Reduce a raw gateway response code to a value Kount accepts.
      *
      * @param  mixed $code
      * @return string One of 'M', 'N' or 'X'.

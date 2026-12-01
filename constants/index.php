@@ -39,31 +39,25 @@ class KFPWOO_Constants_
     public function kfpwoo_constants_text()
     {
         $constants = [
-            'PLUGIN_VERSION_VALUE' => '2.3.4',
+            'PLUGIN_VERSION_VALUE' => '2.4.0',
             'NO_EMAIL_KOUNT' => 'noemail@kount.com',
             'PAYMENT_SUCCESS_STATUS' => 'success',
             'PAYMENT_FAILED_STATUS' => 'failed',
             'DEFAULT_PAYMENT_TYPE' => 'NONE',
 
-            //RIS meta fields
+            //K360 response display labels
             'KOUNT_K360_RESPONSE' => 'Response',
             'KOUNT_K360_RULES_TRIGGERED' => 'Rules Triggered',
             'KOUNT_K360_OMNISCORE' => 'Omniscore',
             'KOUNT_RESPONSE' => 'Kount Response',
-            'KOUNT_RIS_SCORE' => __('RIS Score', 'kount-fraud-prevention'),
-            'KOUNT_RIS_OMNISCORE' => __('RIS Omniscore', 'kount-fraud-prevention'),
-            'KOUNT_RIS_RESPONSE' => __('RIS Response', 'kount-fraud-prevention'),
-            'KOUNT_RIS_RESPONSE_REASON' => __('RIS Response Reason', 'kount-fraud-prevention'),
-            'KOUNT_RIS_RULES_TRIGGERED' => __('RIS Rules Triggered', 'kount-fraud-prevention'),
-            'KOUNT_TRANSACTION_ID' => __('Transaction ID (TRAN)', 'kount-fraud-prevention'),
+            'KOUNT_TRANSACTION_ID' => 'Transaction ID (TRAN)',
             'KOUNT_TRANSACTION_ID_PUT' => 'kountTransactionID',
-            'KOUNT_GEOX' => __('Persona Country (GEOX)', 'kount-fraud-prevention'),
-            'KOUNT_KAPT' => __('Data Collector Present (KAPT)', 'kount-fraud-prevention'),
-            'KOUNT_CARDS' => __('Cards associated with Persona (CARDS)', 'kount-fraud-prevention'),
-            'KOUNT_EMAIL' => __('Emails associated with Persona (EMAILS)', 'kount-fraud-prevention'),
-            'KOUNT_DEVICES' => __('Device associated with Persona (DEVICES)', 'kount-fraud-prevention'),
-            'KOUNT_SESSION_ID' => __('Session ID (SESS)', 'kount-fraud-prevention'),
-            'KOUNT_TRIGGERED_RULES' => __('Triggered Rules', 'kount-fraud-prevention'),
+            'KOUNT_KAPT' => 'Data Collector Present (KAPT)',
+            'KOUNT_CARDS' => 'Cards associated with Persona (CARDS)',
+            'KOUNT_EMAIL' => 'Emails associated with Persona (EMAILS)',
+            'KOUNT_DEVICES' => 'Device associated with Persona (DEVICES)',
+            'KOUNT_SESSION_ID' => 'Session ID (SESS)',
+            'KOUNT_TRIGGERED_RULES' => 'Triggered Rules',
             'KOUNT_PAYMENT_SITE_ID' => 'kountPaymentSiteID',
             'KOUNT_MERCHANT_ID' => 'kountMerchantID',
             'WOO_CONSUMER_KEY' => 'wooConsumerKey',
@@ -71,9 +65,9 @@ class KFPWOO_Constants_
             'WOO_API_BASE_URL' => 'wooAPIBaseURL',
             'RESPONSE_STATUS' => 'success',
             'RESPONSE_MESSAGE' => 'message',
-            'ORDER_ID_ERROR' => __('Order ID required.', 'kount-fraud-prevention'),
-            'DATA_NOT_FOUND' => __('Data not found', 'kount-fraud-prevention'),
-            'AUTHORIZATION_FAILED' => __('Authorization failed.', 'kount-fraud-prevention'),
+            'ORDER_ID_ERROR' => 'Order ID required.',
+            'DATA_NOT_FOUND' => 'Data not found',
+            'AUTHORIZATION_FAILED' => 'Authorization failed.',
             'ADMIN_CREATED' => 'adminCreated',
             'CUSTOMER_IP' => 'customerIp',
             'NEEDS_PROCESSING' => 'needsProcessing',
@@ -130,7 +124,7 @@ class KFPWOO_Constants_
             /**
              * Address / card verification results.
              *
-             * RIS only accepts 'M' (match), 'N' (no match) or 'X' (unavailable)
+             * Kount accepts only 'M' (match), 'N' (no match) or 'X' (unavailable)
              * for AVST/AVSZ/CVVR. 'X' is the safe default whenever the gateway
              * did not supply a verification result.
              */
@@ -170,48 +164,45 @@ class KFPWOO_Constants_
 
             //Request parameter
             'API_URL' => 'api_url',
-            'API_KEY' => 'api_key',
             'PAYLOAD' => 'payload',
             'METHOD' => 'method',
-            'HEADER' => 'header',
-            'CALL_FORM' => 'call_from',
 
             //messages
-            'DEVICE_DATA_COLLECTOR' => __('Device data collector', 'kount-fraud-prevention'),
-            'DDC_URL' => __('DDC URL', 'kount-fraud-prevention'),
-            'MISSING_REQUIRED_REQUEST_FILEDS' => __('Missing required request fields.', 'kount-fraud-prevention'),
-            'API_RESPONSE' => __('API response', 'kount-fraud-prevention'),
+            'DEVICE_DATA_COLLECTOR' => 'Device data collector',
+            'DDC_URL' => 'DDC URL',
+            'MISSING_REQUIRED_REQUEST_FILEDS' => 'Missing required request fields.',
+            'API_RESPONSE' => 'API response',
             'UNKNOWN_ERROR_OCCURED' => 'Unknown error occurred',
-            'RIS_RESPONSE_ORDER_ID' => __('RIS response order id', 'kount-fraud-prevention'),
-            'ORDER_NOT_FOUND' => __('Order not found.', 'kount-fraud-prevention'),
-            'INVALID_ORDER_ID_ERROR' => __('Invalid order ID.', 'kount-fraud-prevention'),
-            'KOUNT_ORDER_STATUS_UPDATE' => __('Order status updated', 'kount-fraud-prevention'),
-            'ORDER_NOTE_ADDED' => __('Order note added', 'kount-fraud-prevention'),
-            'ORDER_NOTE_GENERATED' => __('Generated order note', 'kount-fraud-prevention'),
+            'RESPONSE_ORDER_ID' => 'Response order id',
+            'ORDER_NOT_FOUND' => 'Order not found.',
+            'INVALID_ORDER_ID_ERROR' => 'Invalid order ID.',
+            'KOUNT_ORDER_STATUS_UPDATE' => 'Order status updated',
+            'ORDER_NOTE_ADDED' => 'Order note added',
+            'ORDER_NOTE_GENERATED' => 'Generated order note',
             'TRANSACTION_ID_NOT_FOUND' => 'Kount transaction ID not found.',
             'INVALID_ENS_WORKFLOW_MODE' => 'Invalid ENS workflow mode.',
             'ENS_WORKFLOW_MODE_REQUIRED' => 'ENS workflow mode required.',
-            'RIS_DETAILS_UPDATE' => __('RIS details updated on order', 'kount-fraud-prevention'),
+            'DETAILS_UPDATE' => 'Kount details updated on order',
             'INVALID_KOUNT_TRANSACTION_ID' => 'Invalid kount transaction ID.',
-            'PAYMENT_STATUS' => __('Payment status', 'kount-fraud-prevention'),
-            'POST_AUTH_SUCCESS' => __('Post auth call successfully', 'kount-fraud-prevention'),
-            'PRE_AUTH_SUCCESS' => __('Pre auth call successfully', 'kount-fraud-prevention'),
-            'POST_AUTH_FAILED' => __('Post auth call failed', 'kount-fraud-prevention'),
-            'PRE_AUTH_FAILED' => __('Pre auth call failed', 'kount-fraud-prevention'),
-            'KOUNT_AUTO_STATUS' => 'Kount RIS auto status',
-            'SETTINGS_SAVED_SUCCESSFULLY' => __('Admin setting saved successfully.', 'kount-fraud-prevention'),
-            'SETTING_UPDATED_SUCCESSFULLY' => __('Admin setting updated successfully.', 'kount-fraud-prevention'),
-            'LOG_API_URL' => __('API URL', 'kount-fraud-prevention'),
-            'LOG_METHOD' => __('Method', 'kount-fraud-prevention'),
-            'ENS_ORDER_RESPONSE' => __('Order response from ENS', 'kount-fraud-prevention'),
-            'ENS_NOTES' => __('Notes update from ENS', 'kount-fraud-prevention'),
+            'PAYMENT_STATUS' => 'Payment status',
+            'POST_AUTH_SUCCESS' => 'Post auth call successfully',
+            'PRE_AUTH_SUCCESS' => 'Pre auth call successfully',
+            'POST_AUTH_FAILED' => 'Post auth call failed',
+            'PRE_AUTH_FAILED' => 'Pre auth call failed',
+            'KOUNT_AUTO_STATUS' => 'Kount auto status',
+            'SETTINGS_SAVED_SUCCESSFULLY' => 'Admin setting saved successfully.',
+            'SETTING_UPDATED_SUCCESSFULLY' => 'Admin setting updated successfully.',
+            'LOG_API_URL' => 'API URL',
+            'LOG_METHOD' => 'Method',
+            'ENS_ORDER_RESPONSE' => 'Order response from ENS',
+            'ENS_NOTES' => 'Notes update from ENS',
 
             //logs
             'DDC_LOGS' => 'DDC_LOGS',
             'API_LOGS' => 'API_LOGS',
             'POST_AUTH_LOGS' => 'POST_AUTH_LOGS',
             'PRE_AUTH_LOGS' => 'PRE_AUTH_LOGS',
-            'RIS_RESPONSE_LOGS' => 'RIS_RESPONSE_LOGS',
+            'RESPONSE_LOGS' => 'RESPONSE_LOGS',
             'INSTALL_LOGS' => 'INSTALL_LOGS',
             'UNINSTALL_LOGS' => 'UNINSTALL_LOGS',
             'ENS_LOGS' => 'ENS_LOGS',
@@ -230,13 +221,16 @@ class KFPWOO_Constants_
             'ADDED_NOTE' => ' has added the following note',
             'WITH_REASON' => ' with reason code: ',
             'TO_TRANSACTION' => ' to Transaction ID:',
-            'RIS_ASSESSMENT_RESPONSE' => 'The Kount Risk Assessment responded with an Omniscore of ',
+            'ASSESSMENT_RESPONSE' => 'The Kount Risk Assessment responded with an Omniscore of ',
             'RECOMMENDATION' => ' and a recommendation of',
             'TRANSACTION_FOR' => ' for transaction ID: ',
 
             //default response
             'DECISION' => 'decision',
-            'DEFAULT_RIS_DECISION' => 'A',
+            'DEFAULT_DECISION' => 'A',
+            // wooSite is required (nonzero) by the orchestrator proto but ignored for K360
+            // (only the legacy RIS marshaller read it); remove once the proto drops the field
+            'DEFAULT_WOO_SITE' => 'DEFAULT',
             'TRANSACTION_ID' => 'transactionID',
         ];
         return $constants;
@@ -304,14 +298,22 @@ class KFPWOO_Constants_
         return $kount_auto_status;
     }
 
-    public function kfpwoo_ris_response_details()
+    /**
+     * kfpwoo_response_meta_keys
+     * Order meta keys holding the Kount assessment results.
+     * These are persisted meta key names; do not change them.
+     *
+     * @return array
+     */
+    public function kfpwoo_response_meta_keys()
     {
         $kount_response_details = [
-            'KOUNT_RIS_SCORE' => 'kount_RIS_score',
-            'KOUNT_RIS_OMNISCORE' => 'kount_RIS_omniscore',
-            'KOUNT_RIS_RESPONSE' => 'kount_RIS_response',
-            'KOUNT_RIS_RESPONSE_REASON' => 'kount_RIS_response_reason',
-            'KOUNT_RIS_RULES_TRIGGERED' => 'kount_RIS_rules_triggered',
+            'KOUNT_ASSESSMENT_SENT' => 'kount_ris_is_assessment_sent',
+            'KOUNT_SCORE' => 'kount_RIS_score',
+            'KOUNT_OMNISCORE' => 'kount_RIS_omniscore',
+            'KOUNT_RESPONSE' => 'kount_RIS_response',
+            'KOUNT_RESPONSE_REASON' => 'kount_RIS_response_reason',
+            'KOUNT_RULES_TRIGGERED' => 'kount_RIS_rules_triggered',
             'KOUNT_TRANSACTION_ID' => 'kount_transaction_id',
             'KOUNT_GEOX' => 'kount_GEOX',
             'KOUNT_KAPT' => 'kount_KAPT',

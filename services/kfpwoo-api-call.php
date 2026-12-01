@@ -64,14 +64,12 @@ class KFPWOO_Call_API
         $current_session_id = is_array($data) && isset($data['cartID']) ? $data['cartID'] : "";
         //check for empty request parameter
         if (!empty($request)) {
-            if ($request["call_from"] && $request["call_from"] == "RIS") {
-                //header for ris request call
-                $request_headers = array(
-                    $request["header"] => $request["api_key"], //Payment API key
-                    'X-Kount-Hash' => KFPWOO_Merchant_Settings::$x_kount_hash,
-                    'Content-Type' => 'application/json'
-                );
-            }
+            // the K360 API key travels in the payload (k360ApiKey), so no
+            // Authorization header is sent to the orchestrator
+            $request_headers = array(
+                'X-Kount-Hash' => KFPWOO_Merchant_Settings::$x_kount_hash,
+                'Content-Type' => 'application/json'
+            );
             $args = array(
                 'body' => $request["payload"],
                 'method' => $request["method"],
@@ -92,7 +90,7 @@ class KFPWOO_Call_API
                 $response = wp_remote_request($request["api_url"], $args);
                 if (is_wp_error($response)) {
                     $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE'] . $this->constants_text['UNKNOWN_ERROR_OCCURED'] . " : WP_Error" . $response->get_error_message());
-                    return $this->kfpwoo_default_response($request["call_from"]);
+                    return null;
                 }
 
                 $response_ = json_decode(wp_remote_retrieve_body($response));
@@ -102,6 +100,10 @@ class KFPWOO_Call_API
                     case 200:
                         $this->event_logging->kfpwoo_info_logs($this->constants_text['API_LOGS'], $current_session_id, "Httpcode :" . $httpcode);
                         $this->event_logging->kfpwoo_debug_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE'] . " : " . $response_body . ", Httpcode :" . $httpcode);
+                        if (!is_object($response_)) {
+                            $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "Response from " . $request["api_url"] . " was not a JSON object");
+                            return null;
+                        }
                         return $response_;
                     case 409:
                         $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "Request to " . $request["api_url"] . " failed");
@@ -113,18 +115,15 @@ class KFPWOO_Call_API
                     default:
                         $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $this->constants_text['API_RESPONSE'] . $this->constants_text['UNKNOWN_ERROR_OCCURED'] . " : " . $response_body . ", Httpcode :" . $httpcode);
                 }
-                if ($httpcode==401) {
-                    return $this->kfpwoo_default_response($request["call_from"]);
-                }
-                if ($httpcode!=200) {
+                if ($httpcode != 401) {
                     $this->schedule_retry($request, $httpcode);
                 }
-                return $this->kfpwoo_default_response($request["call_from"]);
+                return null;
             } catch (Exception $e) {
                 $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "Request to " . $request["api_url"] . " failed");
                 $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, $e->getMessage());
                 $this->schedule_retry($request, 0);
-                return $this->kfpwoo_default_response($request["call_from"]);
+                return null;
             }
         }
         /**If request parameter is missing */ else {
@@ -134,32 +133,15 @@ class KFPWOO_Call_API
     }
 
     /**
-     * kfpwoo_default_response
-     * This function is responsible for return default response if there is no response or any error retrieved from api
-     * @param  mixed $call_from
-     * @return string
+     * kfpwoo_retry_api_call
+     * Action Scheduler callback: resend a stored request.
+     * @param  int|string $order_number
+     * @return void
      */
-    public function kfpwoo_default_response($call_from)
-    {
-        //checking variable availability
-        if ($call_from) {
-            /**Default response for ris request */
-            if ($call_from == "RIS") {
-                $kfpwoo_default_response = (object) [
-                    $this->constants_text['DECISION'] => $this->constants_text['DEFAULT_RIS_DECISION'],
-                    $this->constants_text["TRANSACTION_ID"] => ""
-                ];
-            }
-            /**response return */
-            return wp_json_encode($kfpwoo_default_response);
-        }
-        return "";
-    }
-
     public function kfpwoo_retry_api_call($order_number)
     {
         $request = $this->kfpwoo_get_request($order_number);
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
         if (empty($request)) {
             $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], $current_session_id, "No request found for order " . $order_number);
             return;
@@ -169,28 +151,24 @@ class KFPWOO_Call_API
         $r = (array) $r;
         $payload = isset($r['payload']) ? json_decode($r['payload'], true) : null;
         $session_id = is_array($payload) && isset($payload['cartID']) ? $payload['cartID'] : "";
+        // The stored request has no API key (KTPA-3366); use the current one. Older stored
+        // requests still carry a key, which is replaced the same way.
+        if (is_array($payload)) {
+            $payload[$this->constants_text['K360_API_KEY']] = KFPWOO_Merchant_Settings::$k360_api_key;
+            $r['payload'] = wp_json_encode($payload);
+        }
         $response = $this->kfpwoo_call_api($r);
         if (!$response) {
             return;
         }
-        $uo = [
-                'ORDR' => $order_number,
-                'SESS' => $session_id,
-                'AUTO' => $response->decision,
-                'TRAN' => $response->transactionID,
-                'SCOR' => $response->SCOR,
-                'OMNISCORE' => $response->OMNISCORE,
-                'REASON_CODE' => $response->REASON_CODE,
-                'RULES_TRIGGERED' => $response->RULES_TRIGGERED,
-                'GEOX' => $response->GEOX,
-                'KAPT' => $response->KAPT,
-                'CARDS' => $response->CARDS,
-                'EMAILS' => $response->EMAILS,
-                'DEVICES' => $response->DEVICES,
-                'TRIGGERED_RULES' => $response->TRIGGERED_RULES,
-            ];
-            KFPWOO_Response_API::kfpwoo_update_order($uo);
+        // succeeded: the stored request is no longer needed
+        $this->kfpwoo_delete_request($order_number);
+        $update = KFPWOO_Response_API::kfpwoo_build_update($order_number, $session_id, $response);
+        if ($update) {
+            KFPWOO_Response_API::kfpwoo_update_order($update);
+        }
     }
+
     private function schedule_retry($request, $httpcode)
     {
         $data = json_decode($request["payload"], true);
@@ -200,8 +178,6 @@ class KFPWOO_Call_API
         $firt_hour_retries = array(60, 120, 180, 300, 420, 600, 840, 1080);
         $retry_every_hour = array_fill(0, 72, 3200);
         $delay_schedules = array_merge($firt_hour_retries, $retry_every_hour);
-        $delay_seconds = $delay_schedules[$retry_count];
-
         if ($retry_count >= count($delay_schedules)) {
             $this->event_logging->kfpwoo_error_logs($this->constants_text['API_LOGS'], "", "Last retry attempt failed for order " . $order_number . ". No more retries will be scheduled");
             $this->kfpwoo_delete_request($order_number);
@@ -222,6 +198,7 @@ class KFPWOO_Call_API
         }
 
         $this->event_logging->kfpwoo_info_logs($this->constants_text['API_LOGS'], '', 'Rescheduling API call for order ' . $order_number . '. Retry count: ' . $retry_count);
+        $delay_seconds = $delay_schedules[$retry_count];
         $request["retry_count"] = $retry_count + 1;
         $request["first_attempt_ts"] = $first_attempt_ts;
         $this->kfpwoo_save_request($request, $order_number);
@@ -233,6 +210,10 @@ class KFPWOO_Call_API
     {
         if (isset($request['payload'])) {
             $request['payload'] = json_decode($request['payload'], true);
+            // never store the API key in order meta; it is added back when the retry runs
+            if (is_array($request['payload'])) {
+                unset($request['payload'][$this->constants_text['K360_API_KEY']]);
+            }
         }
         $order = wc_get_order($order_id);
         if ($order) {

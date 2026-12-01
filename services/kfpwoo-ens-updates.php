@@ -32,7 +32,7 @@
 
 class KFPWOO_ENS_Updates{
     /**private static variables */
-    private static $kount_constants, $ris_meta_constant, $event_logging;
+    private static $kount_constants, $response_meta_keys, $event_logging;
 
     /**
      * update_order
@@ -51,7 +51,7 @@ class KFPWOO_ENS_Updates{
         $occurred_time      = $request['occurred']; 
         //constants class object (responsible for static text)
         $constants_obj = new KFPWOO_Constants_();
-        self::$ris_meta_constant = $constants_obj->kfpwoo_ris_response_details();
+        self::$response_meta_keys = $constants_obj->kfpwoo_response_meta_keys();
         self::$kount_constants = $constants_obj->kfpwoo_constants_text();
         //logs class object (responsible for logs)
         self::$event_logging = new KFPWOO_Event_logging();
@@ -75,8 +75,8 @@ class KFPWOO_ENS_Updates{
                 $newStatus = 'processing';
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['APPROVED_TRANSACTION_ID'].$transaction_id;
                 $order_metadata = [
-                    self::$ris_meta_constant['KOUNT_RIS_RESPONSE'] => $new_value,
-                    self::$ris_meta_constant['KOUNT_TRANSACTION_ID'] => $transaction_id
+                    self::$response_meta_keys['KOUNT_RESPONSE'] => $new_value,
+                    self::$response_meta_keys['KOUNT_TRANSACTION_ID'] => $transaction_id
                 ];
             }
             //if new kount order status is Decline and order status was processing or pending or on-hold then order status will update to cancelled
@@ -84,8 +84,8 @@ class KFPWOO_ENS_Updates{
                 $newStatus = 'cancelled';
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['DECLINE_TRANSACTION_ID'].$transaction_id;
                 $order_metadata = [
-                    self::$ris_meta_constant['KOUNT_RIS_RESPONSE'] => $new_value,
-                    self::$ris_meta_constant['KOUNT_TRANSACTION_ID'] => $transaction_id
+                    self::$response_meta_keys['KOUNT_RESPONSE'] => $new_value,
+                    self::$response_meta_keys['KOUNT_TRANSACTION_ID'] => $transaction_id
                 ];
             }
             $newStatus = apply_filters('kfpwoo_ens_update_order_status', $newStatus, $order, $request);

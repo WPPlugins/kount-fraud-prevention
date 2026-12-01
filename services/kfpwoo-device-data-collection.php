@@ -78,7 +78,7 @@ class KFPWOO_Device_Data_Collection
             $_COOKIE['KFPWOO_SESSION_ID'] = $s;
         }
 
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
         //merchant id
         $merchant_id = KFPWOO_Merchant_Settings::$merchant_id;
         //ddc url
@@ -86,7 +86,8 @@ class KFPWOO_Device_Data_Collection
 
         //register and enqueue script
         if (!wp_script_is('kount-script', 'enqueued')) {
-            wp_register_script('kount-script', $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id, array('jquery'), null, false);
+            // No version: the Kount SDK URL is versioned by Kount and must not get a ?ver= query string.
+            wp_register_script('kount-script', $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id, array('jquery'), null, false); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
             wp_enqueue_script('kount-script');
 
             // Commented out because it is too verbose for regular use 2025/06/19

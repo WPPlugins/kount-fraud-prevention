@@ -60,6 +60,8 @@ class KFPWOO_Public {
 
 	private $event_logging;
 
+	private $response_meta_keys;
+
 	/**
 	 * Initialize the class and set its properties.
 	 *
@@ -72,6 +74,8 @@ class KFPWOO_Public {
 		$this->plugin_name = $plugin_name;
 		$this->version = $version;
 		$this->event_logging = new KFPWOO_Event_logging();
+		$constants_obj = new KFPWOO_Constants_();
+		$this->response_meta_keys = $constants_obj->kfpwoo_response_meta_keys();
 	}
 
 	/**
@@ -177,34 +181,34 @@ class KFPWOO_Public {
 
 
 	/**
-	 * kfpwoo_call_ris_request_pre_auth
+	 * kfpwoo_call_assessment_request_pre_auth
 	 * It will call when user place order for pre auth
 	 * @return void
 	 */
-	public function kfpwoo_call_ris_request_pre_auth($order_id, $posted_data, $order ){
-		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth called for order ".$order->get_id());
+	public function kfpwoo_call_assessment_request_pre_auth($order_id, $posted_data, $order ){
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_assessment_request_pre_auth called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_get_checkout_page_form_data($order_id);
 	}
 
 	/**
-	 * kfpwoo_call_ris_request_pre_auth_order_created
+	 * kfpwoo_call_assessment_request_pre_auth_order_created
 	 * It will call when user place order for pre auth
 	 * @return void
 	 */
-	public function kfpwoo_call_ris_request_pre_auth_order_created($order ){
-		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth_order_created called for order ".$order->get_id());
+	public function kfpwoo_call_assessment_request_pre_auth_order_created($order ){
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_assessment_request_pre_auth_order_created called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_get_checkout_page_form_data($order->get_id());
 	}
 
 	/**
-	 * kfpwoo_call_ris_request_pre_auth_order_processed_action
+	 * kfpwoo_call_assessment_request_pre_auth_order_processed_action
 	 * It will call when user place order for pre auth
 	 * @return void
 	 */
-	public function kfpwoo_call_ris_request_pre_auth_order_processed_action($order ){
-		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_ris_request_pre_auth_order_processed_action called for order ".$order->get_id());
+	public function kfpwoo_call_assessment_request_pre_auth_order_processed_action($order ){
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_call_assessment_request_pre_auth_order_processed_action called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
 		$pre_auth->kfpwoo_get_checkout_page_form_data($order->get_id());
 	}
@@ -212,7 +216,7 @@ class KFPWOO_Public {
 
 	/**
 	 * kfpwoo_process_payment_completed
-	 * Calling RIS API in Mode U to update the transaction status from gateway
+	 * Calling the K360 assessment API in Mode U to update the transaction status from gateway
 	 * @param  mixed $order_id
 	 * @param  mixed $order
 	 * @return void
@@ -220,7 +224,7 @@ class KFPWOO_Public {
 	public function kfpwoo_process_payment_completed($order_id, $order){
 		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_process_payment_completed called for order ".$order->get_id());
 		$pre_auth = $this->kfpwoo_load('KFPWOO_Pre_Auth');
-		$pre_auth->kfpwoo_call_ris_mode_update($order_id, $order);
+		$pre_auth->kfpwoo_call_mode_update($order_id, $order);
 	}
 
 	/**
@@ -246,7 +250,7 @@ class KFPWOO_Public {
 	 */
 	public function kfpwoo_cancelled_order_message_pre_auth($text, $order){
 		if ($order != null){
-			$decision = $order->get_meta('kount_RIS_response', true);
+			$decision = $order->get_meta($this->response_meta_keys['KOUNT_RESPONSE'], true);
 			if($decision === 'D'){
 				$text = KFPWOO_Merchant_Settings::$order_cancellation_message;
 				$text = str_replace("{{ORDER_NUM}}", $order->get_id(), $text);
@@ -264,7 +268,7 @@ class KFPWOO_Public {
 	 * @return $note_data or null
 	 */
 	function kfpwoo_new_order_note_data( $note_data, $args ) {
-		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_new_order_note_data called. order: " . print_r( $args, true ) . " note_data: " . print_r($note_data, true));
+		$this->event_logging->kfpwoo_debug_logs("KOUNT-PUBLIC", "", "kfpwoo_new_order_note_data called. order: " . wp_json_encode( $args ) . " note_data: " . wp_json_encode( $note_data ));
 
 		$order_id = $args["order_id"];
 		$commentAuthor = $note_data["comment_author"];
@@ -309,14 +313,15 @@ class KFPWOO_Public {
 
 		if ($status == "cancelled") {
 			// if using the block checkout, throw an exception with the cancellation message; otherwise let the short-code logic handle the flow.
-			if (wc()->is_store_api_request()) {
+			if (KFPWOO_Merchant_Settings::kfpwoo_is_store_api_request()) {
 				// Note: Don't add a notice because that won't show up until the next screen; the block checkout stays on the checkout sreen.
 				$text = KFPWOO_Merchant_Settings::$order_cancellation_message;
 
                 // if the string interpolation target exists, put the order number into the cancellation string
                 $text = str_replace("{{ORDER_NUM}}", $order_id, $text);
 
-                throw new Exception($text ?: "Order $order_id has been cancelled");
+                // Returned to the block checkout as JSON by the Store API, not rendered as HTML here.
+                throw new Exception($text ?: "Order $order_id has been cancelled"); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped
 			}
 		}
 	}
@@ -332,11 +337,11 @@ class KFPWOO_Public {
 	}
 
 	/**
-	 * kfpwoo_call_ris_request_post_auth
+	 * kfpwoo_call_assessment_request_post_auth
 	 * It will call when payment success for post auth
 	 * @return void
 	 */
-	public function kfpwoo_call_ris_request_post_auth($order_id){
+	public function kfpwoo_call_assessment_request_post_auth($order_id){
 		$post_auth = $this->kfpwoo_load('KFPWOO_Post_Auth');
 		$post_auth->kfpwoo_post_auth_payment_success($order_id);
 	}

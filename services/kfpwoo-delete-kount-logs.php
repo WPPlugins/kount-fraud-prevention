@@ -18,6 +18,11 @@
  * along with Kount Fraud Prevention.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+if (!defined('ABSPATH')) {
+	exit;
+}
+
+
 /**
  * Delete Kount Logs
  *
@@ -41,30 +46,15 @@ class KFPWOO_Delete_Kount_Logs {
         $delete_days        =   KFPWOO_Merchant_Settings::$delete_logs_in;
         $days               =   "-".$delete_days." days";
         $till_date          =   gmdate('Y-m-d', strtotime($days));
-        /**upload directory url */
-        $uploads            =   wp_upload_dir();
-        $kount_logs_dir     =   $uploads['basedir']."/wc-logs";
-        /**files arr */
-        $files_arr          =   [];
-
-        if(is_dir($kount_logs_dir)){
-            $files  =   opendir($kount_logs_dir);
-            if($files){
-                while(($filename = readdir($files)) != false){
-                    if($filename != '.' && $filename !=".." && strpos($filename, 'kount_logs-') !== false){
-                        /**getting creation dates of files */
-                        $file_date   =  str_replace("kount_logs-","",$filename);
-                        $file_date   =  str_replace(".log","",$file_date);
-                        /**array of dates */
-                        array_push($files_arr, $file_date);
-                    }
-                }
-                foreach($files_arr as $file_create_dd){
-                    if ($till_date  >= $file_create_dd ){
-                        /**delete file */
-                        unlink($kount_logs_dir."/kount_logs-".$file_create_dd.".log");
-                    }
-                }
+        $kount_logs_dir     =   KFPWOO_Event_logging::kfpwoo_log_dir();
+        if (!is_dir($kount_logs_dir)) {
+            return;
+        }
+        foreach ((array) scandir($kount_logs_dir) as $filename) {
+            $file_date = KFPWOO_Event_logging::kfpwoo_log_file_date($filename);
+            if ($file_date !== '' && $till_date >= $file_date) {
+                /**delete file */
+                wp_delete_file($kount_logs_dir . '/' . $filename);
             }
         }
 
@@ -72,6 +62,4 @@ class KFPWOO_Delete_Kount_Logs {
 
 }
 //object of class
-$obj_delete  =  new KFPWOO_Delete_Kount_Logs();
-//calling function
-$obj_delete->kfpwoo_load_logs();
+(new KFPWOO_Delete_Kount_Logs())->kfpwoo_load_logs();

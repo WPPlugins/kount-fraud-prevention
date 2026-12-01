@@ -41,7 +41,7 @@ class KFPWOO_Merchant_Settings
     /**
      * Merchant Account Settings
      */
-    // Kount provided six digit merchant ID (RIS) or client ID (K360)
+    // Kount provided K360 client ID
     public static $merchant_id;
     // When enabled we will send to sandbox environment
     public static $test_mode_enable = FALSE;
@@ -50,17 +50,12 @@ class KFPWOO_Merchant_Settings
      * Payment Settings
      */
     public static $payment_method    = "pre";
-    public static $payment_website   = 'DEFAULT';
     // URL configured in Agent Web Console for receiving Event Notification System messages
     public static $ens_url;
-    // API Key : created in the API Key Management screen within the Agent Web Console (AWC).
-    public static $api_key;
 
-    // K360 API Key : created in the K360 Dashboard under Admin/Developer.  Optional at this time
+    // K360 API Key : created in the K360 Dashboard under Admin/Developer.
     public static $k360_api_key;
-    // using k360
-    public static $isK360;
-  
+
     /**
      * Order ID for the current created order
      */
@@ -99,15 +94,14 @@ class KFPWOO_Merchant_Settings
         self::$consumer_secret = 'cs_' . bin2hex(random_bytes(32));
         self::$store_uuid = self::kfpwoo_store_uuid();
 
+        self::kfpwoo_discard_unusable_settings();
+
         $options = get_option(KFPWOO_SETTINGS);
         self::$merchant_id = isset($options['kount_merchant_id']) ? $options['kount_merchant_id'] : '';
-        self::$api_key = isset($options['api_key']) ? $options['api_key'] : '';
         self::$k360_api_key = isset($options['k360_api_key']) ? $options['k360_api_key'] : '';
-        self::$isK360 = self::$k360_api_key != '' && strtoupper(self::$k360_api_key) != "USE RIS";
 
         // Payment Actions
         self::$payment_method = isset($options['payment_method']) ? $options['payment_method'] : '';
-        self::$payment_website = isset($options['payment_website']) ? $options['payment_website'] : 'DEFAULT';
 
         //Consumer key and secret key
         self::$consumer_key = isset($options['consumer_key']) ? $options['consumer_key'] : hash_hmac('sha256', self::$consumer_key, 'wc-api');
@@ -130,7 +124,30 @@ class KFPWOO_Merchant_Settings
         self::$ens_url = (self::$test_mode_enable ? KFPWOO_SECONDARY_ENS_URL : KFPWOO_ENS_URL) . self::$store_uuid;
 
         //Customizable message
-        self::$order_cancellation_message = isset($options['order_cancellation_message']) ? $options['order_cancellation_message'] : __('Order has been cancelled', 'kount-fraud-prevention');
+        self::$order_cancellation_message = isset($options['order_cancellation_message']) ? $options['order_cancellation_message'] : 'Order has been cancelled'; // plain string: settings load before init, too early to translate
+    }
+
+    /**
+     * kfpwoo_discard_unusable_settings
+     * Saved settings are only kept when they hold a Kount 360 API key. Any other
+     * saved configuration (no key, or a value that cannot be a K360 API key, which
+     * never contains whitespace) is deleted so the merchant starts from a clean
+     * Kount 360 setup.
+     * @return bool true when the saved settings were deleted
+     */
+    public static function kfpwoo_discard_unusable_settings()
+    {
+        $options = get_option(KFPWOO_SETTINGS);
+        if ($options === false) {
+            return false;
+        }
+
+        $key = (is_array($options) && isset($options['k360_api_key'])) ? trim((string) $options['k360_api_key']) : '';
+        if ($key !== '' && !preg_match('/\s/', $key)) {
+            return false;
+        }
+
+        return delete_option(KFPWOO_SETTINGS);
     }
 
     /**
@@ -157,6 +174,33 @@ class KFPWOO_Merchant_Settings
     }
 
     /**
+     * kfpwoo_is_store_api_request
+     * True when the current request is a WooCommerce Store API (block checkout) request.
+     * WC()->is_store_api_request() only exists from WooCommerce 9.0; on older versions the
+     * request path is checked the same way WooCommerce does it.
+     * @return bool
+     */
+    public static function kfpwoo_is_store_api_request()
+    {
+        if (function_exists('WC') && method_exists(WC(), 'is_store_api_request')) {
+            return WC()->is_store_api_request();
+        }
+        if (!empty($_SERVER['REQUEST_URI'])) {
+            $path = wp_parse_url('/' . ltrim(sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])), '/'), PHP_URL_PATH);
+            if (is_string($path) && false !== stripos(rawurldecode($path), '/' . trailingslashit(rest_get_url_prefix()) . 'wc/store/')) {
+                return true;
+            }
+        }
+        // Plain permalinks pass the route as a query parameter. Read-only check.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        if (isset($_GET['rest_route']) && is_string($_GET['rest_route'])) {
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+            return 0 === strpos(ltrim(sanitize_text_field(wp_unslash($_GET['rest_route'])), '/'), 'wc/store/');
+        }
+        return false;
+    }
+
+    /**
      * kfpwoo_session_id
      * Creates unique kount session id for each transaction
      * @return string
@@ -169,7 +213,7 @@ class KFPWOO_Merchant_Settings
         $input_length = strlen($permitted_chars);
         $random_string = '';
         for ($i = 0; $i < $strength; $i++) {
-            $random_character = $permitted_chars[mt_rand(0, $input_length - 1)];
+            $random_character = $permitted_chars[wp_rand(0, $input_length - 1)];
             $random_string .= $random_character;
         }
 

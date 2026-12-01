@@ -4,17 +4,15 @@ Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Requires at least: 5.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
-WC tested up to: 9.8
-Stable tag: 2.3.4
+WC tested up to: 11.3
+Stable tag: 2.4.0
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
 == Description ==
-
-Version 2.x supports Kount K360 Payments and no longer uses PHP Sessions!
 
 Kount's Fraud Protection Platform is the industry choice for advanced protection. Recognized as the leader by analysts such as Forrester, Quadrant, 451 Research, and Frost & Sullivan, Kount is advancing protection throughout the customer Journey. Trusted by over 9,000 top brands, Kount's WooCommerce extension immediately delivers accurate, scalable protection.
 
@@ -43,15 +41,12 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 
 	-	Account Information
 		* Enable Plugin: When enabled, provide risk assessments from Kount
-		* Client/Merchant ID: When using Command, input the Kount provided 6-digit ID.  When using K360, this value must contain the Client ID provided by Kount.
-		* Test Mode Enable: When enabled, all risk assessments and device data collection will operate against Kount's test environments. NOTE: API Keys and Website IDs should be changed to match the test environment.
+		* Client ID: The Client ID provided by Kount for Kount 360.
+		* Kount 360 API Key: The API key created in the Kount 360 Dashboard
+		* Test Mode Enable: When enabled, all risk assessments and device data collection will operate against Kount's test environments. NOTE: the API Key should be changed to match the test environment.
 
 	-	Payment Settings
 		* Payment Workflow Mode: This can be either Pre Authorization or Post Authorization
-		* API Key: The API key created in the API Key Management screen of the Agent Web Console (AWC)
-		* Kount 360 API Key: The API key created in the K360 Admin UI
-		* ENS Callback URL: URL configured in the AWC for receiving Event Notification System messages (This is a read-only field and is used as the value for the ENS API URL configured in the AWC
-		* Website ID: The Website ID set up in the AWC
 		* Order Cancellation Message: The message displayed when an order is canceled
 
 	-	Event Logging
@@ -62,6 +57,16 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.4.0
+    * Removed Kount Command (RIS) support; the plugin now supports Kount 360 only.
+    * Saved Kount Command settings are deleted on upgrade; only Kount 360 settings are kept.
+    * Tested with WordPress 7.2, PHP 8.6, and WooCommerce 11.3.
+    * Admin settings script no longer uses jQuery APIs deprecated ahead of jQuery 4.
+    * Uninstall now removes the plugin settings even when Kount cannot be reached.
+    * Resolved WordPress Plugin Check findings (output escaping, input sanitization, direct file access guards).
+    * Fixed a PHP 7.4 parse error in the pre-auth flow (the plugin declares PHP 7.4 support).
+    * Fixed a fatal error on block-checkout declines with WooCommerce versions before 9.0.
+    * Fixed the coupon total and line item properties sent with post-auth assessments.
 -   2.3.4
     * Tested with WordPress 7.1.
     * Declared the minimum supported WordPress, PHP, and WooCommerce versions in the plugin metadata.
@@ -188,5 +193,5 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 
 == 3rd Party Integrations ==
 *	Kount.com
-	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to Kount for more information about the platform [here](https://kount.com/about/contact/). You must sign a contract with Kount before you can use this plugin.
+	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It integrates with Kount 360 and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to Kount for more information about the platform [here](https://kount.com/about/contact/). You must sign a contract with Kount before you can use this plugin.
 	- Read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)

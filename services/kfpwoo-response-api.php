@@ -21,7 +21,7 @@
 /**
  * KFPWOO_Response_API
  *
- * RIS Response API endpoints
+ * Kount assessment response API endpoints
  *
  * @since      1.0.0
  * @package    Kount
@@ -36,12 +36,94 @@ class KFPWOO_Response_API
     $constants_text,
     $order_status,
     $kount_auto_status,
-    $kount_ris_response_details,
+    $kount_response_meta_keys,
     $order;
 
     /**
+     * kfpwoo_build_update
+     * Turn an orchestrator assessment response into the request array for kfpwoo_update_order().
+     * Every response field is optional (the orchestrator omits empty fields).
+     * @param  int|string $order_id
+     * @param  string     $session_id fallback when the response has no SESS
+     * @param  mixed      $response   decoded orchestrator response
+     * @return array|null null when the response holds no assessment (no decision and no transaction ID)
+     */
+    public static function kfpwoo_build_update($order_id, $session_id, $response)
+    {
+        if (!is_object($response)) {
+            return null;
+        }
+        $field = function ($name) use ($response) {
+            return isset($response->$name) ? $response->$name : '';
+        };
+        if ($field('decision') === '' && $field('transactionID') === '') {
+            return null;
+        }
+        return [
+            'ORDR' => $order_id,
+            'AUTO' => $field('decision'),
+            'TRAN' => $field('transactionID'),
+            'SESS' => $field('SESS') !== '' ? $field('SESS') : $session_id,
+            'SCOR' => $field('SCOR'),
+            'OMNISCORE' => $field('OMNISCORE'),
+            'REASON_CODE' => $field('REASON_CODE'),
+            'RULES_TRIGGERED' => $field('RULES_TRIGGERED'),
+            'GEOX' => $field('GEOX'),
+            'KAPT' => $field('KAPT'),
+            'CARDS' => $field('CARDS'),
+            'EMAILS' => $field('EMAILS'),
+            'DEVICES' => $field('DEVICES'),
+            'TRIGGERED_RULES' => $field('TRIGGERED_RULES'),
+        ];
+    }
+
+    /**
+     * kfpwoo_order_properties
+     * orderProperties for the assessment: an allow-list of order meta, never all meta.
+     * The list is empty by default (the payload has always sent an empty list), so no order data
+     * is sent unless a site adds keys with the kfpwoo_order_property_keys filter.
+     * The orchestrator contract is [{name: string, value: string}].
+     * @param  WC_Order $order
+     * @return array
+     */
+    public static function kfpwoo_order_properties($order)
+    {
+        $keys = apply_filters('kfpwoo_order_property_keys', array(), $order);
+        $properties = [];
+        if (!is_array($keys)) {
+            return $properties;
+        }
+        foreach ($keys as $key) {
+            if (!is_string($key) || $key === '' || !$order->meta_exists($key)) {
+                continue;
+            }
+            $value = $order->get_meta($key, true);
+            if (!is_scalar($value)) {
+                $value = wp_json_encode($value);
+            }
+            $properties[] = (object) ['name' => $key, 'value' => strval($value)];
+        }
+        return $properties;
+    }
+
+    /**
+     * kfpwoo_note_assessment_unavailable
+     * Order note for an order Kount could not assess. The order is not held: the plugin
+     * has always let orders continue when Kount is unreachable (fail-open).
+     * @param  int|string $order_id
+     * @return void
+     */
+    public static function kfpwoo_note_assessment_unavailable($order_id)
+    {
+        $order = wc_get_order($order_id);
+        if ($order) {
+            $order->add_order_note('[Kount] Kount could not assess this order, so it was allowed to continue without a Kount decision. The assessment is retried automatically when possible.');
+        }
+    }
+
+    /**
      * update_order
-     * This function is responsible for updating order and meta fields based on RIS response
+     * This function is responsible for updating order and meta fields based on the Kount assessment response
      * @param  string[] $request
      * @return void
      */
@@ -51,28 +133,28 @@ class KFPWOO_Response_API
         self::$constants_text = $constants_obj->kfpwoo_constants_text();
         self::$order_status = $constants_obj->kfpwoo_order_status();
         self::$kount_auto_status = $constants_obj->kfpwoo_auto_status();
-        self::$kount_ris_response_details = $constants_obj->kfpwoo_ris_response_details();
+        self::$kount_response_meta_keys = $constants_obj->kfpwoo_response_meta_keys();
         self::$event_logging = new KFPWOO_Event_logging();
 
         $order_id = $request['ORDR']; //order id
         //check order_id availability
         if (!isset($order_id)) {
-            self::$event_logging->kfpwoo_error_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", self::$constants_text['ORDER_NOT_FOUND']);
+            self::$event_logging->kfpwoo_error_logs(self::$constants_text['RESPONSE_LOGS'], "", self::$constants_text['ORDER_NOT_FOUND']);
             return;
         }
         self::$order = wc_get_order($order_id);
         if (!self::$order) {
-            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", "wc_get_order returned false for order_id " . $order_id);
+            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RESPONSE_LOGS'], "", "wc_get_order returned false for order_id " . $order_id);
             return;
         }
-        if (self::$order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID'])) {
-            $ris_transaction_id = self::$order->get_meta(self::$kount_ris_response_details['KOUNT_TRANSACTION_ID']);
-            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", "RIS Transaction [" . $ris_transaction_id . "] already exists for order id: " . $order_id . ", so these results were discarded: " . json_encode($request));
+        if (self::$order->get_meta(self::$kount_response_meta_keys['KOUNT_TRANSACTION_ID'])) {
+            $existing_transaction_id = self::$order->get_meta(self::$kount_response_meta_keys['KOUNT_TRANSACTION_ID']);
+            self::$event_logging->kfpwoo_warning_logs(self::$constants_text['RESPONSE_LOGS'], "", "Kount transaction [" . $existing_transaction_id . "] already exists for order id: " . $order_id . ", so these results were discarded: " . json_encode($request));
             return;
         }
 
         //event logs
-        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", "kfpwoo_update_order " . self::$constants_text['RIS_RESPONSE_ORDER_ID'] . ": " . $order_id);
+        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RESPONSE_LOGS'], "", "kfpwoo_update_order " . self::$constants_text['RESPONSE_ORDER_ID'] . ": " . $order_id);
 
         //reason code
         $reason_code_message = $request['REASON_CODE'] != '' ? ' with Reason Code: ' . $request['REASON_CODE'] : '';
@@ -94,7 +176,7 @@ class KFPWOO_Response_API
             }
         }
 
-        //update meta RIS meta field value
+        //update Kount meta field values
         self::kfpwoo_add_kount_details_for_order($request);
     }
 
@@ -123,9 +205,9 @@ class KFPWOO_Response_API
                 break;
         }
         //order notes
-        $order_note = self::$constants_text['KOUNT'] . ' [' . gmdate('Y-m-d H:i:s') . ']: ' . self::$constants_text['RIS_ASSESSMENT_RESPONSE'] . $request['SCOR'] . self::$constants_text['RECOMMENDATION'] . " " . $decision . self::$constants_text['TRANSACTION_FOR'] . $request['TRAN'] . $reason_code_message;
+        $order_note = self::$constants_text['KOUNT'] . ' [' . gmdate('Y-m-d H:i:s') . ']: ' . self::$constants_text['ASSESSMENT_RESPONSE'] . $request['SCOR'] . self::$constants_text['RECOMMENDATION'] . " " . $decision . self::$constants_text['TRANSACTION_FOR'] . $request['TRAN'] . $reason_code_message;
         //order notes logs
-        self::$event_logging->kfpwoo_debug_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", self::$constants_text['ORDER_NOTE_GENERATED'] . ":" . $order_note);
+        self::$event_logging->kfpwoo_debug_logs(self::$constants_text['RESPONSE_LOGS'], "", self::$constants_text['ORDER_NOTE_GENERATED'] . ":" . $order_note);
         //return order note
         return $order_note;
     }
@@ -144,53 +226,35 @@ class KFPWOO_Response_API
         //add order notes
         self::$order->add_order_note($order_note);
         //logs
-        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", self::$constants_text['KOUNT_ORDER_STATUS_UPDATE'] . " : " . $status);
-        self::$event_logging->kfpwoo_debug_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", self::$constants_text['ORDER_NOTE_ADDED'] . " : " . __($order_note, 'kount-fraud-prevention'));
+        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RESPONSE_LOGS'], "", self::$constants_text['KOUNT_ORDER_STATUS_UPDATE'] . " : " . $status);
+        self::$event_logging->kfpwoo_debug_logs(self::$constants_text['RESPONSE_LOGS'], "", self::$constants_text['ORDER_NOTE_ADDED'] . " : " . $order_note);
     }
 
     /**
      * kfpwoo_add_kount_details_for_order
-     * It will add meta details on order, which is slightly different for RIS and K360.
+     * It will add K360 assessment meta details on the order.
      * @param  mixed $response
      * @return void
      */
     private static function kfpwoo_add_kount_details_for_order($data)
     {
-        if (KFPWOO_Merchant_Settings::$isK360) {
-            $order_metadata = [
-                self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE'] => $data['SCOR'],
-                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE'] => $data['AUTO'],
-                self::$kount_ris_response_details['KOUNT_TRANSACTION_ID'] => $data['TRAN'],
-                self::$kount_ris_response_details['KOUNT_KAPT'] => $data['KAPT'],
-                self::$kount_ris_response_details['KOUNT_CARDS'] => $data['CARDS'],
-                self::$kount_ris_response_details['KOUNT_EMAIL'] => $data['EMAILS'],
-                self::$kount_ris_response_details['KOUNT_DEVICES'] => $data['DEVICES'],
-                self::$kount_ris_response_details['KOUNT_SESSION_ID'] => !empty($data['SESS']) ? $data['SESS'] : self::$constants_text['NO_DEVICE_SESSION_ID'],
-                self::$kount_ris_response_details['KOUNT_TRIGGERED_RULES'] => $data['TRIGGERED_RULES']
-            ];
-        } else {
-            $order_metadata = [
-                self::$kount_ris_response_details['KOUNT_RIS_SCORE'] => $data['SCOR'],
-                self::$kount_ris_response_details['KOUNT_RIS_OMNISCORE'] => $data['OMNISCORE'],
-                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE'] => $data['AUTO'],
-                self::$kount_ris_response_details['KOUNT_RIS_RESPONSE_REASON'] => $data['REASON_CODE'],
-                self::$kount_ris_response_details['KOUNT_RIS_RULES_TRIGGERED'] => $data['RULES_TRIGGERED'],
-                self::$kount_ris_response_details['KOUNT_TRANSACTION_ID'] => $data['TRAN'],
-                self::$kount_ris_response_details['KOUNT_GEOX'] => $data['GEOX'],
-                self::$kount_ris_response_details['KOUNT_KAPT'] => $data['KAPT'],
-                self::$kount_ris_response_details['KOUNT_CARDS'] => $data['CARDS'],
-                self::$kount_ris_response_details['KOUNT_EMAIL'] => $data['EMAILS'],
-                self::$kount_ris_response_details['KOUNT_DEVICES'] => $data['DEVICES'],
-                self::$kount_ris_response_details["KOUNT_SESSION_ID"] => $data['SESS'],
-                self::$kount_ris_response_details['KOUNT_TRIGGERED_RULES'] => $data['TRIGGERED_RULES']
-            ];
-        }
+        $order_metadata = [
+            self::$kount_response_meta_keys['KOUNT_OMNISCORE'] => $data['SCOR'],
+            self::$kount_response_meta_keys['KOUNT_RESPONSE'] => $data['AUTO'],
+            self::$kount_response_meta_keys['KOUNT_TRANSACTION_ID'] => $data['TRAN'],
+            self::$kount_response_meta_keys['KOUNT_KAPT'] => $data['KAPT'],
+            self::$kount_response_meta_keys['KOUNT_CARDS'] => $data['CARDS'],
+            self::$kount_response_meta_keys['KOUNT_EMAIL'] => $data['EMAILS'],
+            self::$kount_response_meta_keys['KOUNT_DEVICES'] => $data['DEVICES'],
+            self::$kount_response_meta_keys['KOUNT_SESSION_ID'] => !empty($data['SESS']) ? $data['SESS'] : self::$constants_text['NO_DEVICE_SESSION_ID'],
+            self::$kount_response_meta_keys['KOUNT_TRIGGERED_RULES'] => $data['TRIGGERED_RULES']
+        ];
 
         //updating meta details
         foreach ($order_metadata as $key => $value) {
             // Re-encode TRIGGERED_RULES with literal characters to avoid
             // unicode escapes (\u003e, \u003c) that break HPOS sync.
-            if ($key === self::$kount_ris_response_details['KOUNT_TRIGGERED_RULES'] && !empty($value)) {
+            if ($key === self::$kount_response_meta_keys['KOUNT_TRIGGERED_RULES'] && !empty($value)) {
                 $decoded = is_string($value) ? json_decode($value, true) : $value;
                 if (json_last_error() === JSON_ERROR_NONE && $decoded !== null) {
                     $value = wp_json_encode($decoded, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -200,6 +264,6 @@ class KFPWOO_Response_API
         }
         self::$order->save();
         //logs
-        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RIS_RESPONSE_LOGS'], "", "kfpwoo_add_kount_details_for_order" . self::$constants_text['RIS_DETAILS_UPDATE'] . " : " . $data['ORDR'] . " : " . json_encode($order_metadata));
+        self::$event_logging->kfpwoo_info_logs(self::$constants_text['RESPONSE_LOGS'], "", "kfpwoo_add_kount_details_for_order" . self::$constants_text['DETAILS_UPDATE'] . " : " . $data['ORDR'] . " : " . json_encode($order_metadata));
     }
 }

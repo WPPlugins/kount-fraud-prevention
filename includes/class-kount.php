@@ -239,7 +239,7 @@ class KFPWOO
 	{
 
 		/**
-		 * Responsible for accepting the RIS response and process the order.
+		 * Responsible for accepting the K360 assessment response and process the order.
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-response-api.php';
 		/**
@@ -317,8 +317,8 @@ class KFPWOO
 		 * `wc_braintree_save_order_meta` is provided by "Payment Plugins
 		 * Braintree For WooCommerce" 3.2.11 and later. On stores without that
 		 * plugin (or running an older release) the action never fires, no
-		 * verification meta is written, and both flows fall back to the RIS
-		 * "unavailable" code.
+		 * verification meta is written, and both flows fall back to the
+		 * "unavailable" code ('X').
 		 */
 		$this->loader->add_action('wc_braintree_save_order_meta', 'KFPWOO_Gateway_Verification', 'kfpwoo_capture_braintree_verification', 10, 2);
 
@@ -332,20 +332,20 @@ class KFPWOO
 			$this->loader->add_action('woocommerce_order_payment_status_changed', $plugin_public, 'kfpwoo_process_payment_completed', 11, 2);
 
 			// These hooks are for the NEW Block Checkout
-			$this->loader->add_action('woocommerce_store_api_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_processed_action', 1, 1);
+			$this->loader->add_action('woocommerce_store_api_checkout_order_processed', $plugin_public, 'kfpwoo_call_assessment_request_pre_auth_order_processed_action', 1, 1);
 			$this->loader->add_action('woocommerce_blocks_checkout_before_render', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 			$this->loader->add_action( 'woocommerce_order_status_pending_to_cancelled', $plugin_public, 'kfpwoo_order_status_pending_to_cancelled', 10, 1 );
 
 			// These hooks are for the OLD Classic Shortcode Checkout
-			$this->loader->add_action('woocommerce_checkout_order_created', $plugin_public, 'kfpwoo_call_ris_request_pre_auth_order_created', 1, 1);
-			$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 1, 3);
+			$this->loader->add_action('woocommerce_checkout_order_created', $plugin_public, 'kfpwoo_call_assessment_request_pre_auth_order_created', 1, 1);
+			$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_assessment_request_pre_auth', 1, 3);
 			$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 			$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 			$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 		}
 		/** Post authorization */
 		if ($payment_method === 'post') {
-			$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
+			$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_assessment_request_post_auth');
 		}
 	}
 

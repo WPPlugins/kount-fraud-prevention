@@ -36,7 +36,7 @@ require_once 'kfpwoo-api-call.php';
 class KFPWOO_Pre_Auth
 {
 
-    private $order, $payment_type, $event_logging, $call_api_obj, $kount_config, $constants_text, $ris_response_details,
+    private $order, $payment_type, $event_logging, $call_api_obj, $kount_config, $constants_text, $response_meta_keys,
     $discount, $coupon_total;
 
     /**
@@ -54,7 +54,7 @@ class KFPWOO_Pre_Auth
         $constants_obj = new KFPWOO_Constants_();
         $this->constants_text = $constants_obj->kfpwoo_constants_text();
         $this->payment_type = $constants_obj->kfpwoo_payment_type();
-        $this->ris_response_details = $constants_obj->kfpwoo_ris_response_details();
+        $this->response_meta_keys = $constants_obj->kfpwoo_response_meta_keys();
 
         // Logs class object (responsible for logs)
         $this->event_logging = new KFPWOO_Event_logging();
@@ -72,10 +72,10 @@ class KFPWOO_Pre_Auth
     {
         if (!$this->kfpwoo_set_order($order_id))
             return;
-        if (!$this->order->get_meta('kount_ris_is_assessment_sent', true)) {
-            $this->order->update_meta_data('kount_ris_is_assessment_sent', true);
+        if (!$this->order->get_meta($this->response_meta_keys['KOUNT_ASSESSMENT_SENT'], true)) {
+            $this->order->update_meta_data($this->response_meta_keys['KOUNT_ASSESSMENT_SENT'], true);
             $this->order->save();
-            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "Assessing order " . strval($order_id));
             $this->kfpwoo_create_json_payload();
         }
@@ -92,7 +92,7 @@ class KFPWOO_Pre_Auth
         if ($this->order == null) {
             $this->order = wc_get_order($order_id);
             if (!$this->order) {
-                $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+                $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
                 $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "wc_get_order returned false.  Skipping order_id: " . strval($order_id) . "  json:" . json_encode($this->order));
                 return false;
             }
@@ -109,7 +109,7 @@ class KFPWOO_Pre_Auth
         $order_id = $this->order->get_id();
         $this->order = wc_get_order($order_id);
         if (!$this->order) {
-            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "wc_get_order returned false.  Skipping order_id: " . strval($order_id) . "  json:" . json_encode($this->order));
         }
     }
@@ -209,34 +209,20 @@ class KFPWOO_Pre_Auth
      */
     private function kfpwoo_get_order_properties()
     {
-        $order_properties = [];
-        $exclude_details = ['_customer_user', '_payment_method', '_payment_method_title', '_customer_ip_address', '_customer_user_agent', '_billing_first_name', '_billing_last_name', '_billing_address_1', '_billing_address_2', '_billing_city', '_billing_state', '_billing_postcode', '_billing_country', '_billing_email', '_billing_phone', '_shipping_first_name', '_shipping_last_name', '_shipping_address_1', '_shipping_address_2', '_shipping_city', '_shipping_state', '_shipping_postcode', '_shipping_country', '_order_currency', '_order_total'];
-        $order_meta = $this->order->get_meta('', false);
-        foreach ($order_meta as $meta_key => $meta_value) {
-            if (!in_array($meta_key, $exclude_details)) {
-                $item = (object) [
-                    $this->constants_text['NAME'] => $meta_key,
-                    $this->constants_text['VALUE'] => strval($meta_value[0]),
-                ];
-                array_push($order_properties, $item);
-            }
-        }
-        return $order_properties;
+        return KFPWOO_Response_API::kfpwoo_order_properties($this->order);
     }
 
     /**
      * kfpwoo_create_json_payload
-     * Create payload for order assessment ris api
+     * Create payload for the K360 order assessment api
      * @return void
      */
     private function kfpwoo_create_json_payload()
     {
         $order_details = $this->order->get_data();
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'order_data: ' . wp_json_encode($order_details));
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
         if (is_user_logged_in()) {
             $user_data = get_userdata($this->order->get_user_id());
-            $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'user_data: ' . wp_json_encode($user_data));
             $customer_details = (object) [
                 $this->constants_text['CUSTOMER_ID'] => $order_details['customer_id'],
                 $this->constants_text['USER_NAME'] => $user_data->display_name,
@@ -260,7 +246,7 @@ class KFPWOO_Pre_Auth
         }
         $payload = (object) [
             $this->constants_text['K360_API_KEY'] => KFPWOO_Merchant_Settings::$k360_api_key,
-            $this->constants_text['WOO_SITE'] => KFPWOO_Merchant_Settings::$payment_website,
+            $this->constants_text['WOO_SITE'] => $this->constants_text['DEFAULT_WOO_SITE'],
             $this->constants_text['WOO_STORE_ID'] => KFPWOO_Merchant_Settings::$store_uuid,
             $this->constants_text['MODE'] => $this->constants_text['PRE_AUTH_MODE'],
             $this->constants_text['WOO_PLATFORM_VERSION'] => $order_details['version'],
@@ -268,7 +254,7 @@ class KFPWOO_Pre_Auth
             $this->constants_text['KOUNT_MERCHANT_ID'] => KFPWOO_Merchant_Settings::$merchant_id,
             $this->constants_text['SOURCE'] => (wp_is_mobile() == true) ? 'mob' : 'web',
             $this->constants_text['CART_ID'] => $current_session_id,
-            $this->constants_text['BROWSER_IP'] => $_SERVER['REMOTE_ADDR'],
+            $this->constants_text['BROWSER_IP'] => isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '',
             $this->constants_text['ORDER_NUMBER'] => strval($this->order->get_id()),
             $this->constants_text['CUSTOMER_DETAILS'] => $customer_details,
             $this->constants_text['BILLING_DETAILS'] => (object) [
@@ -318,36 +304,26 @@ class KFPWOO_Pre_Auth
         ];
 
         if ($this->order->is_created_via('admin')) {
-            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "admin created order: browser_ip_addr: " . $_SERVER['REMOTE_ADDR'] . ", customer_ip_address: " . $this->order->get_customer_ip_address());
+            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "admin created order: browser_ip_addr: " . (isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '') . ", customer_ip_address: " . $this->order->get_customer_ip_address());
         }
 
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'payload: ' . json_encode($payload));
+        $this->event_logging->kfpwoo_debug_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'payload: ' . KFPWOO_Event_logging::kfpwoo_redact($payload));
         $response = $this->kfpwoo_http_request($payload, 'POST');
-        if (!$response) {
-            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_FAILED']);
+        $uo = KFPWOO_Response_API::kfpwoo_build_update($this->order->get_id(), $current_session_id, $response);
+        if (!$uo) {
+            // Kount unavailable: the order continues unscreened (fail-open), as it always has.
+            // Nothing is written to the Kount order fields; a retry may still assess it.
+            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_FAILED'] . ' for order id:' . $this->order->get_id());
+            KFPWOO_Response_API::kfpwoo_note_assessment_unavailable($this->order->get_id());
+            unset($_COOKIE['KFPWOO_SESSION_ID']);
+            setcookie('KFPWOO_SESSION_ID', '', -1, '/', (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
             return;
         }
 
         $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' response for order id:' . $this->order->get_id() . " body:" . json_encode($response));
-        $uo = [
-            'ORDR' => $this->order->get_id(),
-            'AUTO' => $response->decision,
-            'TRAN' => $response->transactionID,
-            'SESS' => !empty($response->SESS) ? $response->SESS : $current_session_id,
-            'SCOR' => $response->SCOR,
-            'OMNISCORE' => $response->OMNISCORE,
-            'REASON_CODE' => $response->REASON_CODE,
-            'RULES_TRIGGERED' => $response->RULES_TRIGGERED,
-            'GEOX' => $response->GEOX,
-            'KAPT' => $response->KAPT,
-            'CARDS' => $response->CARDS,
-            'EMAILS' => $response->EMAILS,
-            'DEVICES' => $response->DEVICES,
-            'TRIGGERED_RULES' => $response->TRIGGERED_RULES,
-        ];
         KFPWOO_Response_API::kfpwoo_update_order($uo);
         $this->kfpwoo_check_auto_status($response);
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $_COOKIE['KFPWOO_SESSION_ID'], 'unsetting cookie');
+        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'unsetting cookie');
         // any need for session value will come from the order data
         unset($_COOKIE['KFPWOO_SESSION_ID']);
         setcookie('KFPWOO_SESSION_ID', '', -1, '/', (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, true);
@@ -355,18 +331,15 @@ class KFPWOO_Pre_Auth
 
     /**
      * kfpwoo_http_request
-     * Calling RIS API
+     * Calling the Kount orchestrator (K360) order assessment API
      * @return mixed
      */
     private function kfpwoo_http_request($payload, $method)
     {
         $request = [
-            $this->constants_text["API_URL"] => $this->kount_config['RIS_URL'] . $this->kount_config['RIS_ENDPOINT'],
-            $this->constants_text["API_KEY"] => "Bearer " . KFPWOO_Merchant_Settings::$api_key,
+            $this->constants_text["API_URL"] => $this->kount_config['ORCHESTRATOR_URL'] . $this->kount_config['ASSESSMENT_ENDPOINT'],
             $this->constants_text["PAYLOAD"] => wp_json_encode($payload),
             $this->constants_text["METHOD"] => $method,
-            $this->constants_text["HEADER"] => "Authorization",
-            $this->constants_text["CALL_FORM"] => "RIS",
         ];
         return $this->call_api_obj->kfpwoo_call_api($request);
     }
@@ -381,9 +354,10 @@ class KFPWOO_Pre_Auth
     private function kfpwoo_check_auto_status($response)
     {
         $this->kfpwoo_refresh_order();
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
+        $decision = (is_object($response) && isset($response->decision)) ? $response->decision : '';
 
-        if ($response->decision == 'D') {
+        if ($decision == 'D') {
             // Kount has declined the order in preauth, let's cancel it, and then redirect the user to the order received URL even though it is declined
             $this->order->update_status('cancelled', '[Kount]');
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' order status changed to Cancelled for order id:' . $this->order->get_id());
@@ -401,13 +375,13 @@ class KFPWOO_Pre_Auth
                 ]
             );
             // if using the block checkout, throw an exception with the cancellation message; otherwise let the short-code logic handle the flow.
-            if (wc()->is_store_api_request()) {
+            if (KFPWOO_Merchant_Settings::kfpwoo_is_store_api_request()) {
                 // Note: Don't add a notice through wp_add_notice() because that won't show up until the next screen;
                 // the block checkout stays on the checkout sreen.
                 $text = KFPWOO_Merchant_Settings::$order_cancellation_message;
 
                 // if the string interpolation target exists, put the order number into the cancellation string
-                $order_id = $this->order?->get_id();
+                $order_id = $this->order ? $this->order->get_id() : null; // no ?-> : must parse on PHP 7.4
                 $order_id = $order_id ?: "Unknown";
                 $text = str_replace("{{ORDER_NUM}}", $order_id, $text);
                 wp_send_json($redirect);
@@ -420,7 +394,7 @@ class KFPWOO_Pre_Auth
         $order_status = $this->order->get_status();
         switch ($order_status) {
             case 'processing':
-                if ($response->decision == 'R' || $response->decision == 'E') {
+                if ($decision == 'R' || $decision == 'E') {
                     $this->order->update_status('on-hold', '[Kount] Review required.');
                     $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' order status changed to On-hold from ' . $order_status . ' for order id:' . $this->order->get_id());
                 }
@@ -438,11 +412,11 @@ class KFPWOO_Pre_Auth
     public function kfpwoo_hold_if_review($order_id, $status_from, $status_new)
     {
         $this->kfpwoo_set_order($order_id);
-        $ris_response = $this->order->get_meta('kount_RIS_response', true);
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
-        $this->event_logging->kfpwoo_debug_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'kfpwoo_hold_if_review - ris_response is: ' . $ris_response . ', order_status is changing from ' . $status_from . ' to ' . $status_new);
+        $kount_response = $this->order->get_meta($this->response_meta_keys['KOUNT_RESPONSE'], true);
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
+        $this->event_logging->kfpwoo_debug_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'kfpwoo_hold_if_review - kount_response is: ' . $kount_response . ', order_status is changing from ' . $status_from . ' to ' . $status_new);
         if (
-            ($ris_response == 'R' || $ris_response == 'E')
+            ($kount_response == 'R' || $kount_response == 'E')
             &&
             (
                 (($status_from == "on-hold" || $status_from == "pending") && $status_new == "processing")  // payment is complete and moving to processing
@@ -454,58 +428,58 @@ class KFPWOO_Pre_Auth
             $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, 'setting status to on-hold');
         }
         if ($status_new == "failed") {
-            $this->kfpwoo_call_ris_mode_update($order_id, $this->order);
+            $this->kfpwoo_call_mode_update($order_id, $this->order);
         }
     }
 
     /**
-     * kfpwoo_call_ris_mode_update
+     * kfpwoo_call_mode_update
      *
      * @param  int $order_id
      * @param  mixed $order
      * @return void
      */
-    public function kfpwoo_call_ris_mode_update($order_id, $order)
+    public function kfpwoo_call_mode_update($order_id, $order)
     {
         // Check if $order is a valid WC_Order object
         if (!is_a($order, 'WC_Order')) {
-            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
-            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "Invalid order object passed to kfpwoo_call_ris_mode_update for order_id: " . strval($order_id));
+            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
+            $this->event_logging->kfpwoo_error_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "Invalid order object passed to kfpwoo_call_mode_update for order_id: " . strval($order_id));
             return;
         }
 
         $this->order = $order;
-        if (!$this->order->get_meta('kount_ris_is_assessment_sent', true)) {
+        if (!$this->order->get_meta($this->response_meta_keys['KOUNT_ASSESSMENT_SENT'], true)) {
             // we never sent the assessment, but still awaiting a response
             return;
         }
-        $transaction_id = $this->order->get_meta($this->ris_response_details['KOUNT_TRANSACTION_ID'], true);
+        $transaction_id = $this->order->get_meta($this->response_meta_keys['KOUNT_TRANSACTION_ID'], true);
         if (!$transaction_id) {
-            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+            $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "no transaction id found for order " . strval($order_id));
             return; // because we don't have the info we need on the order to be able to send a MODE=U
         }
         $auth = $this->determineAuto();
         if ($auth == 'D') {
             // do not set the cookie here, only the super global
-            $_COOKIE['KFPWOO_SESSION_ID'] = $this->order->get_meta($this->ris_response_details['KOUNT_SESSION_ID'], true);
+            $_COOKIE['KFPWOO_SESSION_ID'] = $this->order->get_meta($this->response_meta_keys['KOUNT_SESSION_ID'], true);
             $this->kfpwoo_http_request($this->kfpwoo_payload_after_payment($transaction_id, $auth), 'PUT');
         }
     }
 
     /**
-     * determine RIS Auth 422   based on order status
+     * determine Kount auto decision based on order status
      * @return string
      */
     private function determineAuto()
     {
-        $ris_response = $this->order->get_meta('kount_RIS_response', true);
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' in determineAuto - ris_response is:' . $ris_response);
-        if ($ris_response == '') {
+        $kount_response = $this->order->get_meta($this->response_meta_keys['KOUNT_RESPONSE'], true);
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
+        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' in determineAuto - kount_response is:' . $kount_response);
+        if ($kount_response == '') {
             // not present
             return '';
-        } else if ($ris_response == 'D') {
+        } else if ($kount_response == 'D') {
             // already handled
             return '';
         }
@@ -543,7 +517,7 @@ class KFPWOO_Pre_Auth
             }
         }
 
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
         $this->event_logging->kfpwoo_error_logs($this->constants_text['POST_AUTH_LOGS'], $current_session_id, "Unknown payment type: " . $payment_type . ". Defaulting to NONE");
         return $this->constants_text['DEFAULT_PAYMENT_TYPE'];
     }
@@ -559,14 +533,14 @@ class KFPWOO_Pre_Auth
     private function kfpwoo_payload_after_payment($transaction_id, $auth)
     {
         $order_id = strval($this->order->get_id());
-        $session_id = $this->order->get_meta($this->ris_response_details['KOUNT_SESSION_ID'], true);
-        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field($_COOKIE['KFPWOO_SESSION_ID']) : "";
+        $session_id = $this->order->get_meta($this->response_meta_keys['KOUNT_SESSION_ID'], true);
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
         if (!$session_id) {
             $this->event_logging->kfpwoo_warning_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, "no session id found for order " . $order_id . ", sending an empty cartID rather than substituting the current session");
             $session_id = "";
         }
         $parameters = (object) [
-            $this->constants_text['WOO_SITE'] => KFPWOO_Merchant_Settings::$payment_website,
+            $this->constants_text['WOO_SITE'] => $this->constants_text['DEFAULT_WOO_SITE'],
             $this->constants_text['K360_API_KEY'] => KFPWOO_Merchant_Settings::$k360_api_key,
             $this->constants_text['PLUGIN_VERSION'] => $this->constants_text['PLUGIN_VERSION_VALUE'],
             $this->constants_text['KOUNT_MERCHANT_ID'] => KFPWOO_Merchant_Settings::$merchant_id,
@@ -580,7 +554,7 @@ class KFPWOO_Pre_Auth
                 $this->constants_text['CVV_CODE'] => KFPWOO_Gateway_Verification::kfpwoo_get_cvv_code($this->order),
             ]
         ];
-        $this->event_logging->kfpwoo_info_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' kount PUT body:' . json_encode($parameters));
+        $this->event_logging->kfpwoo_debug_logs($this->constants_text['PRE_AUTH_LOGS'], $current_session_id, $this->constants_text['PRE_AUTH_SUCCESS'] . ' kount PUT body:' . KFPWOO_Event_logging::kfpwoo_redact($parameters));
         return $parameters;
     }
 

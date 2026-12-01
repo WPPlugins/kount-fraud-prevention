@@ -30,13 +30,13 @@
  *
  */
 
-//Including the Trusted Device
-require_once 'kfpwoo-trusted-device.php';
+require_once 'kfpwoo-api-call.php';
 
-class KFPWOO_Account_Creation {
+class KFPWOO_Account_Creation
+{
     /**public variable */
     public $kount_config, $constants_text, $event_logging,
-    $call_api_obj, $current_session_id;
+    $call_api_obj, $current_session_id, $user_obj;
 
     /**
      * __construct
@@ -56,6 +56,7 @@ class KFPWOO_Account_Creation {
         $this->call_api_obj      =  new KFPWOO_Call_API();
         //session id
         $this->current_session_id=  sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']);
+        // properties
     }
 
     /**
@@ -80,7 +81,8 @@ class KFPWOO_Account_Creation {
         /** add kount account creation status to user list in admin */
         $this->kfpwoo_add_account_creation_status($user_id, $auto);
         /**call event according to kount account creation status */
-        $auto == $this->constants_text['DECLINE_RESPONSE'] ? $this->kfpwoo_unset_k_session_if_checkout() : $this->kfpwoo_add_trusted_device($user_id, $user_name);
+        if ($auto == $this->constants_text['DECLINE_RESPONSE'])
+            $this->kfpwoo_unset_k_session_if_checkout();
     }
 
     /**
@@ -88,12 +90,13 @@ class KFPWOO_Account_Creation {
      * call when kount returns decline for account creation
      * @return void
      */
-    public function kfpwoo_unset_k_session_if_checkout(){
+    public function kfpwoo_unset_k_session_if_checkout()
+    {
         do_action('woocommerce_set_cart_cookies', true);
         // unset a session 
         if (!is_checkout()) {
             //get my account page permalink
-            $my_account_page  = get_permalink(get_option('woocommerce_myaccount_page_id'));
+            $my_account_page = get_permalink(get_option('woocommerce_myaccount_page_id'));
             //redirect to register page
             wp_safe_redirect($my_account_page);
             unset($_SESSION['KFPWOO_SESSION_ID']);
@@ -106,9 +109,9 @@ class KFPWOO_Account_Creation {
      * kfpwoo_payload_account_creation
      * payload for customer assessment
      * @param  mixed $user_id
-     * @return void
+     * @return string
      */
-    public function kfpwoo_payload_account_creation($user_id){
+    public function kfpwoo_payload_account_creation($user_id) {
         //creating payload
         $name = explode(" ", $this->user_obj->user_nicename, 2);
         $payload = (object)[
@@ -143,9 +146,9 @@ class KFPWOO_Account_Creation {
      * kfpwoo_api_call
      * Send account creation request to kount
      * @param  mixed $payload
-     * @return void
+     * @return object
      */
-    public function kfpwoo_api_call($payload){
+    public function kfpwoo_api_call($payload) {
         /**customer assessment api url */
         $ris_api = $this->kount_config['RIS_URL'] . $this->kount_config['CUSTOMER_ASSESSMENT'];
         /**Request parameter */
@@ -194,27 +197,7 @@ class KFPWOO_Account_Creation {
         update_user_meta( $user_id, $meta_key, $meta_value);
         $this->event_logging->kfpwoo_info_logs($this->constants_text['ACCOUNT_CREATION_LOGS'],$this->current_session_id,$this->constants_text['ACCOUNT_CREATION_STATUS_UPDATED']." : ".$meta_value);
 
-    }
-
-    /**
-     * kfpwoo_add_trusted_device
-     * Responsible for calling trusted device method if trusted device toggle is on
-     * @param  mixed $user_id
-     * @param  mixed $user_name
-     * @return void
-     */
-    public function kfpwoo_add_trusted_device($user_id, $user_name){
-        //payload
-        $trusted_data=[
-            "user_id"       =>  $user_id,
-            "session_id"    =>  $this->current_session_id,
-            "trust_status"  =>  $this->constants_text['TRUST_STATUS'],
-            "friendly_name" =>  $user_name,
-            "via"           =>  "account_creation"
-        ];
-        //calling trusted device function
-        $response=KFPWOO_Trusted_Device::kfpwoo_submit_trusted_device($trusted_data);
-    }
+    } 
 
     /**
      * kfpwoo_add_account_creation_status

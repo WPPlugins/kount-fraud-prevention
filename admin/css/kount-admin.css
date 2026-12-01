@@ -15,7 +15,7 @@ body .kount-admin-content {
   height: 34px;
 }
 
-.kount-admin-content .switch input { 
+.kount-admin-content .switch input {
   opacity: 0;
   width: 0;
   height: 0;
@@ -69,10 +69,10 @@ input:checked + .slider:before {
 }
 
 /** Collapse section**/
-.setttings-section{
+.settings-section{
   width:100%;
 }
-.setttings-section hr{
+.settings-section hr{
   margin: 0px 20px;
 }
 
@@ -98,7 +98,7 @@ input:checked + .slider:before {
 }
 .content {
   padding: 0 25px;
-  display: none;
+  display: block;
   overflow: hidden;
 }
 
@@ -166,6 +166,6 @@ input:checked + .slider:before {
 .download_right{
   width:65%;
   float:right;
-  margin-top: 10px; 
+  margin-top: 10px;
   display:flex;
 }

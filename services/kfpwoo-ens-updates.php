@@ -32,7 +32,7 @@
 
 class KFPWOO_ENS_Updates{
     /**private static variables */
-    private static $kount_constants, $ris_meta_constant, $event_logging;
+    private static $kount_constants, $response_meta_keys, $event_logging;
 
     /**
      * update_order
@@ -40,64 +40,80 @@ class KFPWOO_ENS_Updates{
      * @param  mixed $request
      * @return void
      */
-    public static function kfpwoo_update_order($request){
-        $ens_workflow_name = $request['name']; //workflow name
-        $transaction_id = $request['key']['transactionID'];  //transaction id
-        $order_id = $request['key']['orderNumber']; //order id
-        $order = wc_get_order($order_id); //order data
-        $site = $request['site']; //site
-        $old_value = $request['oldValue']; //old order status
-        $new_value = $request['newValue']['value'];  //new order status
-        $reason_code = $request['newValue']['reasonCode']; //reason code
-        $agent_code = $request['agent']; //agent code
-        $occurred_time = $request['occurred']; //occurred time
+    public static function kfpwoo_update_order(WP_REST_Request $request){
+        $ens_workflow_name  = $request['name']; 
+        $transaction_id     = $request['key']['transactionID'];  
+        $order_id           = $request['key']['orderNumber']; 
+        $old_value          = $request['oldValue']; 
+        $new_value          = $request['newValue']['value'];  
+        $reason_code        = isset($request['newValue']['reasonCode']) ? $request['newValue']['reasonCode'] : "[not provided]"; 
+        $agent_code         = $request['agent']; 
+        $occurred_time      = $request['occurred']; 
         //constants class object (responsible for static text)
         $constants_obj = new KFPWOO_Constants_();
-        self::$ris_meta_constant = $constants_obj->kfpwoo_ris_response_details();
+        self::$response_meta_keys = $constants_obj->kfpwoo_response_meta_keys();
         self::$kount_constants = $constants_obj->kfpwoo_constants_text();
         //logs class object (responsible for logs)
         self::$event_logging = new KFPWOO_Event_logging();
+        // order
+        $order = wc_get_order($order_id); 
+        if (!$order) {
+            self::$event_logging->kfpwoo_warning_logs(self::$kount_constants['ENS_LOGS'], '', "wc_get_order returned false for order_id " . $order_id);
+            return;
+        }
         //WORKFLOW_STATUS_EDIT
         if($ens_workflow_name === self::$kount_constants['EDIT_ENS_UPDATE']){
-            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '', "Stating ".self::$kount_constants['EDIT_ENS_UPDATE']."from".$old_value." to ".$new_value." for order ".$order_id);
+            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '', "Stating ".self::$kount_constants['EDIT_ENS_UPDATE']." from ".$old_value." to ".$new_value." for order ".$order_id);
             //if previous kount order status is Approve and Decline nothing will happen
             if($old_value == 'A' || $old_value == 'D'){
-                return true;
+                return;
             }
+            $order_metadata = [];
+            $newStatus = '';
             //if new kount order status is approve and order status was processing then order note will add
             if($new_value == 'A' && $order->has_status(array('processing', 'on-hold'))){
-                $order->update_status('processing');
+                $newStatus = 'processing';
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['APPROVED_TRANSACTION_ID'].$transaction_id;
                 $order_metadata = [
-                    self::$ris_meta_constant['KOUNT_RIS_RESPONSE'] => $new_value,
-                    self::$ris_meta_constant['KOUNT_TRANSACTION_ID'] => $transaction_id
+                    self::$response_meta_keys['KOUNT_RESPONSE'] => $new_value,
+                    self::$response_meta_keys['KOUNT_TRANSACTION_ID'] => $transaction_id
                 ];
             }
             //if new kount order status is Decline and order status was processing or pending or on-hold then order status will update to cancelled
             else if ($new_value == 'D' && $order->has_status(array('pending', 'processing', 'on-hold'))){
-                $order->update_status('cancelled');
+                $newStatus = 'cancelled';
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['DECLINE_TRANSACTION_ID'].$transaction_id;
                 $order_metadata = [
-                    self::$ris_meta_constant['KOUNT_RIS_RESPONSE'] => $new_value,
-                    self::$ris_meta_constant['KOUNT_TRANSACTION_ID'] => $transaction_id
+                    self::$response_meta_keys['KOUNT_RESPONSE'] => $new_value,
+                    self::$response_meta_keys['KOUNT_TRANSACTION_ID'] => $transaction_id
                 ];
             }
+            $newStatus = apply_filters('kfpwoo_ens_update_order_status', $newStatus, $order, $request);
+            $order_note = apply_filters('kfpwoo_ens_update_order_note', isset($order_note) ? $order_note : '', $order, $request);
+            $order_metadata = apply_filters('kfpwoo_ens_update_order_metadata', $order_metadata, $order, $request);
             //update order meta
+            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',self::$kount_constants['ENS_ORDER_RESPONSE']." : ".wp_json_encode($order_metadata));
             if(isset($order_metadata)){
                 foreach($order_metadata as $key =>$value){
-                    update_post_meta($order_id, $key, $value);
+                    $order->update_meta_data($key, $value);
                 }
+                $order->save();
             }
             //add order notes
             if(isset($order_note)){
                 $order->add_order_note($order_note);
             }
-            self::$event_logging->kfpwoo_debug_logs(self::$kount_constants['ENS_LOGS'], '',self::$kount_constants['ENS_ORDER_RESPONSE']." : ".$response);
+            if ($newStatus == '') {
+                self::$event_logging->kfpwoo_warning_logs(self::$kount_constants['ENS_LOGS'], '', "Order status update skipped because of old order status " . $order_id);
+            }
+            else {
+                $order->update_status($newStatus, '[Kount]');
+            }
         }
         //WORKFLOW_NOTES_ADD
         else if ($ens_workflow_name === self::$kount_constants['ADD_NOTES_ENS']){
             if($reason_code != ''){
-                $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['ADDED_NOTE'].' "'.$new_value.'"'.self::$kount_constants['WITH_REASON'].' '.$reason_code.' '.self::$kount_constants['TO_TRANSACTION'].$transaction_id;
+                $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['ADDED_NOTE'].' "'.$new_value.'"'.self::$kount_constants['WITH_REASON'].$reason_code.self::$kount_constants['TO_TRANSACTION'].$transaction_id;
             }
             else{
                 $order_note = self::$kount_constants['KOUNT'].' ['.$occurred_time.']: '.self::$kount_constants['AGENT'].$agent_code.self::$kount_constants['ADDED_NOTE'].' "'.$new_value.'"'.self::$kount_constants['TO_TRANSACTION'].$transaction_id;

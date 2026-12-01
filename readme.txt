@@ -3,12 +3,17 @@ Contributors: toddfunke
 Tags: chargeback, fraud prevention, kount, woocommerce
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
-Tested up to: 6.2
-Stable tag: 2023.08.15b002
+Requires at least: 5.0
+Tested up to: 7.2
+Requires PHP: 7.4
+WC requires at least: 8.0
+WC tested up to: 11.3
+Stable tag: 2.4.0
 
 Kount provides industry-leading fraud protection to reduce chargebacks and manual reviews while increasing approval rates and revenue.
 
 == Description ==
+
 Kount's Fraud Protection Platform is the industry choice for advanced protection. Recognized as the leader by analysts such as Forrester, Quadrant, 451 Research, and Frost & Sullivan, Kount is advancing protection throughout the customer Journey. Trusted by over 9,000 top brands, Kount's WooCommerce extension immediately delivers accurate, scalable protection.
 
 Stop chargebacks, reduce manual reviews, and accept more orders while reducing customer friction and false positives. Kount's simple extension delivers the full power of Kount's AI-driven fraud prevention solution. Access the most accurate eCommerce fraud protection to immediately improve your profitability. Kount's automated fraud protection has no negative impacts on the merchant's site and won't add friction to the checkout process, with orders being automatically accepted or declined in less than 250 milliseconds to ensure an optimal customer experience.
@@ -36,25 +41,13 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 
 	-	Account Information
 		* Enable Plugin: When enabled, provide risk assessments from Kount
-		* Merchant ID: The Kount provided 6-digit ID
-		* Test Mode Enable: When enabled, all risk assessments and device data collection will operate against Kount's test environments. NOTE: API Keys and Website IDs should be changed to match the test environment.
+		* Client ID: The Client ID provided by Kount for Kount 360.
+		* Kount 360 API Key: The API key created in the Kount 360 Dashboard
+		* Test Mode Enable: When enabled, all risk assessments and device data collection will operate against Kount's test environments. NOTE: the API Key should be changed to match the test environment.
 
 	-	Payment Settings
 		* Payment Workflow Mode: This can be either Pre Authorization or Post Authorization
-		* API Key: The API key created in the API Key Management screen of the Agent Web Console (AWC)
-		* ENS Callback URL: URL configured in the AWC for receiving Event Notification System messages (This is a read-only field and is used as the value for the ENS API URL configured in the AWC
-		* Website ID: The Website ID set up in the AWC
 		* Order Cancellation Message: The message displayed when an order is canceled
-
-	-	Account Creation Settings
-		* Account Creation: When enabled, provide a risk assessment for WooCommerce/WordPress Account Creation
-		* Trusted Device: When enabled, call the Trusted Device API after Account Creation
-		* Website ID: The Website ID setup in the AWC
-
-	-	Account Login Settings
-		* Account Login: When enabled, provide a risk assessment for Account Login
-		* Login API Key: The API key created in the API Key Management screen of the AWC
-		* Trusted Device: When enabled, call the Trusted Device API after Account Login
 
 	-	Event Logging
 		* Select logs level: The minimum level to log
@@ -64,9 +57,97 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 4.	Save the configuration information.
 
 == Changelog ==
+-   2.4.0
+    * Removed Kount Command (RIS) support; the plugin now supports Kount 360 only.
+    * Saved Kount Command settings are deleted on upgrade; only Kount 360 settings are kept.
+    * Tested with WordPress 7.2, PHP 8.6, and WooCommerce 11.3.
+    * Admin settings script no longer uses jQuery APIs deprecated ahead of jQuery 4.
+    * Uninstall now removes the plugin settings even when Kount cannot be reached.
+    * Resolved WordPress Plugin Check findings (output escaping, input sanitization, direct file access guards).
+    * Fixed a PHP 7.4 parse error in the pre-auth flow (the plugin declares PHP 7.4 support).
+    * Fixed a fatal error on block-checkout declines with WooCommerce versions before 9.0.
+    * Fixed the coupon total and line item properties sent with post-auth assessments.
+-   2.3.4
+    * Tested with WordPress 7.1.
+    * Declared the minimum supported WordPress, PHP, and WooCommerce versions in the plugin metadata.
+    * Admin stylesheet and script are now loaded only on the Kount settings screen instead of on every
+      admin page.
+	* No longer sending fabricated device session (SESS) values. If Device Collections failed, the device session value will remain empty.
+	* If using Payment Plugins Braintree (3.2.11+), AVS and CVV results are collected from the gateway and
+	  reported to Kount - on the Post Auth assessment, and on the Pre Auth MODE=U update. The street address
+	  and postal code AVS results are reported separately.
+-   2.3.3
+    * Extended cache-safe client-side Device Data Collection to shop, category, tag, cart, and checkout pages so DDC no longer depends on 
+	  the server-side script enqueue, which optimization/caching layers can strip from the checkout page.
+    * Security updates
+	* Logger and logging changes
+-   2.3.2
+    * HPOS support
+-   2.3.1 
+    * Handle the the case that COOKIE_DOMAIN is not defined.
+-   2.3.0
+    * Added longer retry system for failed api calls
+-   2.2.2
+    * Use the Secure attribute for cookies 
+    * Resolved issue: In the case of a Decline Fraud decision for pre-auth case, make sure processing of the payment is cancelled.   
+    * Provide filters on ens update for order status, notes, and metadata to help support custom order states
+-   2.2.1
+    * When pre-authorization is enabled cancelled orders will show a thank you page to the customer
+-   2.2.0
+    * Support Block checkout
+	* Resolved issue: handle missing order on some events
+	* Clean up logging
+-   2.1.2
+    * Resolved issue: Orders in Cancelled or Completed state could be later placed in On-Hold state by Kount. The Kount fraud assessment
+	  had suggested a review, which had not been performed until after the order was transitioned to Cancelled or Completed.  The subseqent 
+	  review resulted to the order state being set to On-Hold.
+    * Removed some debug logs
+-	2.1.1
+	* Resolved issue: Handle Admin screen case where both Command and K360 configurations have previously been used.
+-	2.1.0
+	* K360 is the initial default setup configuration
+-	2.0.4
+	* Resolved issue: Improve Device Data Collection by adding hooks increasing compatibility with certain themes.
+-	2.0.3
+	* Displaying Triggered Rules in the Admin order details. Removed some unnecessary fields for K360 order details.
+-	2.0.2
+	* Resolved issue: Fixed several PHP warning logs related to array access.
+-	2.0.1
+	* Resolved issue: Improve Device Data Collection by using additional hooks to different actions since some sites did not function.
+	* Resolved issue: Fixed Device Data Collection on some sites by changing the lifecycle of the Cookie that stores the RIS SESS value.
+	* Resolved issue: Restored the Download button to the UI for Kount logs.
+-	2.0.0
+	* K360 support
+	* updated javascript to be compatible with jquery 3.x
+	* discontinued the unused New Account Opening feature
+-	1.1.5
+	* Removed unused features: Removed support for Kount Control.
+	* Resolved issue: Fixed warning related to missing array entry
+-	1.1.4
+	* Resolved issue: Pre-Auth fraud assessments that return Auth=R (review) set the Order Status to On Hold in more situations.
+	* Feature enhancement: When Kount changes an Order Status, the accompanying Order Notes are prefaced with "[Kount]".
+-	1.1.3
+	* Resolved issue: Fixed saving the Kount plugin configuration after enabling Test Mode.
+-	1.1.2
+	* Resolved issue: Upon an environment error where the cartID is missing, submit a fraud assessment.  Then, store and reuse the Kount Command SESS value.
+-	1.1.1
+	* Resolved issue: Handle Woo Commerce order API failures
+	* Retry http requests of Kount services in the case communication fails.
+-	1.1.0
+	* Support for WooCommerce High-Performance Order Storage (HPOS) has been added.
+	* The Kount Transaction ID displayed with a WooCommerce Order is now a hyperlink. This link launches Kount transaction details in the Agent Web Console (AWC)
+-	1.0.20
+	* Feature enhancement: Pre-Auth requests are processed synchronously.  The reply includes the full set of assessment fields, which are
+	  stored in the order data.
+-	1.0.19
+	* Resolved issue: Handle error cases where Woo Commerce framework passes error objects and nil values to the Kount Plugin.
+-   1.0.18   
+	* Resolved issue: Validate the $order parameter passed from WooCommerce filter "woocommerce_thankyou_order_received_text" is not null.
+-	1.0.17
+	* Feature enhancement: Increased the HTTP client timeout from 5 to 35 seconds when making web requests to Kount.
 -	1.0.16
-	* Resolved issue: Prior to this update, if you didn't select Save Changes during configuration of Kount and then removed the plugin, 
-	* some app related data could have remained in WordPress. Now when you uninstall Kount, the app is successfully removed, including 
+	* Resolved issue: Prior to this update, if you didn't select Save Changes during configuration of Kount and then removed the plugin,
+	* some app related data could have remained in WordPress. Now when you uninstall Kount, the app is successfully removed, including
 	* all related files.
 	* Resolved issue: The payment type is now sent without conditional modifications.
 -	1.0.15
@@ -76,7 +157,7 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 -	1.0.13
 	* Feature enhancement: My Account Login page now prevents logins for accounts that are designated as Declined
 	* Resolved issue: Replaced the Website ID configuration from Account Creation Settings with configured value from Payment Settings
-	* Resolved issue: Removed x-correlation-id header from http request  
+	* Resolved issue: Removed x-correlation-id header from http request
 	* Resolved issue: Fixed an issue where the configuration value “Test Mode” was being disabled
 	* Resolved issue: Fixed an issue where the configuration data from the previously removed Kount plugin was not deleted; now when the plugin is deleted, the configuration data is also deleted
 -	1.0.12
@@ -112,5 +193,5 @@ Refer to [How to Integrate Kount Fraud Prevention for WooCommerce](https://devel
 
 == 3rd Party Integrations ==
 *	Kount.com
-	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It includes integrations into two Kount products, [Kount Command](https://kount.com/products/kount-command/) and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to Kount for more information about the platform [here](https://kount.com/about/contact/). You must sign a contract with Kount before you can use this plugin.
+	- This plugin is built as an integration into [Kount's award-winning Identity Trust Platform](https://kount.com/). It integrates with Kount 360 and [Kount Control](https://kount.com/solutions/account-takeover-fraud-protection/).  Reach out to Kount for more information about the platform [here](https://kount.com/about/contact/). You must sign a contract with Kount before you can use this plugin.
 	- Read the terms of use for Kount's platform [here](https://kount.com/legal/terms-of-use/)

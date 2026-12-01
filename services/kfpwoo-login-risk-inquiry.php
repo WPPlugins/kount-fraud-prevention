@@ -75,7 +75,7 @@ class KFPWOO_Login_Risk_Inquiry {
     /**
      * kfpwoo_get_user_ip_addr
      * return user ip address
-     * @return void
+     * @return string
      */
     public function kfpwoo_get_user_ip_addr(){
         if(!empty($_SERVER['HTTP_CLIENT_IP'])){
@@ -95,7 +95,7 @@ class KFPWOO_Login_Risk_Inquiry {
      * kfpwoo_get_payload
      * Payload for login http request call
      * @param  mixed $user_obj
-     * @return void
+     * @return string
      */
     public function kfpwoo_get_payload($user_obj){
         /**converting datetime into ISO format */
@@ -158,16 +158,16 @@ class KFPWOO_Login_Risk_Inquiry {
             ];
 
             /***Http call */
-            $this->response=$this->call_api_obj->kfpwoo_call_api($request);
+            $response=$this->call_api_obj->kfpwoo_call_api($request);
 
             /** handling response */
-            if($this->response){
+            if($response){
                 //logs
-                $this->event_logging->kfpwoo_info_logs($this->constants_text['LOGIN_LOGS'],$this->current_session_id,$this->constants_text['KOUNT_LOGIN_DICISION']." : ".$this->response->decision);
+                $this->event_logging->kfpwoo_info_logs($this->constants_text['LOGIN_LOGS'],$this->current_session_id,$this->constants_text['KOUNT_LOGIN_DICISION']." : ".wp_json_encode($response));
                 //user meta key for login status
-                $meta_key= $this->constants_text['KOUNT_LOGIN_STATUS'];
+                $meta_key = $this->constants_text['KOUNT_LOGIN_STATUS'];
                 //meta value for login status
-                $meta_value =$this->response->decision;
+                $meta_value = $response->decision;
                 // $meta_value ='Decline';
                 //add meta field or update if exists
                 update_user_meta( $userId, $meta_key, $meta_value);
@@ -218,7 +218,7 @@ class KFPWOO_Login_Risk_Inquiry {
      * kfpwoo_user_id_exists
      * This function is responsible for checking user existence
      * @param  mixed $user_id
-     * @return void
+     * @return bool
      */
     public static function kfpwoo_user_id_exists($user_id){
         //global wp db variable
@@ -234,7 +234,7 @@ class KFPWOO_Login_Risk_Inquiry {
      * kfpwoo_get_login_status
      * This function is responsible for fetching kount login status
      * @param  mixed $user_ID
-     * @return void
+     * @return string
      */
     public static function kfpwoo_get_login_status($user_ID){
         //check if user exists or not
@@ -262,7 +262,7 @@ class KFPWOO_Login_Risk_Inquiry {
      * creates payload for login failed
      * @param  mixed $username
      * @param  mixed $password
-     * @return void
+     * @return string
      */
     public function kfpwoo_get_failed_login_payload($username,$password){
         //payload for failed login
@@ -320,5 +320,3 @@ class KFPWOO_Login_Risk_Inquiry {
     }
 
 }
-
-?>

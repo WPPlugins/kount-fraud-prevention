@@ -52,9 +52,13 @@ class KFPWOO_Activator {
 		/**
 		 * Check if WooCommerce is active
 		 **/
+		// active_plugins is a core filter.
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
 		if (!in_array('woocommerce/woocommerce.php', apply_filters('active_plugins', get_option('active_plugins')))) {
 			echo '<h3>' . esc_html(__("Please install WooCommerce before using this plugin", 'kount-fraud-prevention')) . '</h3>';
-			@trigger_error(__("Please install WooCommerce before using this plugin", 'kount-fraud-prevention'), E_USER_ERROR);
+			// Aborts activation; WordPress reports the activation as failed.
+			// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_trigger_error
+			@trigger_error(esc_html__("Please install WooCommerce before using this plugin", 'kount-fraud-prevention'), E_USER_ERROR);
 		}
 		else{
 			$uploads      =   wp_upload_dir();
@@ -62,7 +66,8 @@ class KFPWOO_Activator {
 			$upload_dir   =   $upload_dir . '/wc-logs'; //logs folder url
 			/**create directory if not exists */
 			if (! is_dir($upload_dir)) {
-				mkdir( $upload_dir, 0700 );
+				// 0700 keeps the logs private to the web server user; wp_mkdir_p() would use the parent folder's permissions.
+				mkdir( $upload_dir, 0700 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_mkdir
 			}
 		}
 

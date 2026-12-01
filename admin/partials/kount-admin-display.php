@@ -29,8 +29,11 @@
  * @package    Kount
  * @subpackage Kount/admin/partials
  */
-?>
-<?php
+
+if (!defined('ABSPATH')) {
+	exit;
+}
+
 class KFPWOO_Download_Log_File{
 
 	public $upload_path;
@@ -40,19 +43,18 @@ class KFPWOO_Download_Log_File{
 	 * @return void
 	 */
 	public function __construct(){
-		$uploads = wp_upload_dir();
-		$this->upload_path = $uploads['basedir'].'/wc-logs' ;
+		$this->upload_path = KFPWOO_Event_logging::kfpwoo_log_dir();
 	}
 
 	/**
 	 * kfpwoo_server_protocol
 	 * returing server protocol
-	 * @return void
+	 * @return string
 	 */
 	public function kfpwoo_server_protocol(){
-		$protocol = (!empty(sanitize_text_field($_SERVER['HTTPS'])) && sanitize_text_field($_SERVER['HTTPS']) !== 'off' || sanitize_text_field($_SERVER['SERVER_PORT']) == 443) ? "https://" : "http://";
-		$host = isset($_SERVER['HTTP_HOST'])?sanitize_text_field($_SERVER['HTTP_HOST']):'';
-		$request_uri = isset($_SERVER['REQUEST_URI'])?sanitize_text_field($_SERVER['REQUEST_URI']):'';
+		$protocol = is_ssl() ? "https://" : "http://";
+		$host = isset($_SERVER['HTTP_HOST'])?sanitize_text_field(wp_unslash($_SERVER['HTTP_HOST'])):'';
+		$request_uri = isset($_SERVER['REQUEST_URI'])?sanitize_text_field(wp_unslash($_SERVER['REQUEST_URI'])):'';
 		return $protocol.$host.$request_uri;
 	}
 
@@ -63,22 +65,27 @@ class KFPWOO_Download_Log_File{
 	 * @return void
 	 */
 	public function kfpwoo_download_log($download_file){
+		// Only Kount log files directly inside the logs folder may be downloaded.
+		$download_file = basename($download_file);
+		if (KFPWOO_Event_logging::kfpwoo_log_file_date($download_file) === '') {
+			return;
+		}
 		//checking if folder exists or not
 		if(is_dir($this->upload_path)){
 			$filepath  =  $this->upload_path."/".$download_file;
 			if(file_exists($filepath)) {
-				header('Cache-Control: public');
+				header('Cache-Control: private, no-cache');
 				header('Content-Description: File Transfer');
-				header('Content-Disposition: attachment; filename="'.basename($download_file).'"');
-				header("Content-Type: application/zip");
+				header('Content-Disposition: attachment; filename="'.$download_file.'"');
+				header("Content-Type: text/plain");
 				header("Content-Transfer-Encoding: binary");
 				header("Pragma: no-cache");
 				header("Expires: 0");
 				//clean headers
 				ob_clean();
 				flush();
-				//read file
-				readfile($filepath);
+				// Streamed with core PHP rather than WP_Filesystem, which would load the whole file into memory.
+				readfile($filepath); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile
 				exit;
 			}
 		}
@@ -90,20 +97,18 @@ class KFPWOO_Download_Log_File{
 	 * @return array
 	 */
 	public function kfpwoo_sort_logs_list_array(){
-		//creating file creation dates array
+		// Kount log file names, newest first
 		$files_arr	=	[];
 		if(is_dir($this->upload_path)){
-			$files	=	opendir($this->upload_path);
-			if($files){
-				while(($filename  =	readdir($files)) != false ){
-					if($filename != '.' && $filename !=".." && strpos($filename, 'kount_logs-') !== false){
-						$file_date = str_replace("kount_logs-","",$filename);
-						$file_date = str_replace(".log","",$file_date);
-						array_push($files_arr, $file_date);
-					}
+			foreach ((array) scandir($this->upload_path) as $filename) {
+				if (KFPWOO_Event_logging::kfpwoo_log_file_date($filename) !== '') {
+					$files_arr[] = $filename;
 				}
 			}
 		}
+		usort($files_arr, function ($a, $b) {
+			return strcmp(KFPWOO_Event_logging::kfpwoo_log_file_date($b), KFPWOO_Event_logging::kfpwoo_log_file_date($a));
+		});
 		return $files_arr;
 	}
 
@@ -115,16 +120,14 @@ class KFPWOO_Download_Log_File{
 	 */
 	public function kfpwoo_logs_files_option_list($files_arr_new){
 		foreach($files_arr_new as $key => $filename){
-			echo '<option value="kount_logs-'.esc_attr($filename).'.log" '.($key == 0?'selected':'').'>kount_logs-'.esc_attr($filename).'.log</option>';
+			// The label shows the date only; the random part of the file name stays out of the page text.
+			echo '<option value="'.esc_attr($filename).'" '.($key == 0?'selected':'').'>kount_logs-'.esc_html(KFPWOO_Event_logging::kfpwoo_log_file_date($filename)).'.log</option>';
 		}
 	}
 
 	public function kfpwoo_section_data(){
 		$section_array = array (
-			array("Account Information","account-information",''),
-			array("Payment Settings","payment-functionality"),
-			array("Account Creation Settings","account-creation",''),
-			array("Account Login Settings","account-login",''),
+			array("Kount Settings","kount-settings",''),
 		  	array("Event Logging","event_logging",''),
 		  );
 		  return $section_array;
@@ -132,28 +135,27 @@ class KFPWOO_Download_Log_File{
 }
 
 //object of class
-$download_obj = new KFPWOO_Download_Log_File();
+$kfpwoo_download_obj = new KFPWOO_Download_Log_File();
 
-//if clicked on download button
+// Download link on the settings page. Read-only for users who can open this page, so no nonce;
+// the file name is restricted to Kount log files in kfpwoo_download_log().
+// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 if(isset($_GET['download_file']))
 {
-	$download_obj->kfpwoo_download_log(sanitize_text_field($_GET['download_file']));
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	$kfpwoo_download_obj->kfpwoo_download_log(sanitize_file_name(wp_unslash($_GET['download_file'])));
 }
 //file dates array
-$files_arr = $download_obj->kfpwoo_sort_logs_list_array();
-//function for sort dates
-function kfpwoo_date_sort($a, $b) {
-	return strtotime($b) - strtotime($a);
-}
-usort($files_arr, "kfpwoo_date_sort");
+$kfpwoo_files_arr = $kfpwoo_download_obj->kfpwoo_sort_logs_list_array();
 //server protocol
-$protocol = $download_obj->kfpwoo_server_protocol();
+$kfpwoo_protocol = $kfpwoo_download_obj->kfpwoo_server_protocol();
 
 //section array
-$section_array = $download_obj->kfpwoo_section_data();
+$kfpwoo_section_array = $kfpwoo_download_obj->kfpwoo_section_data();
 ?>
 
-<?php if( isset($_GET['settings-updated']) ) {
+<?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only flag set by options.php
+if( isset($_GET['settings-updated']) ) {
 	settings_errors();
 } ?>
 
@@ -210,48 +212,49 @@ $section_array = $download_obj->kfpwoo_section_data();
 					<div class="postbox">
 					<!--Section-->
 						<?php
-							for ($row = 0; $row < count($section_array); $row++) {
+							for ($kfpwoo_row = 0; $kfpwoo_row < count($kfpwoo_section_array); $kfpwoo_row++) {
 									?>
-									<div class="setttings-section">
-										<div class="collapsible">
-											<div class="left-col">
-												<h2><?php esc_attr_e( $section_array[$row][0], 'WpAdminStyle' ); ?></h2>
-											</div><!-- .left-col-->
-											<div class="right-col" style="text-align: right;">
-											<img src="<?php echo esc_url(plugins_url( '/assets/images/expand_icon.svg', dirname(__FILE__)));?>" />
-											</div><!-- .right-col-->
-										</div>
+									<div class="settings-section">
+										<div class="left-col">
+											<h2><?php echo esc_html( $kfpwoo_section_array[$kfpwoo_row][0] ); ?></h2>
+										</div><!-- .left-col-->
+										<div class="right-col" style="text-align: right;">
+										&nbsp;
+										</div><!-- .right-col-->
 										<div class="content" align="right">
 											<div class="inside-div"><?php
 												settings_fields( 'kfpwoo_option_group' );
-												do_settings_sections( $section_array[$row][1] );
+												do_settings_sections( $kfpwoo_section_array[$kfpwoo_row][1] );
 											?>
 											<?php
-											if($row == 0){
-												?>
-													<p class="submit"><input type="button" name="regenerate_btn" id="regenerate_btn" class="button button-primary" value="Regenerate Consumer key & secret key"></p>
-												<?php
-											}
-											if ($row == 3){
-												?>
-													<h4><a href="javascript:void(0);" class="kount_doc_btn" data-type="stepup_challenge"><?php esc_attr_e( 'Documentation for implementing Kount with MFA (Multi-Factor Authorization)', 'WpAdminStyle' ); ?></a></h4>
-													<h4><a href="javascript:void(0);" class="kount_doc_btn" data-type="trusted_device"><?php esc_attr_e( 'Documentation for implementing Trusted device', 'WpAdminStyle' ); ?> </a></h4>
-												<?php
-											}
-											if($row == 4){
+											if($kfpwoo_row == 0){
 												?>
 												<table class="form-table" role="presentation">
 													<tbody>
 														<tr>
-															<th scope="row"><?php esc_attr_e( 'Download log file', 'WpAdminStyle' ); ?></th>
+															<th>&nbsp;</th>
+															<td>
+																<input type="button" name="regenerate_btn" id="regenerate_btn" class="button regenerate-button" value="Regenerate Consumer key & Secret key">
+															</td>
+														</tr>
+													</tbody>
+												</table>
+											<?php
+											}
+											if($kfpwoo_row == 1){
+												?>
+												<table class="form-table" role="presentation">
+													<tbody>
+														<tr>
+															<th scope="row"><?php esc_html_e( 'Download log file', 'kount-fraud-prevention' ); ?></th>
 															<td>
 																<select name="logs_files" id="logs_files" class="regular-text" style="width: 240px;">
 																	<?php
-																		$download_obj->kfpwoo_logs_files_option_list($files_arr);
+																		$kfpwoo_download_obj->kfpwoo_logs_files_option_list($kfpwoo_files_arr);
 																	?>
 																</select>
-																<input type="hidden" id="kount_page_url" value="<?php echo esc_url($protocol); ?>" />
-																<a name="download_btn" id="download_btn" class="button button-primary" href="#"><?php esc_attr_e( 'Download file', 'WpAdminStyle' ); ?></a>
+																<input type="hidden" id="kount_page_url" value="<?php echo esc_url($kfpwoo_protocol); ?>" />
+																<a name="download_btn" id="download_btn" class="button button-primary" href="#"><?php esc_html_e( 'Download file', 'kount-fraud-prevention' ); ?></a>
 															</td>
 														</tr>
 													</tbody>
@@ -262,16 +265,16 @@ $section_array = $download_obj->kfpwoo_section_data();
 											</div><!-- inside-div-->
 									</div><!-- .collapsible-->
 									<hr />
-								</div><!-- .setttings-section -->
+								</div><!-- .settings-section -->
 								<?php
 							}
 						?>
-						<div class="setttings-section">
+						<div class="settings-section">
 							<div class="submit-button" align="right" style="display:none;"><?php submit_button();?></div>
 							<div class="submit-button" align="right">
 								<p class="submit"><input type="button" name="submit_btn" id="submit_btn" class="button button-primary" value="Save Changes"></p>
 							</div><!--Custom .submit-button -->
-						</div> <!-- .setttings-section -->
+						</div> <!-- .settings-section -->
 					</div>
 					<!-- .postbox -->
 

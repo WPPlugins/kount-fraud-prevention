@@ -30,7 +30,8 @@
  *
  */
 
-class KFPWOO_Device_Data_Collection {
+class KFPWOO_Device_Data_Collection
+{
     /**public variables */
     public $event_logging, $kount_config, $constants_text;
 
@@ -39,15 +40,16 @@ class KFPWOO_Device_Data_Collection {
      * It will all automatically when the call load
      * @return void
      */
-    public function __construct(){
+    public function __construct()
+    {
         //configuration settings
-        $config                         =     new KFPWOO_Config_;
-        $this->kount_config             =     $config->config_();
+        $config = new KFPWOO_Config_;
+        $this->kount_config = $config->config_();
         //constants class object (responsible for static text)
-        $costants_obj                   =     new KFPWOO_Constants_();
-        $this->constants_text           =     $costants_obj->kfpwoo_constants_text();
+        $costants_obj = new KFPWOO_Constants_();
+        $this->constants_text = $costants_obj->kfpwoo_constants_text();
         //logs class object (responsible for logs)
-        $this->event_logging            =     new KFPWOO_Event_logging;
+        $this->event_logging = new KFPWOO_Event_logging;
     }
 
     /**
@@ -58,20 +60,44 @@ class KFPWOO_Device_Data_Collection {
      */
     public function kfpwoo_device_data_collector_sdk()
     {
-        //current session id
-        $_SESSION['KFPWOO_SESSION_ID'] = isset($_SESSION['KFPWOO_SESSION_ID'])?sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']):KFPWOO_Merchant_Settings::kfpwoo_session_id();
-        $current_session_id = sanitize_text_field($_SESSION['KFPWOO_SESSION_ID']);
+        if (!isset($_COOKIE['KFPWOO_SESSION_ID'])) {
+            // a note on security and the usage of FALSE for httponly.   A customer once complained that the session cookie was not secured.
+            //
+            // Why httponly: false is safe (and why it was true)
+            // Why it was true: Blanket security hygiene. The developer applied the rule "cookies should be httponly" to protect against XSS cookie theft. This is correct for authentication tokens and session credentials.
+            //
+            // Why false is safe here: KFPWOO_SESSION_ID is not a security credential. It's a random disposable correlation ID that links a device fingerprint to an order assessment. Consider:
+
+            // Already exposed in HTML: The session ID is embedded in the DDC script URL rendered in the page source (<script src="...?s=SESSION_ID">). Any JS on the page can already read it from the DOM.
+            // No privilege escalation: Knowing someone's session ID grants zero access to their account, cart, or payment data.
+            // Single-use and ephemeral: It's a session cookie that gets explicitly deleted after order processing (line 353 of pre-auth).
+            // Required by the fix: The client-side DDC on product pages must read/write this cookie to avoid generating duplicates when a user navigates between product and checkout pages.
+            // The XSS threat model for this cookie: an attacker who can execute JS on your page could... learn a random 32-character string that tells Kount which device fingerprint belongs to which pending order. That's not exploitable.
+            $s = KFPWOO_Merchant_Settings::kfpwoo_session_id();
+            setcookie('KFPWOO_SESSION_ID', $s, 0, "/", (defined('COOKIE_DOMAIN') ? COOKIE_DOMAIN : ''), true, false);
+            $_COOKIE['KFPWOO_SESSION_ID'] = $s;
+        }
+
+        $current_session_id = isset($_COOKIE['KFPWOO_SESSION_ID']) ? sanitize_text_field(wp_unslash($_COOKIE['KFPWOO_SESSION_ID'])) : "";
         //merchant id
-        $merchant_id=KFPWOO_Merchant_Settings::$merchant_id;
+        $merchant_id = KFPWOO_Merchant_Settings::$merchant_id;
         //ddc url
         $data_collector_url = $this->kount_config['DDC_URL'];
+
         //register and enqueue script
-        wp_register_script('kount-script', $data_collector_url.'?m='.$merchant_id.'&s='.$current_session_id, array ('jquery'),null, null);
-        wp_enqueue_script('kount-script');
-        //logs
-        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DEVICE_DATA_COLLECTOR']);
-        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DDC_URL']." : ".$data_collector_url);
+        if (!wp_script_is('kount-script', 'enqueued')) {
+            // No version: the Kount SDK URL is versioned by Kount and must not get a ?ver= query string.
+            wp_register_script('kount-script', $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id, array('jquery'), null, false); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+            wp_enqueue_script('kount-script');
+
+            // Commented out because it is too verbose for regular use 2025/06/19
+            // $this->event_logging->kfpwoo_debug_logs(
+            //     "kfpwoo_device_data_collector_sdk",
+            //     "",
+            //     "!wp_script_is('kount-script', 'enqueued')"
+            // );
+        }
+
+        $this->event_logging->kfpwoo_debug_logs($this->constants_text['DDC_LOGS'], $current_session_id, $this->constants_text['DEVICE_DATA_COLLECTOR'] . " url=" . $data_collector_url . '?m=' . $merchant_id . '&s=' . $current_session_id);
     }
 }
-
-?>

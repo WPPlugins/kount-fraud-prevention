@@ -1,4 +1,4 @@
-(function( $ ) {
+(function ($) {
 	'use strict';
 
 	/**
@@ -29,20 +29,22 @@
 	 * practising this, we should strive to set a better example in our own work.
 	 */
 
-	 /**Add data evevt on body */
-	
-	
-	$(window).load(function() {
-        document.body.setAttribute("data-event","load");
+	/**Add data event on body */
+
+
+	$(window).on('load', function () {
+		/**Add data event on body */
+		document.body.setAttribute("data-event", "load");
+
 		/***Add class on body**/
 		var kountClassName = 'kaxsdc';
 		$('body').addClass(kountClassName);
 
 		/**Client SDK script */
-		var client=new ka.ClientSDK();
+		var client = new ka.ClientSDK();
 		client.autoLoadEvents();
 
-	}); 
+	});
 
 
-})( jQuery );
+})(jQuery);

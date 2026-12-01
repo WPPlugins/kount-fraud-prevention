@@ -19,17 +19,9 @@ msgstr ""
 msgid "A WooCommerce extension from Kount ."
 msgstr "A WooCommerce extension from Kount ."
 
-#: admin/class-kount-admin.php:228
-msgid "Account Creation"
-msgstr "Account Creation"
-
 #: admin/class-kount-admin.php:236
 msgid "Account Login"
 msgstr "Account Login"
-
-#: admin/class-kount-admin.php:213
-msgid "API Key *"
-msgstr "API Key *"
 
 #: admin/class-kount-admin.php:202
 msgid "DDC URL *"
@@ -38,10 +30,6 @@ msgstr "DDC URL *"
 #: admin/class-kount-admin.php:198
 msgid "Enable Plugin"
 msgstr "Enable Plugin"
-
-#: admin/class-kount-admin.php:214
-msgid "ENS Callback URL"
-msgstr "ENS Callback URL"
 
 #: admin/class-kount-admin.php:199
 msgid "Environment"
@@ -79,10 +67,6 @@ msgstr "Login functionality or trusted device is off."
 msgid "Login URL *"
 msgstr "Login URL *"
 
-#: admin/class-kount-admin.php:200
-msgid "Merchant ID *"
-msgstr "Merchant ID *"
-
 #: services/stepup-challenge.php:98 services/trusted-device.php:90
 msgid "Missing request parameter. Please pass request parameter in array format."
 msgstr "Missing request parameter. Please pass request parameter in array format."
@@ -107,10 +91,6 @@ msgstr "Payment Risk Assessment"
 msgid "Payment Workflow Mode"
 msgstr "Payment Workflow Mode"
 
-#: admin/class-kount-admin.php:205 admin/class-kount-admin.php:206
-msgid "RIS URL"
-msgstr "RIS URL"
-
 #: admin/class-kount-admin.php:229 admin/class-kount-admin.php:238
 msgid "Trusted Device"
 msgstr "Trusted Device"
@@ -126,7 +106,3 @@ msgstr "Trusted device not added."
 #: services/login-risk-inquiry.php:130
 msgid "User not authenticate."
 msgstr "User not authenticate."
-
-#: admin/class-kount-admin.php:215 admin/class-kount-admin.php:230
-msgid "Website ID *"
-msgstr "Website ID *"

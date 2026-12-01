@@ -101,8 +101,6 @@ class KFPWOO
 		$this->kfpwoo_load_dependencies();
 		$this->kfpwoo_logs();
 		$this->kfpwoo_delete_logs();
-		$this->kfpwoo_MFA();
-		$this->kfpwoo_trusted_device();
 		$this->kfpwoo_api_callback();
 		$this->kfpwoo_set_locale();
 		$this->kfpwoo_define_admin_hooks();
@@ -127,7 +125,6 @@ class KFPWOO
 	 */
 	private function kfpwoo_load_dependencies()
 	{
-
 		/**
 		 * The class responsible for orchestrating the actions and filters of the
 		 * core plugin.
@@ -162,6 +159,15 @@ class KFPWOO
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'public/class-kount-public.php';
 
+		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-api-call.php';
+
+		/**
+		 * The class responsible for capturing and normalising gateway address /
+		 * card verification results (AVS and CVV). Loaded eagerly because its
+		 * capture hook has to be registered before the gateway processes payment.
+		 */
+		require_once plugin_dir_path(dirname(__FILE__)) . 'includes/class-kount-gateway-verification.php';
+
 		$this->loader = new KFPWOO_Loader();
 	}
 
@@ -193,7 +199,7 @@ class KFPWOO
 		 * The class responsible for environment variables
 		 * of the plugin.
 		 */
-		require_once plugin_dir_path(dirname(__FILE__)) .  "config/env_config.php";
+		require_once plugin_dir_path(dirname(__FILE__)) . "config/env_config.php";
 	}
 
 	/**
@@ -208,7 +214,6 @@ class KFPWOO
 		 * of the plugin.
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-logs.php';
-		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-login-risk-inquiry.php';
 	}
 
 	/**
@@ -226,34 +231,6 @@ class KFPWOO
 	}
 
 	/**
-	 * kfpwoo_MFA
-	 * Providing function for merchant developer for handling MFA status
-	 * @return void
-	 */
-	private function kfpwoo_MFA()
-	{
-		/**
-		 * The class responsible for MFA
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-stepup-challenge.php';
-	}
-
-	/**
-	 * kfpwoo_trusted_device
-	 * @return void
-	 */
-	private function kfpwoo_trusted_device()
-	{
-
-		/**
-		 * The class responsible for getting and saveing trusted device data
-		 * of the plugin.
-		 */
-		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-trusted-device.php';
-	}
-
-	/**
 	 * kfpwoo_api_callback
 	 *
 	 * @return void
@@ -262,7 +239,7 @@ class KFPWOO
 	{
 
 		/**
-		 * Responsible for accepting the RIS response and process the order.
+		 * Responsible for accepting the K360 assessment response and process the order.
 		 */
 		require_once plugin_dir_path(dirname(__FILE__)) . 'services/kfpwoo-response-api.php';
 		/**
@@ -297,7 +274,6 @@ class KFPWOO
 	 */
 	private function kfpwoo_define_admin_hooks()
 	{
-
 		$plugin_admin = new KFPWOO_Admin($this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version());
 
 		$this->loader->add_action('admin_enqueue_scripts', $plugin_admin, 'kfpwoo_enqueue_styles');
@@ -319,68 +295,58 @@ class KFPWOO
 		$plugin_public = new KFPWOO_Public($this->kfpwoo_get_plugin_name(), $this->kfpwoo_get_version());
 
 		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_styles');
+		$this->loader->add_action('wp_enqueue_scripts', $plugin_public, 'kfpwoo_enqueue_ddc_lazy');
 
-		$payment_enable = KFPWOO_Merchant_Settings::$is_payment_enable;
-		$account_creation_enable = KFPWOO_Merchant_Settings::$is_account_creation_enable;
-		$login_enable = KFPWOO_Merchant_Settings::$is_login_enable;
 		$payment_method = KFPWOO_Merchant_Settings::$payment_method;
-		$is_plugin_enable = KFPWOO_Merchant_Settings::$is_plugin_enable;
 
-		if ($is_plugin_enable) {
-			/*
-			* Add Hooks on user login
-			* woocommerce_login_form_end hook bind script after login form.
-			*/
-			if ($login_enable) {
-				$this->loader->add_action('woocommerce_login_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_login_form_end', $plugin_public, 'kfpwoo_enqueue_scripts');
-			}
-			/*
-			* Add Hooks on user registration
-			* woocommerce_register_form_end hook bind script after login form.
-			*/
-			if ($account_creation_enable) {
-				$this->loader->add_action('woocommerce_register_form_end', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_register_form_end', $plugin_public, 'kfpwoo_enqueue_scripts');
-			}
-			/*
-			* Add Hooks on checkout order
-			* woocommerce_before_checkout_form hook bind script before checkout form.
-			*/
-			if ($payment_enable) {
-				$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
-				$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_enqueue_scripts');
-			}
+		/*
+		 * Add Hooks on checkout order
+		 * woocommerce_before_checkout_form hook bind script before checkout form.
+		 */
 
-			/** Pre authorization */
-			if ($payment_enable && $payment_method === 'pre') {
-				$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_ris_request_pre_auth', 1, 1);
-				add_filter('woocommerce_thankyou_order_received_text', array($plugin_public, 'kfpwoo_cancelled_order_message_pre_auth'), 12, 2);
-				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_mode_update', 11, 1);
-				$this->loader->add_action('woocommerce_order_status_failed', $plugin_public, 'kfpwoo_call_ris_mode_update', 11, 1);
-			}
+		$api_call = new KFPWOO_Call_API();
+		add_action('kfpwoo_retry_api_call', array($api_call,'kfpwoo_retry_api_call'));
 
-			/** Account creation */
-			if ($account_creation_enable == true) {
-				$this->loader->add_action('user_register', $plugin_public, 'kfpwoo_account_creation', 999, 3);
-			}
+		/**
+		 * Capture AVS / CVV results from the Braintree gateway.
+		 *
+		 * Registered for both pre and post authorization because both flows
+		 * report verification results: post-auth on the assessment itself, and
+		 * pre-auth on the subsequent MODE=U update.
+		 *
+		 * `wc_braintree_save_order_meta` is provided by "Payment Plugins
+		 * Braintree For WooCommerce" 3.2.11 and later. On stores without that
+		 * plugin (or running an older release) the action never fires, no
+		 * verification meta is written, and both flows fall back to the
+		 * "unavailable" code ('X').
+		 */
+		$this->loader->add_action('wc_braintree_save_order_meta', 'KFPWOO_Gateway_Verification', 'kfpwoo_capture_braintree_verification', 10, 2);
 
-			/** Post authorization */
-			if ($payment_enable && $payment_method === 'post') {
-				$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_ris_request_post_auth');
-			}
+		/** Pre authorization */
+		if ($payment_method === 'pre') {
+			// Hooks that work for BOTH classic and block checkouts
+			add_filter('woocommerce_thankyou_order_received_text', array($plugin_public, 'kfpwoo_cancelled_order_message_pre_auth'), 12, 2);
+			add_filter( 'woocommerce_new_order_note_data', array($plugin_public, 'kfpwoo_new_order_note_data'), 10, 2 );
 
-			/*
-			* Add Hooks on account login
-			*/
-			if ($login_enable) {
-				// Called when user authenticated
-				$this->loader->add_action('wp_login', $plugin_public, 'kfpwoo_login_user_auth', 10, 2);
-				// Called when user authentication failed
-				$this->loader->add_action('wp_login_failed', $plugin_public, 'kfpwoo_failed_login_attempt');
-			}
+			$this->loader->add_action('woocommerce_order_status_changed', $plugin_public, 'kfpwoo_order_status_changed', 11, 3);
+			$this->loader->add_action('woocommerce_order_payment_status_changed', $plugin_public, 'kfpwoo_process_payment_completed', 11, 2);
+
+			// These hooks are for the NEW Block Checkout
+			$this->loader->add_action('woocommerce_store_api_checkout_order_processed', $plugin_public, 'kfpwoo_call_assessment_request_pre_auth_order_processed_action', 1, 1);
+			$this->loader->add_action('woocommerce_blocks_checkout_before_render', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+			$this->loader->add_action( 'woocommerce_order_status_pending_to_cancelled', $plugin_public, 'kfpwoo_order_status_pending_to_cancelled', 10, 1 );
+
+			// These hooks are for the OLD Classic Shortcode Checkout
+			$this->loader->add_action('woocommerce_checkout_order_created', $plugin_public, 'kfpwoo_call_assessment_request_pre_auth_order_created', 1, 1);
+			$this->loader->add_action('woocommerce_checkout_order_processed', $plugin_public, 'kfpwoo_call_assessment_request_pre_auth', 1, 3);
+			$this->loader->add_action('woocommerce_before_checkout_form_cart_notices', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+			$this->loader->add_action('woocommerce_before_checkout_form', $plugin_public, 'kfpwoo_device_data_collector_sdk');
+			$this->loader->add_action('woocommerce_check_cart_items', $plugin_public, 'kfpwoo_device_data_collector_sdk');
 		}
-		session_write_close();
+		/** Post authorization */
+		if ($payment_method === 'post') {
+			$this->loader->add_action('woocommerce_thankyou', $plugin_public, 'kfpwoo_call_assessment_request_post_auth');
+		}
 	}
 
 	/**
